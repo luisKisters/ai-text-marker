@@ -1,0 +1,655 @@
+{
+  "model": "onnx-community/e5-small-lora-ai-generated-detector-ONNX onnx/model_quantized.onnx",
+  "maxTokens": 256,
+  "humanCount": 30,
+  "aiCount": 26,
+  "auc": 0.9782051282051282,
+  "targetHumanFpr": 0.05,
+  "chosenThreshold": 0.87,
+  "thresholds": [
+    {
+      "threshold": 0.5,
+      "fpr": 0.8333333333333334,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.51,
+      "fpr": 0.8333333333333334,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.52,
+      "fpr": 0.8333333333333334,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.53,
+      "fpr": 0.8333333333333334,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.54,
+      "fpr": 0.8333333333333334,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.55,
+      "fpr": 0.8333333333333334,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.56,
+      "fpr": 0.8,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.57,
+      "fpr": 0.8,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.58,
+      "fpr": 0.7666666666666667,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.59,
+      "fpr": 0.7666666666666667,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.6,
+      "fpr": 0.7333333333333333,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.61,
+      "fpr": 0.7333333333333333,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.62,
+      "fpr": 0.7,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.63,
+      "fpr": 0.7,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.64,
+      "fpr": 0.6333333333333333,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.65,
+      "fpr": 0.6,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.66,
+      "fpr": 0.6,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.67,
+      "fpr": 0.6,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.68,
+      "fpr": 0.5666666666666667,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.69,
+      "fpr": 0.5333333333333333,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.7,
+      "fpr": 0.5333333333333333,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.71,
+      "fpr": 0.5,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.72,
+      "fpr": 0.5,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.73,
+      "fpr": 0.43333333333333335,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.74,
+      "fpr": 0.43333333333333335,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.75,
+      "fpr": 0.4,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.76,
+      "fpr": 0.36666666666666664,
+      "tpr": 1
+    },
+    {
+      "threshold": 0.77,
+      "fpr": 0.3,
+      "tpr": 0.9615384615384616
+    },
+    {
+      "threshold": 0.78,
+      "fpr": 0.26666666666666666,
+      "tpr": 0.9615384615384616
+    },
+    {
+      "threshold": 0.79,
+      "fpr": 0.2,
+      "tpr": 0.9230769230769231
+    },
+    {
+      "threshold": 0.8,
+      "fpr": 0.2,
+      "tpr": 0.9230769230769231
+    },
+    {
+      "threshold": 0.81,
+      "fpr": 0.2,
+      "tpr": 0.9230769230769231
+    },
+    {
+      "threshold": 0.82,
+      "fpr": 0.2,
+      "tpr": 0.9230769230769231
+    },
+    {
+      "threshold": 0.83,
+      "fpr": 0.16666666666666666,
+      "tpr": 0.9230769230769231
+    },
+    {
+      "threshold": 0.84,
+      "fpr": 0.16666666666666666,
+      "tpr": 0.9230769230769231
+    },
+    {
+      "threshold": 0.85,
+      "fpr": 0.06666666666666667,
+      "tpr": 0.9230769230769231
+    },
+    {
+      "threshold": 0.86,
+      "fpr": 0.06666666666666667,
+      "tpr": 0.9230769230769231
+    },
+    {
+      "threshold": 0.87,
+      "fpr": 0.03333333333333333,
+      "tpr": 0.8846153846153846
+    },
+    {
+      "threshold": 0.88,
+      "fpr": 0,
+      "tpr": 0.8461538461538461
+    },
+    {
+      "threshold": 0.89,
+      "fpr": 0,
+      "tpr": 0.7307692307692307
+    },
+    {
+      "threshold": 0.9,
+      "fpr": 0,
+      "tpr": 0.6923076923076923
+    },
+    {
+      "threshold": 0.91,
+      "fpr": 0,
+      "tpr": 0.5384615384615384
+    },
+    {
+      "threshold": 0.92,
+      "fpr": 0,
+      "tpr": 0.38461538461538464
+    },
+    {
+      "threshold": 0.93,
+      "fpr": 0,
+      "tpr": 0.19230769230769232
+    },
+    {
+      "threshold": 0.94,
+      "fpr": 0,
+      "tpr": 0
+    },
+    {
+      "threshold": 0.95,
+      "fpr": 0,
+      "tpr": 0
+    },
+    {
+      "threshold": 0.96,
+      "fpr": 0,
+      "tpr": 0
+    },
+    {
+      "threshold": 0.97,
+      "fpr": 0,
+      "tpr": 0
+    },
+    {
+      "threshold": 0.98,
+      "fpr": 0,
+      "tpr": 0
+    },
+    {
+      "threshold": 0.99,
+      "fpr": 0,
+      "tpr": 0
+    }
+  ],
+  "samples": [
+    {
+      "id": "austen_pride_and_prejudice",
+      "label": "human",
+      "genre": "novel",
+      "words": 98,
+      "score": 0.6174230091903647
+    },
+    {
+      "id": "thoreau_walden",
+      "label": "human",
+      "genre": "essay",
+      "words": 120,
+      "score": 0.43502570839637916
+    },
+    {
+      "id": "melville_moby_dick",
+      "label": "human",
+      "genre": "novel",
+      "words": 109,
+      "score": 0.3147133686314621
+    },
+    {
+      "id": "darwin_origin_of_species",
+      "label": "human",
+      "genre": "science",
+      "words": 102,
+      "score": 0.8445292522121769
+    },
+    {
+      "id": "dickens_tale_of_two_cities",
+      "label": "human",
+      "genre": "novel",
+      "words": 85,
+      "score": 0.8496490965359887
+    },
+    {
+      "id": "doyle_scandal_in_bohemia",
+      "label": "human",
+      "genre": "fiction",
+      "words": 91,
+      "score": 0.367952823005556
+    },
+    {
+      "id": "twain_huckleberry_finn",
+      "label": "human",
+      "genre": "novel",
+      "words": 106,
+      "score": 0.784088793664176
+    },
+    {
+      "id": "poe_fall_of_the_house_of_usher",
+      "label": "human",
+      "genre": "fiction",
+      "words": 81,
+      "score": 0.8429384516371918
+    },
+    {
+      "id": "wilde_dorian_gray",
+      "label": "human",
+      "genre": "novel",
+      "words": 82,
+      "score": 0.7022041233617762
+    },
+    {
+      "id": "mill_on_liberty",
+      "label": "human",
+      "genre": "philosophy",
+      "words": 80,
+      "score": 0.768029840851174
+    },
+    {
+      "id": "smith_wealth_of_nations",
+      "label": "human",
+      "genre": "economics",
+      "words": 67,
+      "score": 0.6702336119210652
+    },
+    {
+      "id": "madison_federalist_10",
+      "label": "human",
+      "genre": "political",
+      "words": 54,
+      "score": 0.7599792545536541
+    },
+    {
+      "id": "gibbon_decline_and_fall",
+      "label": "human",
+      "genre": "history",
+      "words": 57,
+      "score": 0.875449194707204
+    },
+    {
+      "id": "marx_engels_manifesto",
+      "label": "human",
+      "genre": "political",
+      "words": 71,
+      "score": 0.6339982220650999
+    },
+    {
+      "id": "james_principles_of_psychology",
+      "label": "human",
+      "genre": "psychology",
+      "words": 95,
+      "score": 0.6840954416426978
+    },
+    {
+      "id": "lincoln_gettysburg",
+      "label": "human",
+      "genre": "speech",
+      "words": 91,
+      "score": 0.579625528629843
+    },
+    {
+      "id": "declaration_of_independence",
+      "label": "human",
+      "genre": "political",
+      "words": 84,
+      "score": 0.8609725395585479
+    },
+    {
+      "id": "emerson_self_reliance",
+      "label": "human",
+      "genre": "essay",
+      "words": 95,
+      "score": 0.6315114749542367
+    },
+    {
+      "id": "hume_human_understanding",
+      "label": "human",
+      "genre": "philosophy",
+      "words": 73,
+      "score": 0.6468452769568159
+    },
+    {
+      "id": "newton_principia",
+      "label": "human",
+      "genre": "science",
+      "words": 62,
+      "score": 0.4637210563027188
+    },
+    {
+      "id": "einstein_relativity",
+      "label": "human",
+      "genre": "science",
+      "words": 72,
+      "score": 0.49313839902703105
+    },
+    {
+      "id": "conrad_heart_of_darkness",
+      "label": "human",
+      "genre": "novel",
+      "words": 66,
+      "score": 0.8297103235346251
+    },
+    {
+      "id": "bronte_jane_eyre",
+      "label": "human",
+      "genre": "novel",
+      "words": 62,
+      "score": 0.7494536539331781
+    },
+    {
+      "id": "thucydides_funeral_oration",
+      "label": "human",
+      "genre": "history",
+      "words": 75,
+      "score": 0.7886552150325691
+    },
+    {
+      "id": "douglass_narrative",
+      "label": "human",
+      "genre": "memoir",
+      "words": 69,
+      "score": 0.5514720420637068
+    },
+    {
+      "id": "london_call_of_the_wild",
+      "label": "human",
+      "genre": "novel",
+      "words": 68,
+      "score": 0.7218943013669396
+    },
+    {
+      "id": "woolf_mrs_dalloway",
+      "label": "human",
+      "genre": "novel",
+      "words": 88,
+      "score": 0.5967860151271319
+    },
+    {
+      "id": "kennedy_inaugural",
+      "label": "human",
+      "genre": "speech",
+      "words": 93,
+      "score": 0.7679441225293939
+    },
+    {
+      "id": "roosevelt_first_inaugural",
+      "label": "human",
+      "genre": "speech",
+      "words": 79,
+      "score": 0.7246116849438761
+    },
+    {
+      "id": "eisenhower_farewell",
+      "label": "human",
+      "genre": "speech",
+      "words": 90,
+      "score": 0.7702321061734374
+    },
+    {
+      "id": "remote_work",
+      "label": "ai",
+      "genre": "business essay",
+      "words": 85,
+      "score": 0.9351924362304777
+    },
+    {
+      "id": "cybersecurity",
+      "label": "ai",
+      "genre": "business essay",
+      "words": 84,
+      "score": 0.9323212685829386
+    },
+    {
+      "id": "healthy_lifestyle",
+      "label": "ai",
+      "genre": "wellness essay",
+      "words": 82,
+      "score": 0.9364509068783734
+    },
+    {
+      "id": "product_marketing",
+      "label": "ai",
+      "genre": "marketing copy",
+      "words": 74,
+      "score": 0.9323622213873213
+    },
+    {
+      "id": "news_bike_lanes",
+      "label": "ai",
+      "genre": "news report",
+      "words": 86,
+      "score": 0.9296592397419662
+    },
+    {
+      "id": "abstract_sleep",
+      "label": "ai",
+      "genre": "academic abstract",
+      "words": 75,
+      "score": 0.9142678963848455
+    },
+    {
+      "id": "docs_client_setup",
+      "label": "ai",
+      "genre": "technical documentation",
+      "words": 81,
+      "score": 0.7694092195735344
+    },
+    {
+      "id": "howto_pour_over",
+      "label": "ai",
+      "genre": "how-to guide",
+      "words": 82,
+      "score": 0.903317894557843
+    },
+    {
+      "id": "review_headphones",
+      "label": "ai",
+      "genre": "product review",
+      "words": 83,
+      "score": 0.88316951436445
+    },
+    {
+      "id": "email_budget",
+      "label": "ai",
+      "genre": "business email",
+      "words": 87,
+      "score": 0.8676900302644619
+    },
+    {
+      "id": "cover_letter",
+      "label": "ai",
+      "genre": "cover letter",
+      "words": 87,
+      "score": 0.9126418496199599
+    },
+    {
+      "id": "story_lighthouse",
+      "label": "ai",
+      "genre": "short fiction",
+      "words": 83,
+      "score": 0.8895965955473191
+    },
+    {
+      "id": "history_industrial_revolution",
+      "label": "ai",
+      "genre": "history summary",
+      "words": 80,
+      "score": 0.9049505020158101
+    },
+    {
+      "id": "encyclopedia_red_fox",
+      "label": "ai",
+      "genre": "encyclopedia entry",
+      "words": 86,
+      "score": 0.8830391989266458
+    },
+    {
+      "id": "science_photosynthesis",
+      "label": "ai",
+      "genre": "science explainer",
+      "words": 80,
+      "score": 0.9059621590788421
+    },
+    {
+      "id": "blog_meal_prep",
+      "label": "ai",
+      "genre": "casual blog",
+      "words": 84,
+      "score": 0.9232248310143385
+    },
+    {
+      "id": "motivational",
+      "label": "ai",
+      "genre": "motivational",
+      "words": 81,
+      "score": 0.9276219084260234
+    },
+    {
+      "id": "travel_amalfi",
+      "label": "ai",
+      "genre": "travel writing",
+      "words": 78,
+      "score": 0.9325516311048619
+    },
+    {
+      "id": "recipe_banana_bread",
+      "label": "ai",
+      "genre": "recipe introduction",
+      "words": 78,
+      "score": 0.9134704671637401
+    },
+    {
+      "id": "opinion_social_media",
+      "label": "ai",
+      "genre": "opinion column",
+      "words": 80,
+      "score": 0.9266686429240653
+    },
+    {
+      "id": "plain_interest_rates",
+      "label": "ai",
+      "genre": "plain explainer",
+      "words": 81,
+      "score": 0.893539452171458
+    },
+    {
+      "id": "contract_summary",
+      "label": "ai",
+      "genre": "legal summary",
+      "words": 82,
+      "score": 0.7852867027858665
+    },
+    {
+      "id": "plain_libraries",
+      "label": "ai",
+      "genre": "plain essay",
+      "words": 80,
+      "score": 0.8799630337472728
+    },
+    {
+      "id": "explainer_neural_network",
+      "label": "ai",
+      "genre": "technology explainer",
+      "words": 88,
+      "score": 0.9161556206730457
+    },
+    {
+      "id": "support_reply",
+      "label": "ai",
+      "genre": "customer support",
+      "words": 77,
+      "score": 0.9228832100584398
+    },
+    {
+      "id": "career_interview",
+      "label": "ai",
+      "genre": "career advice",
+      "words": 75,
+      "score": 0.9059210801653287
+    }
+  ]
+}

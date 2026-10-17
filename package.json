@@ -6,6 +6,7 @@
   "description": "Highlights page text with a high AI-likeness score. 100% local inference.",
   "scripts": {
     "fetch-model": "node scripts/fetch-model.mjs",
+    "eval": "node scripts/eval.mjs",
     "dev": "wxt",
     "build": "pnpm fetch-model && wxt build",
     "typecheck": "wxt prepare && tsc --noEmit",

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "austen_pride_and_prejudice",
+    "source": "Jane Austen, Pride and Prejudice (1813)",
+    "genre": "novel",
+    "text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters. \"My dear Mr. Bennet,\" said his lady to him one day, \"have you heard that Netherfield Park is let at last?\" Mr. Bennet replied that he had not."
+  },
+  {
+    "id": "thoreau_walden",
+    "source": "Henry David Thoreau, Walden (1854)",
+    "genre": "essay",
+    "text": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived. I did not wish to live what was not life, living is so dear; nor did I wish to practise resignation, unless it was quite necessary. I wanted to live deep and suck out all the marrow of life, to live so sturdily and Spartan-like as to put to rout all that was not life, to cut a broad swath and shave close, to drive life into a corner, and reduce it to its lowest terms."
+  },
+  {
+    "id": "melville_moby_dick",
+    "source": "Herman Melville, Moby-Dick (1851)",
+    "genre": "novel",
+    "text": "Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet, then, I account it high time to get to sea as soon as I can."
+  },
+  {
+    "id": "darwin_origin_of_species",
+    "source": "Charles Darwin, On the Origin of Species (1859)",
+    "genre": "science",
+    "text": "It is interesting to contemplate an entangled bank, clothed with many plants of many kinds, with birds singing on the bushes, with various insects flitting about, and with worms crawling through the damp earth, and to reflect that these elaborately constructed forms, so different from each other, and dependent on each other in so complex a manner, have all been produced by laws acting around us. These laws, taken in the largest sense, being Growth with Reproduction; Inheritance which is almost implied by reproduction; Variability from the indirect and direct action of the external conditions of life, and from use and disuse."
+  },
+  {
+    "id": "dickens_tale_of_two_cities",
+    "source": "Charles Dickens, A Tale of Two Cities (1859)",
+    "genre": "novel",
+    "text": "It was the best of times, it was the worst of times, it was the age of wisdom, it was the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was the season of Light, it was the season of Darkness, it was the spring of hope, it was the winter of despair, we had everything before us, we had nothing before us, we were all going direct to Heaven, we were all going direct the other way."
+  },
+  {
+    "id": "doyle_scandal_in_bohemia",
+    "source": "Arthur Conan Doyle, A Scandal in Bohemia (1891)",
+    "genre": "fiction",
+    "text": "To Sherlock Holmes she is always the woman. I have seldom heard him mention her under any other name. In his eyes she eclipses and predominates the whole of her sex. It was not that he felt any emotion akin to love for Irene Adler. All emotions, and that one particularly, were abhorrent to his cold, precise but admirably balanced mind. He was, I take it, the most perfect reasoning and observing machine that the world has seen, but as a lover he would have placed himself in a false position."
+  },
+  {
+    "id": "twain_huckleberry_finn",
+    "source": "Mark Twain, Adventures of Huckleberry Finn (1884)",
+    "genre": "novel",
+    "text": "You don't know about me without you have read a book by the name of The Adventures of Tom Sawyer; but that ain't no matter. That book was made by Mr. Mark Twain, and he told the truth, mainly. There was things which he stretched, but mainly he told the truth. That is nothing. I never seen anybody but lied one time or another, without it was Aunt Polly, or the widow, or maybe Mary. Aunt Polly—Tom's Aunt Polly, she is—and Mary, and the Widow Douglas is all told about in that book, which is mostly a true book, with some stretchers, as I said before."
+  },
+  {
+    "id": "poe_fall_of_the_house_of_usher",
+    "source": "Edgar Allan Poe, The Fall of the House of Usher (1839)",
+    "genre": "fiction",
+    "text": "During the whole of a dull, dark, and soundless day in the autumn of the year, when the clouds hung oppressively low in the heavens, I had been passing alone, on horseback, through a singularly dreary tract of country; and at length found myself, as the shades of the evening drew on, within view of the melancholy House of Usher. I know not how it was—but, with the first glimpse of the building, a sense of insufferable gloom pervaded my spirit."
+  },
+  {
+    "id": "wilde_dorian_gray",
+    "source": "Oscar Wilde, The Picture of Dorian Gray (1890)",
+    "genre": "novel",
+    "text": "The studio was filled with the rich odour of roses, and when the strong summer wind stirred amidst the trees of the garden, there came through the open door the heavy scent of the lilac, or the more delicate perfume of the pink-flowering thorn. From the corner of the divan of Persian saddle-bags on which he was lying, smoking, as was his custom, innumerable cigarettes, Lord Henry Wotton could just catch the gleam of the honey-sweet and honey-coloured blossoms of a laburnum."
+  },
+  {
+    "id": "mill_on_liberty",
+    "source": "John Stuart Mill, On Liberty (1859)",
+    "genre": "philosophy",
+    "text": "The object of this Essay is to assert one very simple principle, as entitled to govern absolutely the dealings of society with the individual in the way of compulsion and control, whether the means used be physical force in the form of legal penalties, or the moral coercion of public opinion. That principle is, that the sole end for which mankind are warranted, individually or collectively, in interfering with the liberty of action of any of their number, is self-protection."
+  },
+  {
+    "id": "smith_wealth_of_nations",
+    "source": "Adam Smith, The Wealth of Nations (1776)",
+    "genre": "economics",
+    "text": "The greatest improvement in the productive powers of labour, and the greater part of the skill, dexterity, and judgment with which it is anywhere directed, or applied, seem to have been the effects of the division of labour. The effects of the division of labour, in the general business of society, will be more easily understood, by considering in what manner it operates in some particular manufactures."
+  },
+  {
+    "id": "madison_federalist_10",
+    "source": "James Madison, Federalist No. 10 (1787)",
+    "genre": "political",
+    "text": "Among the numerous advantages promised by a well constructed Union, none deserves to be more accurately developed than its tendency to break and control the violence of faction. The friend of popular governments never finds himself so much alarmed for their character and fate, as when he contemplates their propensity to this dangerous vice."
+  },
+  {
+    "id": "gibbon_decline_and_fall",
+    "source": "Edward Gibbon, The Decline and Fall of the Roman Empire (1776)",
+    "genre": "history",
+    "text": "In the second century of the Christian Era, the empire of Rome comprehended the fairest part of the earth, and the most civilized portion of mankind. The frontiers of that extensive monarchy were guarded by ancient renown and disciplined valour. The gentle but powerful influence of laws and manners had gradually cemented the union of the provinces."
+  },
+  {
+    "id": "marx_engels_manifesto",
+    "source": "Karl Marx and Friedrich Engels, The Communist Manifesto (1848, English 1888)",
+    "genre": "political",
+    "text": "The history of all hitherto existing society is the history of class struggles. Freeman and slave, patrician and plebeian, lord and serf, guild-master and journeyman, in a word, oppressor and oppressed, stood in constant opposition to one another, carried on an uninterrupted, now hidden, now open fight, a fight that each time ended, either in a revolutionary re-constitution of society at large, or in the common ruin of the contending classes."
+  },
+  {
+    "id": "james_principles_of_psychology",
+    "source": "William James, The Principles of Psychology (1890)",
+    "genre": "psychology",
+    "text": "Habit is thus the enormous fly-wheel of society, its most precious conservative agent. It alone is what keeps us all within the bounds of ordinance, and saves the children of fortune from the envious uprisings of the poor. It alone prevents the hardest and most repulsive walks of life from being deserted by those brought up to tread therein. It keeps the fisherman and the deck-hand at sea through the winter; it holds the miner in his darkness, and nails the countryman to his log-cabin and his lonely farm through all the months of snow."
+  },
+  {
+    "id": "lincoln_gettysburg",
+    "source": "Abraham Lincoln, Gettysburg Address (1863)",
+    "genre": "speech",
+    "text": "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal. Now we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure. We are met on a great battle-field of that war. We have come to dedicate a portion of that field, as a final resting place for those who here gave their lives that that nation might live."
+  },
+  {
+    "id": "declaration_of_independence",
+    "source": "Thomas Jefferson et al., Declaration of Independence (1776)",
+    "genre": "political",
+    "text": "We hold these truths to be self-evident, that all men are created equal, that they are endowed by their Creator with certain unalienable Rights, that among these are Life, Liberty and the pursuit of Happiness. That to secure these rights, Governments are instituted among Men, deriving their just powers from the consent of the governed, That whenever any Form of Government becomes destructive of these ends, it is the Right of the People to alter or to abolish it, and to institute new Government."
+  },
+  {
+    "id": "emerson_self_reliance",
+    "source": "Ralph Waldo Emerson, Self-Reliance (1841)",
+    "genre": "essay",
+    "text": "To believe your own thought, to believe that what is true for you in your private heart is true for all men,—that is genius. Speak your latent conviction, and it shall be the universal sense; for always the inmost becomes the outmost,—and our first thought is rendered back to us by the trumpets of the Last Judgment. Familiar as is the voice of the mind to each, the highest merit we ascribe to Moses, Plato, and Milton is that they set at naught books and traditions, and spoke not what men, but what they, thought."
+  },
+  {
+    "id": "hume_human_understanding",
+    "source": "David Hume, An Enquiry Concerning Human Understanding (1748)",
+    "genre": "philosophy",
+    "text": "All the objects of human reason or enquiry may naturally be divided into two kinds, to wit, Relations of Ideas, and Matters of Fact. Of the first kind are the sciences of Geometry, Algebra, and Arithmetic; and in short, every affirmation which is either intuitively or demonstratively certain. That the square of the hypothenuse is equal to the square of the two sides, is a proposition which expresses a relation between these figures."
+  },
+  {
+    "id": "newton_principia",
+    "source": "Isaac Newton, Principia, Motte translation (1729)",
+    "genre": "science",
+    "text": "Absolute, true, and mathematical time, of itself, and from its own nature, flows equably without relation to anything external, and by another name is called duration: relative, apparent, and common time, is some sensible and external measure of duration by the means of motion, which is commonly used instead of true time; such as an hour, a day, a month, a year."
+  },
+  {
+    "id": "einstein_relativity",
+    "source": "Albert Einstein, Relativity: The Special and General Theory, Lawson translation (1920)",
+    "genre": "science",
+    "text": "In your schooldays most of you who read this book made acquaintance with the noble building of Euclid's geometry, and you remember—perhaps with more respect than love—the magnificent structure, on the lofty staircase of which you were chased about for uncounted hours by conscientious teachers. By reason of your past experience, you would certainly regard everyone with disdain who should pronounce even the most out-of-the-way proposition of this science to be untrue."
+  },
+  {
+    "id": "conrad_heart_of_darkness",
+    "source": "Joseph Conrad, Heart of Darkness (1899)",
+    "genre": "novel",
+    "text": "The Nellie, a cruising yawl, swung to her anchor without a flutter of the sails, and was at rest. The flood had made, the wind was nearly calm, and being bound down the river, the only thing for it was to come to and wait for the turn of the tide. The sea-reach of the Thames stretched before us like the beginning of an interminable waterway."
+  },
+  {
+    "id": "bronte_jane_eyre",
+    "source": "Charlotte Bronte, Jane Eyre (1847)",
+    "genre": "novel",
+    "text": "There was no possibility of taking a walk that day. We had been wandering, indeed, in the leafless shrubbery an hour in the morning; but since dinner (Mrs. Reed, when there was no company, dined early) the cold winter wind had brought with it clouds so sombre, and a rain so penetrating, that further out-door exercise was now out of the question."
+  },
+  {
+    "id": "thucydides_funeral_oration",
+    "source": "Thucydides, History of the Peloponnesian War, Crawley translation (c. 400 BC)",
+    "genre": "history",
+    "text": "Our constitution does not copy the laws of neighbouring states; we are rather a pattern to others than imitators ourselves. Its administration favours the many instead of the few; this is why it is called a democracy. If we look to the laws, they afford equal justice to all in their private differences; if to social standing, advancement in public life falls to reputation for capacity, class considerations not being allowed to interfere with merit."
+  },
+  {
+    "id": "douglass_narrative",
+    "source": "Frederick Douglass, Narrative of the Life of Frederick Douglass (1845)",
+    "genre": "memoir",
+    "text": "I was born in Tuckahoe, near Hillsborough, and about twelve miles from Easton, in Talbot county, Maryland. I have no accurate knowledge of my age, never having seen any authentic record containing it. By far the larger part of the slaves know as little of their ages as horses know of theirs, and it is the wish of most masters within my knowledge to keep their slaves thus ignorant."
+  },
+  {
+    "id": "london_call_of_the_wild",
+    "source": "Jack London, The Call of the Wild (1903)",
+    "genre": "novel",
+    "text": "Buck did not read the newspapers, or he would have known that trouble was brewing, not alone for himself, but for every tide-water dog, strong of muscle and with warm, long hair, from Puget Sound to San Diego. Because men, groping in the Arctic darkness, had found a yellow metal, and because steamship and transportation companies were booming the find, thousands of men were rushing into the Northland."
+  },
+  {
+    "id": "woolf_mrs_dalloway",
+    "source": "Virginia Woolf, Mrs Dalloway (1925)",
+    "genre": "novel",
+    "text": "Mrs. Dalloway said she would buy the flowers herself. For Lucy had her work cut out for her. The doors would be taken off their hinges; Rumpelmayer's men were coming. And then, thought Clarissa Dalloway, what a morning—fresh as if issued to children on a beach. What a lark! What a plunge! For so it had always seemed to her, when, with a little squeak of the hinges, which she could hear now, she had burst open the French windows and plunged at Bourton into the open air."
+  },
+  {
+    "id": "kennedy_inaugural",
+    "source": "John F. Kennedy, Inaugural Address (1961), US federal work",
+    "genre": "speech",
+    "text": "Let every nation know, whether it wishes us well or ill, that we shall pay any price, bear any burden, meet any hardship, support any friend, oppose any foe, to assure the survival and the success of liberty. This much we pledge—and more. To those old allies whose cultural and spiritual origins we share, we pledge the loyalty of faithful friends. United there is little we cannot do in a host of cooperative ventures. Divided there is little we can do—for we dare not meet a powerful challenge at odds and split asunder."
+  },
+  {
+    "id": "roosevelt_first_inaugural",
+    "source": "Franklin D. Roosevelt, First Inaugural Address (1933), US federal work",
+    "genre": "speech",
+    "text": "So, first of all, let me assert my firm belief that the only thing we have to fear is fear itself—nameless, unreasoning, unjustified terror which paralyzes needed efforts to convert retreat into advance. In every dark hour of our national life a leadership of frankness and vigor has met with that understanding and support of the people themselves which is essential to victory. I am convinced that you will again give that support to leadership in these critical days."
+  },
+  {
+    "id": "eisenhower_farewell",
+    "source": "Dwight D. Eisenhower, Farewell Address (1961), US federal work",
+    "genre": "speech",
+    "text": "In the councils of government, we must guard against the acquisition of unwarranted influence, whether sought or unsought, by the military-industrial complex. The potential for the disastrous rise of misplaced power exists and will persist. We must never let the weight of this combination endanger our liberties or democratic processes. We should take nothing for granted. Only an alert and knowledgeable citizenry can compel the proper meshing of the huge industrial and military machinery of defense with our peaceful methods and goals, so that security and liberty may prosper together."
+  }
+]
