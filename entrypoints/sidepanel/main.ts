@@ -1,15 +1,42 @@
 import type { Stats } from '@/lib/messages';
 import { clampThreshold, isSettingsChange, loadSettings, saveSettings } from '@/lib/settings';
+import { SLOP_CSS, SLOP_STYLES, createBox, setBoxScore, type SlopStyle } from '@/lib/slop-ui';
 
 const enabled = document.querySelector<HTMLInputElement>('#enabled')!;
 const siteDisabled = document.querySelector<HTMLInputElement>('#site-disabled')!;
 const hostLabel = document.querySelector<HTMLElement>('#host')!;
+const hostNote = document.querySelector<HTMLElement>('#host-note')!;
 const threshold = document.querySelector<HTMLInputElement>('#threshold')!;
 const thresholdValue = document.querySelector<HTMLOutputElement>('#threshold-value')!;
 const count = document.querySelector<HTMLElement>('#count')!;
 const status = document.querySelector<HTMLElement>('#status')!;
+const stylesEl = document.querySelector<HTMLElement>('#styles')!;
 
 const SAVE_DELAY_MS = 300;
+const SAMPLE = "In today's fast-paced digital landscape, remote work has fundamentally transformed the way teams collaborate and communicate.";
+const SAMPLE_SCORE = 0.93;
+
+// Previews use the same CSS and box structure as the overlay on the page.
+const sheet = document.createElement('style');
+sheet.textContent = SLOP_CSS;
+document.head.appendChild(sheet);
+
+for (const style of SLOP_STYLES) {
+  const card = document.createElement('label');
+  card.className = 'card';
+  card.dataset.style = style.id;
+  card.innerHTML = `
+    <input type="radio" name="style" value="${style.id}" />
+    <div class="card-head"><span class="card-name">${style.name}</span><span class="card-blurb">${style.blurb}</span></div>
+    <div class="preview" data-style="${style.id}"><p class="sample"></p></div>`;
+  const sample = card.querySelector<HTMLElement>('.sample')!;
+  sample.textContent = SAMPLE;
+  const box = createBox(document);
+  setBoxScore(box, style.id, SAMPLE_SCORE);
+  card.querySelector('.preview')!.appendChild(box);
+  stylesEl.appendChild(card);
+}
+const radios = [...stylesEl.querySelectorAll<HTMLInputElement>('input[name="style"]')];
 
 // `?tabId=` lets tests open this page in a normal tab and still target another tab.
 async function targetTabId(): Promise<number | undefined> {
@@ -36,16 +63,21 @@ async function refreshCount(): Promise<void> {
   if (!stats) {
     host = undefined;
     hostLabel.textContent = 'this site';
+    hostNote.textContent = '';
     siteDisabled.disabled = true;
     count.textContent = 'Not available on this page.';
     return;
   }
   host = stats.host;
   hostLabel.textContent = stats.host;
+  hostNote.textContent = stats.host;
   siteDisabled.disabled = false;
-  count.textContent = stats.active
-    ? `${stats.marked} ${stats.marked === 1 ? 'block' : 'blocks'} marked on this tab`
-    : 'Marking is off on this tab';
+  if (stats.active) {
+    count.innerHTML = `<span class="num"></span> ${stats.marked === 1 ? 'block' : 'blocks'} marked on this tab`;
+    count.querySelector('.num')!.textContent = String(stats.marked);
+  } else {
+    count.innerHTML = '<span class="off">Marking is off on this tab</span>';
+  }
 }
 
 function showError(error: unknown): void {
@@ -61,10 +93,13 @@ async function save(patch: Parameters<typeof saveSettings>[0]): Promise<void> {
   }
 }
 
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
 /** Fills the controls from storage. Skips the slider while the user is still moving it. */
 async function render(): Promise<void> {
   const settings = await loadSettings();
   enabled.checked = settings.enabled;
+  for (const radio of radios) radio.checked = radio.value === settings.style;
   if (saveTimer === undefined) {
     threshold.value = String(settings.threshold);
     thresholdValue.textContent = settings.threshold.toFixed(2);
@@ -78,10 +113,14 @@ enabled.addEventListener('change', async () => {
   setTimeout(refreshCount, 150);
 });
 
+for (const radio of radios) {
+  radio.addEventListener('change', async () => {
+    if (radio.checked) await save({ style: radio.value as SlopStyle });
+  });
+}
+
 // The label follows the slider live. The write is debounced so a drag is one storage write, not hundreds
 // (chrome.storage.sync allows 120 writes a minute).
-let saveTimer: ReturnType<typeof setTimeout> | undefined;
-
 async function commitThreshold(): Promise<void> {
   clearTimeout(saveTimer);
   saveTimer = undefined;
@@ -106,9 +145,14 @@ siteDisabled.addEventListener('change', async () => {
   setTimeout(refreshCount, 150);
 });
 
-// Changes made elsewhere (another popup, another device, the e2e helper) show up here.
+// Changes made elsewhere (another window, another device, the e2e helper) show up here.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (isSettingsChange(changes, area)) void render();
+});
+// The panel stays open while you switch tabs.
+chrome.tabs.onActivated.addListener(() => void render());
+chrome.tabs.onUpdated.addListener((_id, info) => {
+  if (info.status === 'complete') void render();
 });
 
 void render();

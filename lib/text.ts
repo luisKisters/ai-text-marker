@@ -22,20 +22,6 @@ export function hashText(text: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + text.length.toString(36);
 }
 
-export type Band = 'low' | 'mid' | 'high';
-
-export const BAND_NAMES: Record<Band, string> = {
-  low: 'aitm-low',
-  mid: 'aitm-mid',
-  high: 'aitm-high',
-};
-
-export function bandFor(score: number): Band {
-  if (score >= 0.95) return 'high';
-  if (score >= 0.9) return 'mid';
-  return 'low';
-}
-
 /** Probability of class 1 (AI-generated) from two logits. */
 export function aiProbability(logits: ArrayLike<number>): number {
   const human = logits[0] ?? 0;

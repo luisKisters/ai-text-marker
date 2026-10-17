@@ -1,6 +1,9 @@
+import { DEFAULT_STYLE, normalizeStyle, type SlopStyle } from './slop-ui';
+
 export interface Settings {
   enabled: boolean;
   threshold: number;
+  style: SlopStyle;
   disabledSites: string[];
 }
 
@@ -8,6 +11,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   threshold: 0.94,
+  style: DEFAULT_STYLE,
   disabledSites: [],
 };
 
@@ -20,17 +24,18 @@ export function clampThreshold(value: number): number {
 }
 
 /**
- * Threshold and the on/off switch may sync between devices (chrome.storage.sync).
+ * Threshold, style and the on/off switch may sync between devices (chrome.storage.sync).
  * The list of sites you disabled is browsing data, so it stays on this device (chrome.storage.local).
  */
 export async function loadSettings(): Promise<Settings> {
   const [sync, local] = await Promise.all([
-    chrome.storage.sync.get({ enabled: DEFAULT_SETTINGS.enabled, threshold: DEFAULT_SETTINGS.threshold }),
+    chrome.storage.sync.get({ enabled: DEFAULT_SETTINGS.enabled, threshold: DEFAULT_SETTINGS.threshold, style: DEFAULT_SETTINGS.style }),
     chrome.storage.local.get({ disabledSites: DEFAULT_SETTINGS.disabledSites }),
   ]);
   return {
     enabled: sync.enabled !== false,
     threshold: clampThreshold(Number(sync.threshold)),
+    style: normalizeStyle(sync.style),
     disabledSites: Array.isArray(local.disabledSites) ? local.disabledSites.map(String) : [],
   };
 }
@@ -44,7 +49,7 @@ export async function saveSettings(patch: Partial<Settings>): Promise<void> {
 }
 
 export function isSettingsChange(changes: Record<string, unknown>, area: string): boolean {
-  if (area === 'sync') return 'enabled' in changes || 'threshold' in changes;
+  if (area === 'sync') return 'enabled' in changes || 'threshold' in changes || 'style' in changes;
   if (area === 'local') return 'disabledSites' in changes;
   return false;
 }

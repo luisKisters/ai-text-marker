@@ -1,7 +1,9 @@
 import { mark } from './perf';
 import { collectBlocks, blockAncestor, isRendered, SKIP_SELECTOR } from './blocks';
 import type { ScoreItem, ScoreRequest, ScoreResponse, Stats } from './messages';
-import { BAND_NAMES, bandFor, countWords, hashText, type Band } from './text';
+import { Overlay, type BoxRequest } from './overlay';
+import type { SlopStyle } from './slop-ui';
+import { countWords, hashText } from './text';
 
 const BATCH = 4;
 const VIEWPORT_MARGIN = 100;
@@ -23,25 +25,7 @@ interface Entry {
   attempts: number;
 }
 
-const STYLE = `
-::highlight(${BAND_NAMES.low}) { background-color: rgba(255, 224, 130, 0.55); }
-::highlight(${BAND_NAMES.mid}) { background-color: rgba(255, 183, 120, 0.55); }
-::highlight(${BAND_NAMES.high}) { background-color: rgba(255, 138, 128, 0.55); }
-`;
-
-function injectStyle(): void {
-  try {
-    const sheet = new CSSStyleSheet();
-    sheet.replaceSync(STYLE);
-    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-  } catch {
-    const style = document.createElement('style');
-    style.textContent = STYLE;
-    document.head.appendChild(style);
-  }
-}
-
-/** Scores visible text blocks and paints blocks above the threshold with the CSS Custom Highlight API. */
+/** Scores visible text blocks and draws a box around every block at or above the threshold. */
 export class Marker {
   private records = new Map<Element, Entry>();
   private byEl = new WeakMap<Element, Entry>();
@@ -49,28 +33,29 @@ export class Marker {
   private pending: Entry[] = [];
   private inFlight = false;
   private idleHandle = 0;
-  private renderQueued = false;
+  private renderHandle = 0;
+  private overlay: Overlay;
+  private renders = 0;
+  private resizeObserver?: ResizeObserver;
   private observer?: IntersectionObserver;
   private mutations?: MutationObserver;
   private changed = new Set<Node>();
   private visibilityMayHaveChanged = false;
   private debounce = 0;
   private maxWait = 0;
-  private styled = false;
-  private tooltip?: HTMLElement;
-  private tooltipBox?: HTMLElement;
   private running = false;
   private scoredCount = 0;
 
-  constructor(private threshold: number) {}
+  constructor(
+    private threshold: number,
+    style: SlopStyle,
+  ) {
+    this.overlay = new Overlay(style);
+  }
 
   start(): void {
     if (this.running) return;
     this.running = true;
-    if (!this.styled) {
-      injectStyle();
-      this.styled = true;
-    }
     this.observer = new IntersectionObserver((entries) => this.onIntersect(entries), { rootMargin: `${VIEWPORT_MARGIN}px` });
     this.mutations = new MutationObserver((list) => this.onMutations(list));
     this.mutations.observe(document.body, {
@@ -81,8 +66,12 @@ export class Marker {
       attributes: true,
       attributeFilter: ['class', 'style', 'hidden', 'open'],
     });
-    document.addEventListener('mousemove', this.onMouseMove, { passive: true });
-    document.addEventListener('scroll', this.hideTooltip, { passive: true, capture: true });
+    // Boxes move only on scroll, resize, load (images, fonts) and DOM mutation, in one batched rAF pass.
+    window.addEventListener('scroll', this.onViewportChange, { passive: true, capture: true });
+    window.addEventListener('resize', this.onViewportChange, { passive: true });
+    window.addEventListener('load', this.onViewportChange, { passive: true, capture: true });
+    this.resizeObserver = new ResizeObserver(this.onViewportChange);
+    this.resizeObserver.observe(document.body);
     this.scan(document.body);
   }
 
@@ -102,15 +91,23 @@ export class Marker {
     this.records.clear();
     this.byEl = new WeakMap();
     this.scoredCount = 0;
-    document.removeEventListener('mousemove', this.onMouseMove);
-    document.removeEventListener('scroll', this.hideTooltip, true);
-    this.hideTooltip();
-    this.paint();
+    window.removeEventListener('scroll', this.onViewportChange, true);
+    window.removeEventListener('resize', this.onViewportChange);
+    window.removeEventListener('load', this.onViewportChange, true);
+    this.resizeObserver?.disconnect();
+    if (this.renderHandle) cancelAnimationFrame(this.renderHandle);
+    this.renderHandle = 0;
+    this.overlay.destroy();
   }
 
   setThreshold(threshold: number): void {
     this.threshold = threshold;
-    this.paint();
+    this.scheduleRender();
+  }
+
+  setStyle(style: SlopStyle): void {
+    this.overlay.setStyle(style);
+    this.scheduleRender();
   }
 
   stats(host: string, detail = false): Stats {
@@ -122,8 +119,10 @@ export class Marker {
       blocks: this.records.size,
       scored: this.scoredCount,
       pending: this.pending.length + (this.inFlight ? 1 : 0),
+      renders: this.renders,
     };
     if (detail) {
+      stats.marks = this.overlay.describe();
       stats.details = [...this.records.values()].map((entry) => ({
         text: entry.text.slice(0, 80),
         words: countWords(entry.text),
@@ -187,7 +186,7 @@ export class Marker {
     for (const record of [...this.records.values()]) {
       if (!found.has(record.el) && (root.contains(record.el) || !record.el.isConnected)) this.drop(record);
     }
-    this.queuePaint();
+    this.scheduleRender();
   }
 
   private drop(record: Entry): void {
@@ -208,6 +207,7 @@ export class Marker {
       record.visible = entry.isIntersecting;
       if (entry.isIntersecting && record.score === undefined) this.enqueue(record);
     }
+    this.scheduleRender();
   }
 
   private onMutations(list: MutationRecord[]): void {
@@ -232,6 +232,8 @@ export class Marker {
         relevant = true;
       }
     }
+    // Mutations can move blocks even when nothing needs rescanning: reposition on the next frame.
+    this.scheduleRender();
     if (relevant) this.scheduleFlush();
   }
 
@@ -353,80 +355,59 @@ export class Marker {
   private apply(record: Entry, score: number): void {
     record.score = score;
     this.scoredCount++;
-    this.queuePaint();
+    this.scheduleRender();
   }
 
-  // --- painting ------------------------------------------------------------
+  // --- drawing -------------------------------------------------------------
 
-  private queuePaint(): void {
-    if (this.renderQueued) return;
-    this.renderQueued = true;
-    queueMicrotask(() => {
-      this.renderQueued = false;
-      this.paint();
-    });
+  private onViewportChange = (): void => this.scheduleRender();
+
+  private scheduleRender(): void {
+    if (this.renderHandle || !this.running) return;
+    this.renderHandle = requestAnimationFrame(() => this.render());
   }
 
-  private paint(): void {
-    const ranges: Record<Band, Range[]> = { low: [], mid: [], high: [] };
-    if (this.running) {
-      for (const record of this.markedRecords()) {
-        ranges[bandFor(record.score ?? 0)].push(...record.ranges.filter((range) => !range.collapsed));
-      }
+  /** Reads every rect first, then writes once. */
+  private render(): void {
+    this.renderHandle = 0;
+    if (!this.running) return;
+    this.renders++;
+    const requests: BoxRequest[] = [];
+    const margin = 40;
+    for (const record of this.records.values()) {
+      if (!record.visible || !this.isMarked(record)) continue;
+      const rect = unionRect(record.ranges);
+      if (!rect) continue;
+      if (rect.bottom < -margin || rect.top > innerHeight + margin || rect.right < -margin || rect.left > innerWidth + margin) continue;
+      requests.push({ key: record, rect, score: record.score ?? 0, id: record.el.id });
     }
-    for (const band of ['low', 'mid', 'high'] as const) {
-      const name = BAND_NAMES[band];
-      if (ranges[band].length === 0) CSS.highlights.delete(name);
-      else CSS.highlights.set(name, new Highlight(...ranges[band]));
-    }
+    this.overlay.update(requests);
+    if (requests.length > 0) mark('content-first-render');
   }
-
-  // --- tooltip -------------------------------------------------------------
-
-  private onMouseMove = (event: MouseEvent): void => {
-    let el = event.target instanceof Element ? event.target : null;
-    let record: Entry | undefined;
-    while (el && el !== document.documentElement) {
-      record = this.byEl.get(el);
-      if (record) break;
-      el = el.parentElement;
-    }
-    if (!record || !this.isMarked(record)) {
-      this.hideTooltip();
-      return;
-    }
-    this.showTooltip(record.score ?? 0, event.clientX, event.clientY);
-  };
-
-  private showTooltip(score: number, x: number, y: number): void {
-    if (!this.tooltip) {
-      const host = document.createElement('aitm-tooltip');
-      host.style.cssText = 'all: initial; position: fixed; z-index: 2147483647; pointer-events: none; display: none;';
-      const shadow = host.attachShadow({ mode: 'closed' });
-      const box = document.createElement('div');
-      box.style.cssText =
-        'font: 12px/1.3 system-ui, sans-serif; color: #fff; background: #222; padding: 4px 8px; border-radius: 4px; white-space: nowrap;';
-      shadow.appendChild(box);
-      document.documentElement.appendChild(host);
-      this.tooltip = host;
-      this.tooltipBox = box;
-    }
-    if (!this.tooltip || !this.tooltipBox) return;
-    this.tooltipBox.textContent = `AI-likeness score: ${score.toFixed(2)}`;
-    this.tooltip.style.display = 'block';
-    this.tooltip.style.left = `${Math.min(x + 12, window.innerWidth - 180)}px`;
-    this.tooltip.style.top = `${y + 16}px`;
-  }
-
-  private hideTooltip = (): void => {
-    if (this.tooltip) this.tooltip.style.display = 'none';
-  };
 }
 
 /** Same test as the IntersectionObserver (100 px margin), so the first pass does not wait for a rendered frame. */
 function inViewport(el: Element): boolean {
   const rect = el.getBoundingClientRect();
   return rect.bottom > -VIEWPORT_MARGIN && rect.top < window.innerHeight + VIEWPORT_MARGIN && rect.height > 0;
+}
+
+/** Union of the line rects of all ranges of a block, in viewport coordinates. */
+function unionRect(ranges: Range[]): { left: number; top: number; right: number; bottom: number } | null {
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  for (const range of ranges) {
+    for (const rect of range.getClientRects()) {
+      if (rect.width === 0 || rect.height === 0) continue;
+      left = Math.min(left, rect.left);
+      top = Math.min(top, rect.top);
+      right = Math.max(right, rect.right);
+      bottom = Math.max(bottom, rect.bottom);
+    }
+  }
+  return left === Infinity ? null : { left, top, right, bottom };
 }
 
 function rangeOf(node: Text): Range {

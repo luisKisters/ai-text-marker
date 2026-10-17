@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aiProbability, bandFor, countWords, hashText, normalizeText } from '../lib/text';
+import { aiProbability, countWords, hashText, normalizeText } from '../lib/text';
 
 describe('text helpers', () => {
   it('normalizes whitespace', () => {
@@ -15,13 +15,6 @@ describe('text helpers', () => {
     expect(hashText('hello world')).toBe(hashText('hello world'));
     expect(hashText('hello world')).not.toBe(hashText('hello worle'));
     expect(hashText('')).not.toBe(hashText(' '));
-  });
-
-  it('picks score bands', () => {
-    expect(bandFor(0.85)).toBe('low');
-    expect(bandFor(0.9)).toBe('mid');
-    expect(bandFor(0.949)).toBe('mid');
-    expect(bandFor(0.95)).toBe('high');
   });
 
   it('turns logits into the probability of class 1', () => {

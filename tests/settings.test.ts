@@ -27,7 +27,7 @@ beforeEach(() => {
 
 describe('settings', () => {
   it('defaults to threshold 0.94 and enabled', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ enabled: true, threshold: 0.94, disabledSites: [] });
+    expect(DEFAULT_SETTINGS).toEqual({ enabled: true, threshold: 0.94, style: 'outline', disabledSites: [] });
   });
 
   it('clamps and rounds the threshold', () => {
@@ -52,10 +52,10 @@ describe('settings', () => {
     expect(syncStore).toEqual({});
   });
 
-  it('syncs only the threshold and the on/off switch', async () => {
-    await saveSettings({ threshold: 0.9, enabled: false, disabledSites: ['a.example'] });
-    expect(sync.set).toHaveBeenCalledWith({ threshold: 0.9, enabled: false });
-    expect(Object.keys(syncStore).sort()).toEqual(['enabled', 'threshold']);
+  it('syncs only the threshold, the style and the on/off switch', async () => {
+    await saveSettings({ threshold: 0.9, enabled: false, style: 'slime', disabledSites: ['a.example'] });
+    expect(sync.set).toHaveBeenCalledWith({ threshold: 0.9, enabled: false, style: 'slime' });
+    expect(Object.keys(syncStore).sort()).toEqual(['enabled', 'style', 'threshold']);
     expect(localStore).toEqual({ disabledSites: ['a.example'] });
   });
 
@@ -63,14 +63,24 @@ describe('settings', () => {
     syncStore.disabledSites = ['stale.example'];
     localStore.disabledSites = ['kept.example'];
     expect((await loadSettings()).disabledSites).toEqual(['kept.example']);
-    expect(sync.get).toHaveBeenCalledWith({ enabled: true, threshold: 0.94 });
+    expect(sync.get).toHaveBeenCalledWith({ enabled: true, threshold: 0.94, style: 'outline' });
   });
 
   it('reacts to the right storage areas', () => {
     expect(isSettingsChange({ threshold: {} }, 'sync')).toBe(true);
+    expect(isSettingsChange({ style: {} }, 'sync')).toBe(true);
     expect(isSettingsChange({ disabledSites: {} }, 'local')).toBe(true);
     expect(isSettingsChange({ disabledSites: {} }, 'sync')).toBe(false);
     expect(isSettingsChange({ threshold: {} }, 'local')).toBe(false);
     expect(isSettingsChange({ threshold: {} }, 'session')).toBe(false);
+  });
+});
+
+describe('style setting', () => {
+  it('falls back to the default for unknown stored values', async () => {
+    syncStore.style = 'rainbow';
+    expect((await loadSettings()).style).toBe('outline');
+    syncStore.style = 'reticle';
+    expect((await loadSettings()).style).toBe('reticle');
   });
 });

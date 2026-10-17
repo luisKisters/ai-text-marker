@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Stats } from '../lib/messages';
+import type { BoxInfo } from '../lib/overlay';
 import { DEFAULT_SETTINGS } from '../lib/settings';
 import { allRequests, externalRequests, isLocalUrl } from './netlog';
 
@@ -62,7 +63,7 @@ test.beforeAll(async () => {
   worker ??= await context.waitForEvent('serviceworker');
   extensionId = new URL(worker.url()).host;
   helper = await context.newPage();
-  await helper.goto(`chrome-extension://${extensionId}/popup.html?tabId=0`);
+  await helper.goto(`chrome-extension://${extensionId}/sidepanel.html?tabId=0`);
 });
 
 test.afterAll(async () => {
@@ -101,9 +102,12 @@ async function openFixture(name: string): Promise<Page> {
 }
 
 // The extension has no "tabs" permission, so tab URLs are hidden. Ask each tab's content script for its href.
+const tabIds = new WeakMap<Page, number>();
 async function tabIdOf(page: Page): Promise<number> {
+  const cached = tabIds.get(page);
+  if (cached !== undefined) return cached;
   const url = page.url();
-  return helper.evaluate(async (target) => {
+  const id = await helper.evaluate(async (target) => {
     for (const tab of await chrome.tabs.query({})) {
       if (tab.id === undefined) continue;
       try {
@@ -113,8 +117,11 @@ async function tabIdOf(page: Page): Promise<number> {
         // no content script in this tab
       }
     }
-    throw new Error(`no tab for ${target}`);
+    return -1;
   }, url);
+  if (id < 0) throw new Error(`no tab for ${url}`);
+  tabIds.set(page, id);
+  return id;
 }
 
 async function getStats(page: Page, detail = false): Promise<Stats | undefined> {
@@ -131,25 +138,29 @@ async function getStats(page: Page, detail = false): Promise<Stats | undefined> 
   );
 }
 
-/** For each `p[data-kind]`: does any CSS highlight range sit inside it? Runs in the page's main world. */
-function markedByKind(page: Page): Promise<{ id: string; kind: string; marked: boolean }[]> {
-  return page.evaluate(() => {
-    const ranges: Range[] = [];
-    CSS.highlights.forEach((highlight) => highlight.forEach((r) => ranges.push(r as Range)));
-    return [...document.querySelectorAll<HTMLElement>('p[data-kind]')].map((p) => ({
-      id: p.id,
-      kind: p.dataset.kind ?? '',
-      marked: ranges.some((r) => p.contains(r.startContainer)),
-    }));
-  });
+/** Boxes drawn on the page. The overlay is a closed shadow root, so the content script reports them. */
+async function boxes(page: Page): Promise<BoxInfo[]> {
+  return (await getStats(page, true))?.marks ?? [];
 }
 
 async function markedCount(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    let count = 0;
-    CSS.highlights.forEach((highlight) => (count += highlight.size));
-    return count;
-  });
+  try {
+    return (await boxes(page)).length;
+  } catch {
+    return 0; // content script not running yet
+  }
+}
+
+/** Ids of the elements that have a box, sorted. */
+async function markedIds(page: Page): Promise<string[]> {
+  return (await boxes(page)).map((b) => b.id).sort();
+}
+
+/** For each `p[data-kind]`: does it have a box? */
+async function markedByKind(page: Page): Promise<{ id: string; kind: string; marked: boolean }[]> {
+  const ids = new Set(await markedIds(page));
+  const paragraphs = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('p[data-kind]')].map((p) => ({ id: p.id, kind: p.dataset.kind ?? '' })));
+  return paragraphs.map((p) => ({ ...p, marked: ids.has(p.id) }));
 }
 
 async function waitSettled(page: Page, minScored = 1): Promise<Stats> {
@@ -179,24 +190,31 @@ async function scoresOf(page: Page): Promise<void> {
   console.log(`AI-likeness scores:\n${lines.join('\n')}`);
 }
 
-test('1. cold scan of mixed.html marks AI paragraphs and not human ones', async () => {
+/** Reads the perf marks of the last page load, in ms after `t0`. */
+async function timeline(t0: number): Promise<Record<string, number>> {
+  const perf = await helper.evaluate(() => chrome.storage.session.get(null));
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(perf)) if (k.startsWith('perf:')) out[k.slice(5)] = (v as number) - t0;
+  return out;
+}
+
+async function scanTimes(page: Page, t0: number): Promise<{ firstMarks: number; scanned: number; line: string }> {
+  await expect.poll(async () => (await markedCount(page)) >= 3, { timeout: 30_000, intervals: [25, 50, 100] }).toBe(true);
+  await waitSettled(page, 7);
+  let t = await timeline(t0);
+  await expect.poll(async () => 'content-first-render' in (t = await timeline(t0))).toBe(true);
+  const line = Object.entries(t).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k}=${v}`).join(' ');
+  return { firstMarks: t['content-first-render']!, scanned: t['content-scan-complete']!, line };
+}
+
+test('1. cold scan of mixed.html boxes AI paragraphs and not human ones', async () => {
   const page = await context.newPage();
   const t0 = Date.now();
   await page.goto(`${origin}/mixed.html`, { waitUntil: 'commit' });
-  await page.waitForFunction(
-    () => {
-      let count = 0;
-      CSS.highlights.forEach((h) => (count += h.size));
-      return count >= 3;
-    },
-    undefined,
-    { polling: 25, timeout: 30_000 },
-  );
-  timings.cold = Date.now() - t0;
-  const perf = await helper.evaluate(() => chrome.storage.session.get(null));
-  console.log(`cold timeline (ms after navigation start): ${Object.entries(perf).filter(([k]) => k.startsWith('perf:')).map(([k, v]) => [k.slice(5), (v as number) - t0] as const).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k}=${v}`).join(' ')}`);
-  await waitSettled(page, 7);
-  timings.coldFull = (perf['perf:content-scan-complete'] as number) - t0;
+  const cold = await scanTimes(page, t0);
+  timings.cold = cold.firstMarks;
+  timings.coldFull = cold.scanned;
+  console.log(`cold timeline (ms after navigation start): ${cold.line}`);
   await scoresOf(page);
   const marks = await markedByKind(page);
   expect(marks).toHaveLength(7);
@@ -206,7 +224,7 @@ test('1. cold scan of mixed.html marks AI paragraphs and not human ones', async 
   // The short paragraph is not scored: only the seven long paragraphs are tracked.
   const stats = await getStats(page);
   expect(stats?.blocks).toBe(7);
-  await shot(page, 'mixed-highlighted.png', true);
+  await shot(page, 'mixed-marked.png', true);
   await page.close();
 });
 
@@ -215,12 +233,7 @@ test('2. warm scans are fast', async () => {
   const a = await context.newPage();
   let t0 = Date.now();
   await a.goto(`${origin}/mixed.html`, { waitUntil: 'commit' });
-  await a.waitForFunction(() => {
-    let count = 0;
-    CSS.highlights.forEach((h) => (count += h.size));
-    return count >= 3;
-  }, undefined, { polling: 25, timeout: 30_000 });
-  timings.warmCached = Date.now() - t0;
+  timings.warmCached = (await scanTimes(a, t0)).scanned;
   await a.close();
 
   // Warm 2: model is loaded, but the session cache is empty, so the model runs again.
@@ -228,18 +241,13 @@ test('2. warm scans are fast', async () => {
   const b = await context.newPage();
   t0 = Date.now();
   await b.goto(`${origin}/mixed.html`, { waitUntil: 'commit' });
-  await b.waitForFunction(() => {
-    let count = 0;
-    CSS.highlights.forEach((h) => (count += h.size));
-    return count >= 3;
-  }, undefined, { polling: 25, timeout: 30_000 });
-  timings.warmUncached = Date.now() - t0;
+  timings.warmUncached = (await scanTimes(b, t0)).scanned;
   await b.close();
 
   console.log(
-    `timings: cold(first marks)=${timings.cold}ms cold(all 7 paragraphs scored)=${timings.coldFull}ms warm(cached)=${timings.warmCached}ms warm(model loaded, uncached)=${timings.warmUncached}ms`,
+    `timings: cold(first box drawn)=${timings.cold}ms cold(all 7 paragraphs scored)=${timings.coldFull}ms warm(cached)=${timings.warmCached}ms warm(model loaded, uncached)=${timings.warmUncached}ms`,
   );
-  expect(timings.cold, 'cold scan, first marks < 5000 ms').toBeLessThan(5000);
+  expect(timings.cold, 'cold scan, first box < 5000 ms').toBeLessThan(5000);
   expect(timings.coldFull, 'cold scan, every paragraph scored < 5000 ms').toBeLessThan(5000);
   expect(timings.warmCached, 'warm scan (cached) < 1000 ms').toBeLessThan(1000);
   // Extra data point, not part of the plan: every paragraph goes through the model again on one WASM thread.
@@ -286,72 +294,43 @@ test('4. dynamic.html scores a paragraph added after 2 s', async () => {
   await page.close();
 });
 
-test('5. popup threshold removes and restores marks', async () => {
+test('5. side panel threshold removes and restores boxes', async () => {
   const page = await openFixture('mixed.html');
   await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
-  const popup = await context.newPage();
-  await popup.goto(`chrome-extension://${extensionId}/popup.html?tabId=${await tabIdOf(page)}`);
-  await expect(popup.locator('#count')).toContainText('3 blocks marked');
-  await shot(popup, 'popup-default.png');
+  const panel = await context.newPage();
+  await panel.goto(`chrome-extension://${extensionId}/sidepanel.html?tabId=${await tabIdOf(page)}`);
+  await expect(panel.locator('#count')).toContainText('3 blocks marked');
+  await shot(panel, 'sidepanel-default.png', true);
 
-  await popup.locator('#threshold').fill('0.99');
+  await panel.locator('#threshold').fill('0.99');
   await expect.poll(() => markedCount(page)).toBe(0);
-  await expect(popup.locator('#count')).toContainText('0 blocks marked');
+  await expect(panel.locator('#count')).toContainText('0 blocks marked');
   await shot(page, 'mixed-threshold-0.99.png', true);
 
-  await popup.locator('#threshold').fill('0.5');
+  await panel.locator('#threshold').fill('0.5');
   await expect.poll(() => markedCount(page)).toBeGreaterThanOrEqual(3);
   await shot(page, 'mixed-threshold-0.5.png', true);
-
-  // Tooltip shows the score on hover.
-  await page.locator('#a1').hover();
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('aitm-tooltip')!).display)).toBe('block');
-  await shot(page, 'mixed-tooltip.png');
-  await popup.close();
+  await panel.close();
   await page.close();
 });
 
-test('6. "disable on this site" removes all marks', async () => {
+test('6. "disable on this site" removes all boxes', async () => {
   const page = await openFixture('mixed.html');
   await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
-  const popup = await context.newPage();
-  await popup.goto(`chrome-extension://${extensionId}/popup.html?tabId=${await tabIdOf(page)}`);
-  await popup.locator('#site-disabled').check();
+  const panel = await context.newPage();
+  await panel.goto(`chrome-extension://${extensionId}/sidepanel.html?tabId=${await tabIdOf(page)}`);
+  await panel.locator('#site-disabled').check();
   await expect.poll(() => markedCount(page)).toBe(0);
-  await expect(popup.locator('#count')).toContainText('off');
-  await popup.locator('#site-disabled').uncheck();
+  await expect(panel.locator('#count')).toContainText('off');
+  await panel.locator('#site-disabled').uncheck();
   await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
 
   // Global switch.
-  await popup.locator('#enabled').uncheck();
+  await panel.locator('#enabled').uncheck();
   await expect.poll(() => markedCount(page)).toBe(0);
-  await popup.close();
+  await panel.close();
   await page.close();
 });
-
-/** Ids of the `p` elements that hold a visible (non-collapsed) highlight range. */
-function markedIds(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    const ranges: Range[] = [];
-    CSS.highlights.forEach((highlight) => highlight.forEach((r) => ranges.push(r as Range)));
-    return [...document.querySelectorAll<HTMLElement>('p[id]')]
-      .filter((p) => ranges.some((r) => !r.collapsed && p.contains(r.startContainer)))
-      .map((p) => p.id)
-      .sort();
-  });
-}
-
-function tooltipVisible(page: Page): Promise<boolean> {
-  return page.evaluate(() => {
-    const host = document.querySelector('aitm-tooltip');
-    return host !== null && getComputedStyle(host).display === 'block';
-  });
-}
-
-async function hover(page: Page, selector: string): Promise<void> {
-  await page.mouse.move(2, 2);
-  await page.locator(selector).hover();
-}
 
 const samples = (name: 'calibration' | 'validation') =>
   JSON.parse(readFileSync(join(here, '..', 'eval', `${name}.json`), 'utf8')) as { id: string; text: string }[];
@@ -376,27 +355,20 @@ const wordsOf = async (page: Page, id: string): Promise<number> => (await text(p
 const INITIAL = ['m1', 'm2', 'm4', 'm5', 'm6', 'm7'];
 const without = (ids: string[], ...drop: string[]) => ids.filter((id) => !drop.includes(id));
 
-test('7. removed or replaced text loses its mark, record and tooltip', async () => {
+test('7. removed or replaced text loses its box and record', async () => {
   const page = await openFixture('mutations.html');
   await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(INITIAL);
   const before = (await getStats(page))!;
   const m2Prefix = await prefixOf(page, 'm2');
   const m2Words = await wordsOf(page, 'm2');
 
-  // The tooltip works on a marked block...
-  await hover(page, '#m1');
-  await expect.poll(() => tooltipVisible(page)).toBe(true);
-
-  // ...text is cut to a short sentence: record, mark and tooltip all go away.
+  // Text is cut to a short sentence: record and box go away.
   await page.evaluate(() => {
     document.getElementById('m1')!.textContent = 'Short now.';
   });
   await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(without(INITIAL, 'm1'));
   await expect.poll(async () => (await getStats(page))!.blocks).toBe(before.blocks - 1);
   await expect.poll(async () => (await getStats(page))!.marked).toBe(before.marked - 1);
-  await hover(page, '#m1');
-  await page.waitForTimeout(300);
-  expect(await tooltipVisible(page)).toBe(false);
 
   // A removed element goes too.
   await page.evaluate(() => document.getElementById('m5')!.remove());
@@ -496,9 +468,6 @@ test('11. hiding an inline span inside a scored paragraph reconciles the paragra
   await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(without(INITIAL, 'm6'));
   expect(await detail(page, m6Prefix, m6Words)).toBeUndefined();
   await expect.poll(async () => (await getStats(page))!.blocks).toBe(before.blocks - 1);
-  await hover(page, '#m6');
-  await page.waitForTimeout(300);
-  expect(await tooltipVisible(page)).toBe(false);
 
   // m7: a short span. The paragraph stays eligible but its text changed, so it is scored again.
   const m7Prefix = await prefixOf(page, 'm7');
@@ -536,12 +505,12 @@ test('12. a page that mutates every 100 ms does not starve processing', async ()
   await page.close();
 });
 
-test('13. popup: debounced writes, live updates, hostnames stay local', async () => {
+test('13. side panel: debounced writes, live updates, hostnames stay local', async () => {
   const page = await openFixture('mixed.html');
   await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
-  const popup = await context.newPage();
-  await popup.goto(`chrome-extension://${extensionId}/popup.html?tabId=${await tabIdOf(page)}`);
-  await expect(popup.locator('#threshold')).toHaveValue(String(THRESHOLD));
+  const panel = await context.newPage();
+  await panel.goto(`chrome-extension://${extensionId}/sidepanel.html?tabId=${await tabIdOf(page)}`);
+  await expect(panel.locator('#threshold')).toHaveValue(String(THRESHOLD));
 
   // Count writes to the threshold in synced storage.
   await helper.evaluate(() => {
@@ -553,43 +522,253 @@ test('13. popup: debounced writes, live updates, hostnames stay local', async ()
   const writes = () => helper.evaluate(() => (window as unknown as { writes: number }).writes);
 
   // A drag is a burst of input events: the label follows live, storage gets one write with the final value.
-  await popup.locator('#threshold').evaluate((el: HTMLInputElement) => {
+  await panel.locator('#threshold').evaluate((el: HTMLInputElement) => {
     for (let i = 0; i < 30; i++) {
       el.value = String(0.5 + i * 0.01);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     }
   });
-  await expect(popup.locator('#threshold-value')).toHaveText('0.79');
+  await expect(panel.locator('#threshold-value')).toHaveText('0.79');
   await expect.poll(() => helper.evaluate(() => chrome.storage.sync.get('threshold').then((s) => s.threshold))).toBe(0.79);
-  await popup.waitForTimeout(800);
+  await panel.waitForTimeout(800);
   expect(await writes()).toBe(1);
 
-  // Changes made elsewhere update the open popup.
+  // Changes made elsewhere update the open panel.
   await helper.evaluate(() => chrome.storage.sync.set({ threshold: 0.6, enabled: false }));
-  await expect(popup.locator('#threshold')).toHaveValue('0.6');
-  await expect(popup.locator('#threshold-value')).toHaveText('0.60');
-  await expect(popup.locator('#enabled')).not.toBeChecked();
+  await expect(panel.locator('#threshold')).toHaveValue('0.6');
+  await expect(panel.locator('#threshold-value')).toHaveText('0.60');
+  await expect(panel.locator('#enabled')).not.toBeChecked();
   await helper.evaluate(() => chrome.storage.sync.set({ enabled: true }));
-  await expect(popup.locator('#enabled')).toBeChecked();
+  await expect(panel.locator('#enabled')).toBeChecked();
 
   // Hostnames go to local storage, never to sync.
-  await popup.locator('#site-disabled').check();
+  await panel.locator('#site-disabled').check();
   await expect.poll(() => helper.evaluate(() => chrome.storage.local.get('disabledSites').then((s) => s.disabledSites))).toEqual(['localhost']);
   expect(await helper.evaluate(() => chrome.storage.sync.get(null))).not.toHaveProperty('disabledSites');
   await helper.evaluate(() => chrome.storage.local.set({ disabledSites: [] }));
-  await expect(popup.locator('#site-disabled')).not.toBeChecked();
+  await expect(panel.locator('#site-disabled')).not.toBeChecked();
 
   // A failed write is reported, not swallowed.
-  await popup.evaluate(() => {
+  await panel.evaluate(() => {
     chrome.storage.sync.set = () => Promise.reject(new Error('QUOTA_BYTES_PER_ITEM exceeded'));
   });
-  await popup.locator('#threshold').fill('0.9');
-  await expect(popup.locator('#status')).toContainText('Could not save');
-  await popup.close();
+  await panel.locator('#threshold').fill('0.9');
+  await expect(panel.locator('#status')).toContainText('Could not save');
+  await panel.close();
   await page.close();
 });
 
-test('14. no network request leaves localhost or the extension', async () => {
+type StyleId = 'outline' | 'slime' | 'reticle';
+const STYLES: StyleId[] = ['outline', 'slime', 'reticle'];
+const EXPECTED_LABEL = (style: StyleId, score: number) => `SLOP${style === 'slime' ? ' ·' : ''} ${Math.round(score * 100)}%`;
+
+/** id -> score for every tracked paragraph with a data-kind. */
+async function scoreById(page: Page): Promise<Record<string, number>> {
+  const stats = (await getStats(page, true))!;
+  const paragraphs = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('p[data-kind]')].map((p) => ({ id: p.id, text: p.innerText.replace(/\s+/g, ' ').trim() })),
+  );
+  const out: Record<string, number> = {};
+  for (const p of paragraphs) {
+    const d = stats.details!.find((x) => p.text.startsWith(x.text) && x.words === p.text.split(' ').length);
+    if (d?.score !== undefined) out[p.id] = d.score;
+  }
+  return out;
+}
+
+async function textRect(page: Page, id: string) {
+  return page.evaluate((i) => {
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById(i)!);
+    const r = range.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  }, id);
+}
+
+async function openPanel(page: Page): Promise<Page> {
+  const panel = await context.newPage();
+  await panel.setViewportSize({ width: 400, height: 900 });
+  await panel.goto(`chrome-extension://${extensionId}/sidepanel.html?tabId=${await tabIdOf(page)}`);
+  return panel;
+}
+
+STYLES.forEach((style, index) => {
+  test(`${14 + index}. style ${style}: box and label render with the right percent`, async () => {
+    const page = await openFixture('mixed.html');
+    await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBe(3);
+    const panel = await openPanel(page);
+    await panel.locator(`.card[data-style="${style}"]`).click();
+    await expect(panel.locator(`input[value="${style}"]`)).toBeChecked();
+    await expect.poll(async () => (await boxes(page))[0]?.style, { timeout: 10_000 }).toBe(style);
+
+    const marks = await boxes(page);
+    expect(marks.map((m) => m.id).sort()).toEqual(['a1', 'a2', 'a3']);
+    const scores = await scoreById(page);
+    for (const mark of marks) {
+      const score = scores[mark.id]!;
+      // The label shows SLOP and the score as a percent.
+      expect(mark.label, mark.id).toBe(EXPECTED_LABEL(style, score));
+      expect(mark.label).toMatch(/^SLOP( ·)? \d{2,3}%$/);
+
+      // The box surrounds the whole block (union of its line rects) with a little room, and does not wander off.
+      const text = await textRect(page, mark.id);
+      const box = mark.rect;
+      expect(box.x, `${mark.id} left`).toBeLessThanOrEqual(text.left);
+      expect(box.x + box.width, `${mark.id} right`).toBeGreaterThanOrEqual(text.right);
+      expect(box.y, `${mark.id} top`).toBeLessThanOrEqual(text.top);
+      expect(box.y + box.height, `${mark.id} bottom`).toBeGreaterThanOrEqual(text.bottom);
+      expect(text.left - box.x).toBeLessThan(24);
+      expect(text.top - box.y).toBeLessThan(24);
+      expect(box.y + box.height - text.bottom).toBeLessThan(24);
+
+      // The label is pinned to the bottom-right corner, always visible, and does not cover the text.
+      const label = mark.labelRect;
+      expect(label.x + label.width, `${mark.id} label right`).toBeGreaterThanOrEqual(box.x + box.width - 16);
+      expect(label.x + label.width).toBeLessThanOrEqual(box.x + box.width + 3);
+      const labelMid = label.y + label.height / 2;
+      expect(labelMid).toBeGreaterThanOrEqual(box.y + box.height - 14);
+      expect(labelMid).toBeLessThanOrEqual(box.y + box.height + 10);
+      expect(label.y, `${mark.id} label stays below the text`).toBeGreaterThanOrEqual(text.bottom);
+
+      expect(mark.pointerEvents).toBe('none');
+      if (style === 'outline') {
+        expect(mark.ring).toBe('rgb(139, 92, 246) 0px 0px 0px 1.5px inset');
+        expect(mark.background).toBe('rgba(0, 0, 0, 0)');
+        expect(mark.cornersVisible || mark.gaugeVisible).toBe(false);
+      } else if (style === 'slime') {
+        expect(mark.ring).toBe('rgb(132, 204, 22) 0px 0px 0px 1.5px inset');
+        expect(mark.background).toBe('rgba(132, 204, 22, 0.07)'); // faint tint
+        expect(mark.label).toContain('·');
+      } else {
+        expect(mark.cornersVisible && mark.gaugeVisible).toBe(true);
+        expect(mark.ring).toBe('none');
+      }
+    }
+
+    // Page DOM and layout are untouched: one overlay host on <html>, nothing in <body>, no page style changes.
+    const dom = await page.evaluate(() => ({
+      htmlChildren: [...document.documentElement.children].map((e) => e.tagName),
+      bodyHasOverlay: document.body.querySelector('aitm-overlay') !== null,
+      styleSheets: document.styleSheets.length,
+      adopted: document.adoptedStyleSheets.length,
+      overlayPointerEvents: getComputedStyle(document.querySelector('aitm-overlay')!).pointerEvents,
+      overlayShadow: document.querySelector('aitm-overlay')!.shadowRoot,
+    }));
+    expect(dom).toEqual({ htmlChildren: ['HEAD', 'BODY', 'AITM-OVERLAY'], bodyHasOverlay: false, styleSheets: 1, adopted: 0, overlayPointerEvents: 'none', overlayShadow: null });
+
+    const height = await page.evaluate(() => Math.ceil(document.body.getBoundingClientRect().bottom) + 24);
+    await page.bringToFront();
+    await page.screenshot({ path: join(artifacts, `styles-${index + 1}.png`), clip: { x: 0, y: 0, width: 1100, height } });
+    await panel.close();
+    await page.close();
+  });
+});
+
+test('17. the style choice persists', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBe(3);
+  expect((await boxes(page))[0]!.style).toBe('outline'); // default
+  const panel = await openPanel(page);
+  await expect(panel.locator('input[value="outline"]')).toBeChecked();
+
+  // Every card shows a live preview with its own label.
+  await expect(panel.locator('.card[data-style="outline"] .aitm-label')).toHaveText('SLOP 93%');
+  await expect(panel.locator('.card[data-style="slime"] .aitm-label')).toHaveText('SLOP · 93%');
+  await expect(panel.locator('.card[data-style="reticle"] .aitm-label')).toHaveText('SLOP 93%');
+
+  await panel.locator('.card[data-style="slime"]').click();
+  await expect.poll(() => helper.evaluate(() => chrome.storage.sync.get('style').then((s) => s.style))).toBe('slime');
+  await shot(panel, 'sidepanel-styles.png', true);
+
+  // Reopening the panel and loading a new page both use the saved style.
+  await panel.reload();
+  await expect(panel.locator('input[value="slime"]')).toBeChecked();
+  const again = await openFixture('mixed.html');
+  await expect.poll(async () => (await boxes(again))[0]?.style, { timeout: 30_000 }).toBe('slime');
+  await again.close();
+
+  // An unknown stored value falls back to the default.
+  await helper.evaluate(() => chrome.storage.sync.set({ style: 'rainbow' }));
+  await expect.poll(async () => (await boxes(page))[0]?.style).toBe('outline');
+  await panel.close();
+  await page.close();
+});
+
+test('18. nothing is boxed below the threshold', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBe(3);
+  await waitSettled(page, 7);
+  const scores = await scoreById(page);
+  expect(Object.keys(scores)).toHaveLength(7);
+  for (const threshold of [0.94, 0.95, 0.93, 0.92, 0.5, 0.99, 0.94]) {
+    await helper.evaluate((t) => chrome.storage.sync.set({ threshold: t }), threshold);
+    const expected = Object.entries(scores)
+      .filter(([, score]) => score >= threshold)
+      .map(([id]) => id)
+      .sort();
+    await expect.poll(() => markedIds(page), { message: `threshold ${threshold}`, timeout: 10_000 }).toEqual(expected);
+    for (const mark of await boxes(page)) expect(scores[mark.id]!, `${mark.id} at ${threshold}`).toBeGreaterThanOrEqual(threshold);
+  }
+  // The hard negative (0.928) is boxed only once the threshold drops to 0.92.
+  await helper.evaluate(() => chrome.storage.sync.set({ threshold: 0.92 }));
+  await expect.poll(() => markedIds(page)).toContain('h4');
+  await helper.evaluate(() => chrome.storage.sync.set({ threshold: 0.93 }));
+  await expect.poll(() => markedIds(page)).not.toContain('h4');
+  await page.close();
+});
+
+test('19. boxes follow scroll and resize in batched passes, with no polling', async () => {
+  const page = await openFixture('mixed.html');
+  await page.setViewportSize({ width: 1100, height: 600 });
+  await expect.poll(async () => (await markedIds(page)).includes('a1'), { timeout: 30_000 }).toBe(true);
+  await waitSettled(page, 1); // only the blocks in view are scored
+  await page.waitForTimeout(300);
+  const mark = async () => (await boxes(page)).find((b) => b.id === 'a1')!;
+  const before = await mark();
+
+  // Idle: no render passes at all.
+  const idle0 = (await getStats(page))!.renders;
+  await page.waitForTimeout(1000);
+  expect((await getStats(page))!.renders, 'no passes while nothing changes').toBe(idle0);
+
+  // Scroll: the box moves with the text, in a few passes.
+  await page.evaluate(() => window.scrollBy(0, 120));
+  await expect.poll(async () => Math.round(before.rect.y - (await mark()).rect.y)).toBe(120);
+  const afterScroll = (await getStats(page))!.renders;
+  expect(afterScroll - idle0, 'a single scroll costs a few batched passes').toBeLessThanOrEqual(3);
+  const text = await textRect(page, 'a1');
+  const moved = await mark();
+  expect(moved.rect.y).toBeLessThanOrEqual(text.top);
+
+  // Resize: the text reflows and the box follows. Scroll back first so the block stays in view.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(async () => Math.round((await mark()).rect.y - before.rect.y)).toBe(0);
+  await page.setViewportSize({ width: 640, height: 900 });
+  await expect
+    .poll(async () => {
+      const m = (await boxes(page)).find((b) => b.id === 'a1');
+      if (!m) return false;
+      const t = await textRect(page, 'a1');
+      return m.rect.x <= t.left && m.rect.x + m.rect.width >= t.right && m.rect.y + m.rect.height >= t.bottom && m.rect.width < before.rect.width;
+    })
+    .toBe(true);
+  await page.close();
+});
+
+test('20. the toolbar icon opens a side panel, not a popup', async () => {
+  const manifest = JSON.parse(readFileSync(join(dist, 'manifest.json'), 'utf8')) as {
+    permissions: string[];
+    side_panel?: { default_path: string };
+    action?: { default_popup?: string };
+  };
+  expect(manifest.side_panel?.default_path).toBe('sidepanel.html');
+  expect(manifest.permissions).toContain('sidePanel');
+  expect(manifest.action?.default_popup).toBeUndefined();
+  expect(existsSync(join(dist, 'sidepanel.html'))).toBe(true);
+  expect(await helper.evaluate(() => chrome.sidePanel.getPanelBehavior())).toEqual({ openPanelOnActionClick: true });
+});
+
+test('21. no network request leaves localhost or the extension', async () => {
   // Positive control: a request from an extension page must show up in the log with the extension as initiator.
   await helper.evaluate((url) => fetch(url, { mode: 'no-cors' }).catch(() => undefined), `${origin}/control.html`);
   await context.close();

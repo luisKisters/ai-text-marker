@@ -46,6 +46,8 @@ async function handleScore({ items }: ScoreRequest): Promise<ScoreResponse> {
 }
 
 export default defineBackground(() => {
+  // The toolbar icon opens the side panel.
+  void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
   void chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' });
   chrome.runtime.onMessage.addListener((message: { type?: string; target?: string }, _sender, sendResponse) => {
     if (message.target === 'offscreen') return false;

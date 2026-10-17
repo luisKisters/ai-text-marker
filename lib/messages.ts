@@ -1,3 +1,5 @@
+import type { BoxInfo } from './overlay';
+
 export interface ScoreItem {
   hash: string;
   text: string;
@@ -50,7 +52,11 @@ export interface Stats {
   blocks: number;
   scored: number;
   pending: number;
+  /** Number of batched render passes so far. Tests use it to check there is no polling. */
+  renders: number;
   details?: BlockDetail[];
+  /** Boxes drawn on the page. Only with `detail`. Used by tests. */
+  marks?: BoxInfo[];
 }
 
 /** test hook -> background */

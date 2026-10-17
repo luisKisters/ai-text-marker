@@ -11,11 +11,12 @@ export default defineContentScript({
     if (!document.body || !('highlights' in CSS)) return;
     const host = location.hostname;
     let settings = await loadSettings();
-    const marker = new Marker(settings.threshold);
+    const marker = new Marker(settings.threshold, settings.style);
 
     const apply = (next: Settings) => {
       settings = next;
       marker.setThreshold(settings.threshold);
+      marker.setStyle(settings.style);
       if (isActiveOn(settings, host)) marker.start();
       else marker.stop();
     };

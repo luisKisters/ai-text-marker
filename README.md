@@ -1,10 +1,10 @@
 # AI Text Marker
 
-Chrome extension (Manifest V3). It scores the visible text on a page with a small AI-text detector and highlights text above your threshold.
+Chrome extension (Manifest V3). It scores the visible text on a page with a small AI-text detector and draws a box around every block that scores at or above your threshold.
 
 - 100% local. The model ships inside the extension. No request leaves your computer at run time.
-- The page DOM does not change. Marks use the CSS Custom Highlight API.
-- The UI says "AI-likeness score". It is a statistical estimate, not a verdict.
+- The page's own DOM and layout do not change. Boxes live in one overlay element (closed shadow root, `pointer-events: none`) on `<html>`.
+- The side panel says "AI-likeness score". It is a statistical estimate, not a verdict. The box label says "SLOP" with the same score as a percent.
 
 ## Install
 
@@ -15,22 +15,30 @@ Chrome extension (Manifest V3). It scores the visible text on a page with a smal
 
 ## Use
 
-- Hover a marked block to see its AI-likeness score.
-- Popup: threshold slider (default 0.94), global on/off switch, "disable on this site" switch, and the number of marked blocks on the tab.
-- Colour bands: yellow below 0.90, orange from 0.90, red from 0.95.
-- The popup follows changes made elsewhere (for example on another synced device).
+- Click the toolbar icon to open the side panel (Chrome Side Panel). It has:
+    - the marked count for the current tab
+    - a style picker with three live preview cards
+    - the threshold slider (default 0.94)
+    - the global on/off switch and the "disable on this site" switch
+- Every flagged block gets a box around the whole block (union of its line rects) and a label pinned to the bottom-right corner, always visible: `SLOP 93%`. No hover is needed.
+- Three styles. Your choice is saved (`chrome.storage.sync`) and applies to all tabs:
+    1. Outline: 1.5 px purple (`#8B5CF6`) rounded box, pill label.
+    2. Slime: slop-green box with a faint green tint, monospace stamp label `SLOP · 93%`.
+    3. Reticle: amber corner brackets, a score gauge on the left edge (filled to the score), notched amber tab label.
+- The side panel follows changes made elsewhere (for example on another synced device) and the active tab.
 
 ## How it works
 
 - Only text blocks with 40 words or more that are in or near the viewport are scored (`IntersectionObserver`). A debounced `MutationObserver` picks up new content.
 - Scores are cached by text hash for the browser session.
+- Boxes are repositioned only on scroll, resize, load and DOM mutation, in one batched `requestAnimationFrame` pass that reads all rects first and writes once. There is no per-frame polling: an idle page does no render passes.
 - Inference runs in an offscreen document: ONNX Runtime Web (WASM, one thread), batches of up to 4 blocks, started from `requestIdleCallback`. The offscreen document closes after 60 s without work.
 - Text is cut to the first 256 tokens.
 
 ## Privacy
 
 - Inference is local. Page text never leaves your computer. The extension makes no network request at run time.
-- Settings: the threshold and the on/off switch are stored in `chrome.storage.sync`, so Chrome may sync them between your devices. The list of sites you disabled is stored in `chrome.storage.local` and stays on this device.
+- Settings: the threshold, the style and the on/off switch are stored in `chrome.storage.sync`, so Chrome may sync them between your devices. The list of sites you disabled is stored in `chrome.storage.local` and stays on this device.
 - Scores are cached by text hash in `chrome.storage.session` and are gone when the browser closes.
 
 ## Default threshold and accuracy
@@ -82,6 +90,7 @@ What this means:
 - Weights used: `onnx/model_quantized.onnx` (int8, 34 MB).
 - The revision and the SHA-256 of every file are pinned in [`scripts/model.lock.json`](scripts/model.lock.json). `pnpm fetch-model` downloads the files and checks the hashes. Weights are not committed.
 - Licence of the model: MIT (declared on the base model card; the ONNX export repository does not declare one). This extension is also MIT.
+- Side panel font: Instrument Sans, SIL Open Font License 1.1 (`public/fonts/InstrumentSans-OFL.txt`). The side panel follows the Calendr design tokens (ink palette, hairlines, soft corners).
 - Runtime: [Transformers.js](https://github.com/huggingface/transformers.js) and ONNX Runtime Web (both MIT / Apache-2.0).
 
 ## Limits

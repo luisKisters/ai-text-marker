@@ -20,7 +20,7 @@ export default defineConfig({
     name: 'AI Text Marker',
     description:
       'Highlights page text with a high AI-likeness score. A small detector runs locally in your browser. No network calls.',
-    permissions: ['storage', 'offscreen'],
+    permissions: ['storage', 'offscreen', 'sidePanel'],
     content_security_policy: {
       extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
     },
