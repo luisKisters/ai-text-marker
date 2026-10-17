@@ -4,9 +4,10 @@ export interface Settings {
   disabledSites: string[];
 }
 
+/** 0.87 is the lowest threshold with at most 5% human false positives on eval/ (see README). */
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
-  threshold: 0.85,
+  threshold: 0.87,
   disabledSites: [],
 };
 
@@ -18,17 +19,34 @@ export function clampThreshold(value: number): number {
   return Math.min(THRESHOLD_MAX, Math.max(THRESHOLD_MIN, Math.round(value * 100) / 100));
 }
 
+/**
+ * Threshold and the on/off switch may sync between devices (chrome.storage.sync).
+ * The list of sites you disabled is browsing data, so it stays on this device (chrome.storage.local).
+ */
 export async function loadSettings(): Promise<Settings> {
-  const stored = await chrome.storage.sync.get(DEFAULT_SETTINGS as unknown as Record<string, unknown>);
+  const [sync, local] = await Promise.all([
+    chrome.storage.sync.get({ enabled: DEFAULT_SETTINGS.enabled, threshold: DEFAULT_SETTINGS.threshold }),
+    chrome.storage.local.get({ disabledSites: DEFAULT_SETTINGS.disabledSites }),
+  ]);
   return {
-    enabled: stored.enabled !== false,
-    threshold: clampThreshold(Number(stored.threshold)),
-    disabledSites: Array.isArray(stored.disabledSites) ? stored.disabledSites.map(String) : [],
+    enabled: sync.enabled !== false,
+    threshold: clampThreshold(Number(sync.threshold)),
+    disabledSites: Array.isArray(local.disabledSites) ? local.disabledSites.map(String) : [],
   };
 }
 
 export async function saveSettings(patch: Partial<Settings>): Promise<void> {
-  await chrome.storage.sync.set(patch);
+  const { disabledSites, ...synced } = patch;
+  const writes: Promise<void>[] = [];
+  if (Object.keys(synced).length > 0) writes.push(chrome.storage.sync.set(synced));
+  if (disabledSites) writes.push(chrome.storage.local.set({ disabledSites }));
+  await Promise.all(writes);
+}
+
+export function isSettingsChange(changes: Record<string, unknown>, area: string): boolean {
+  if (area === 'sync') return 'enabled' in changes || 'threshold' in changes;
+  if (area === 'local') return 'disabledSites' in changes;
+  return false;
 }
 
 export function isActiveOn(settings: Settings, host: string): boolean {

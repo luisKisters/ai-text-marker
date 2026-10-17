@@ -1,7 +1,7 @@
 import { mark } from '@/lib/perf';
 import { Marker } from '@/lib/marker';
 import type { Stats, StatsRequest } from '@/lib/messages';
-import { DEFAULT_SETTINGS, isActiveOn, loadSettings, type Settings } from '@/lib/settings';
+import { isActiveOn, isSettingsChange, loadSettings, type Settings } from '@/lib/settings';
 
 export default defineContentScript({
   matches: ['<all_urls>'],
@@ -22,9 +22,7 @@ export default defineContentScript({
     apply(settings);
 
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'sync') return;
-      if (!Object.keys(DEFAULT_SETTINGS).some((key) => key in changes)) return;
-      void loadSettings().then(apply);
+      if (isSettingsChange(changes, area)) void loadSettings().then(apply);
     });
 
     chrome.runtime.onMessage.addListener((message: Partial<StatsRequest>, _sender, sendResponse) => {

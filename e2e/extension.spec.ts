@@ -48,7 +48,7 @@ test.beforeAll(async () => {
   context = await chromium.launchPersistentContext(userDataDir, {
     // channel 'chromium' + headless uses Chromium's new headless mode, which supports extensions. No window opens.
     ...(headed ? { headless: false } : { headless: true, channel: 'chromium' }),
-    viewport: { width: 1100, height: 900 },
+    viewport: { width: 1100, height: 1300 },
     args: [
       `--disable-extensions-except=${dist}`,
       `--load-extension=${dist}`,
@@ -71,7 +71,12 @@ test.afterAll(async () => {
 
 test.afterEach(async () => {
   // Reset settings so tests do not leak state.
-  if (!helper.isClosed()) await helper.evaluate(() => chrome.storage.sync.clear());
+  if (!helper.isClosed()) {
+    await helper.evaluate(async () => {
+      await chrome.storage.sync.clear();
+      await chrome.storage.local.clear();
+    });
+  }
 });
 
 /** Headed Chromium on a virtual display sometimes refuses a screenshot of a background tab, so bring it forward and retry. */
@@ -189,16 +194,17 @@ test('1. cold scan of mixed.html marks AI paragraphs and not human ones', async 
   timings.cold = Date.now() - t0;
   const perf = await helper.evaluate(() => chrome.storage.session.get(null));
   console.log(`cold timeline (ms after navigation start): ${Object.entries(perf).filter(([k]) => k.startsWith('perf:')).map(([k, v]) => [k.slice(5), (v as number) - t0] as const).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k}=${v}`).join(' ')}`);
-  await waitSettled(page, 6);
+  await waitSettled(page, 8);
+  timings.coldFull = (perf['perf:content-scan-complete'] as number) - t0;
   await scoresOf(page);
   const marks = await markedByKind(page);
-  expect(marks).toHaveLength(6);
+  expect(marks).toHaveLength(8);
   for (const mark of marks) {
     expect(mark.marked, `${mark.id} (${mark.kind})`).toBe(mark.kind === 'ai');
   }
-  // Short paragraph is not scored: only the six long paragraphs are tracked.
+  // The short paragraph is not scored: only the eight long paragraphs are tracked.
   const stats = await getStats(page);
-  expect(stats?.blocks).toBe(6);
+  expect(stats?.blocks).toBe(8);
   await shot(page, 'mixed-highlighted.png', true);
   await page.close();
 });
@@ -230,9 +236,10 @@ test('2. warm scans are fast', async () => {
   await b.close();
 
   console.log(
-    `timings: cold=${timings.cold}ms warm(cached)=${timings.warmCached}ms warm(model loaded, uncached)=${timings.warmUncached}ms`,
+    `timings: cold(first marks)=${timings.cold}ms cold(all 8 paragraphs scored)=${timings.coldFull}ms warm(cached)=${timings.warmCached}ms warm(model loaded, uncached)=${timings.warmUncached}ms`,
   );
-  expect(timings.cold, 'cold scan < 5000 ms').toBeLessThan(5000);
+  expect(timings.cold, 'cold scan, first marks < 5000 ms').toBeLessThan(5000);
+  expect(timings.coldFull, 'cold scan, every paragraph scored < 5000 ms').toBeLessThan(5000);
   expect(timings.warmCached, 'warm scan (cached) < 1000 ms').toBeLessThan(1000);
   // Extra data point, not part of the plan: six paragraphs through the model on one WASM thread.
   expect(timings.warmUncached, 'warm scan (uncached) sanity bound').toBeLessThan(3000);
@@ -320,7 +327,197 @@ test('6. "disable on this site" removes all marks', async () => {
   await page.close();
 });
 
-test('7. no network request leaves localhost or the extension', async () => {
+/** Ids of the `p` elements that hold a visible (non-collapsed) highlight range. */
+function markedIds(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const ranges: Range[] = [];
+    CSS.highlights.forEach((highlight) => highlight.forEach((r) => ranges.push(r as Range)));
+    return [...document.querySelectorAll<HTMLElement>('p[id]')]
+      .filter((p) => ranges.some((r) => !r.collapsed && p.contains(r.startContainer)))
+      .map((p) => p.id)
+      .sort();
+  });
+}
+
+function tooltipVisible(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const host = document.querySelector('aitm-tooltip');
+    return host !== null && getComputedStyle(host).display === 'block';
+  });
+}
+
+async function hover(page: Page, selector: string): Promise<void> {
+  await page.mouse.move(2, 2);
+  await page.locator(selector).hover();
+}
+
+const readHumanText = (id: string): string =>
+  (JSON.parse(readFileSync(join(here, '..', 'eval', 'human.json'), 'utf8')) as { id: string; text: string }[]).find((s) => s.id === id)!.text;
+
+const evalScore = (id: string): number => {
+  const results = JSON.parse(readFileSync(join(here, '..', 'eval', 'results.json'), 'utf8')) as {
+    samples: { id: string; score: number }[];
+  };
+  return results.samples.find((s) => s.id === id)!.score;
+};
+
+test('7. removed or replaced text loses its mark, record and tooltip', async () => {
+  const page = await openFixture('mutations.html');
+  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(['m1', 'm2', 'm4', 'm5']);
+  const before = (await getStats(page))!;
+
+  // The tooltip works on a marked block...
+  await hover(page, '#m1');
+  await expect.poll(() => tooltipVisible(page)).toBe(true);
+
+  // ...text is cut to a short sentence: record, mark and tooltip all go away.
+  await page.evaluate(() => {
+    document.getElementById('m1')!.textContent = 'Short now.';
+  });
+  await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(['m2', 'm4', 'm5']);
+  await expect.poll(async () => (await getStats(page))!.blocks).toBe(before.blocks - 1);
+  await expect.poll(async () => (await getStats(page))!.marked).toBe(before.marked - 1);
+  await hover(page, '#m1');
+  await page.waitForTimeout(300);
+  expect(await tooltipVisible(page)).toBe(false);
+
+  // A removed element goes too.
+  await page.evaluate(() => document.getElementById('m5')!.remove());
+  await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(['m2', 'm4']);
+  await expect.poll(async () => (await getStats(page))!.blocks).toBe(before.blocks - 2);
+
+  // New long text gets a new score; the old score is not kept.
+  await page.evaluate((text) => {
+    document.getElementById('m2')!.textContent = text;
+  }, readHumanText('melville_moby_dick'));
+  await expect.poll(() => markedIds(page), { timeout: 15_000 }).toEqual(['m4']);
+  await expect
+    .poll(async () => (await getStats(page, true))!.details!.find((d) => d.text.startsWith('Call me Ishmael'))?.score, { timeout: 15_000 })
+    .toBeLessThan(0.87);
+  const details = (await getStats(page, true))!.details!;
+  expect(details.some((d) => d.text.startsWith('Cybersecurity'))).toBe(false);
+  await page.close();
+});
+
+test('8. a whitespace-only edit keeps the mark and the score', async () => {
+  const page = await openFixture('mutations.html');
+  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(['m1', 'm2', 'm4', 'm5']);
+  const before = (await getStats(page))!;
+
+  await page.evaluate(() => {
+    const node = document.getElementById('m2')!.firstChild as Text;
+    node.data += ' ';
+  });
+  await page.waitForTimeout(1200);
+  expect(await markedIds(page)).toEqual(['m1', 'm2', 'm4', 'm5']);
+
+  await page.evaluate(() => {
+    const node = document.getElementById('m2')!.firstChild as Text;
+    const same = node.data;
+    node.data = same; // replaces all data, which collapses live ranges
+  });
+  await page.waitForTimeout(1200);
+  expect(await markedIds(page)).toEqual(['m1', 'm2', 'm4', 'm5']);
+
+  const after = (await getStats(page))!;
+  expect(after.marked).toBe(before.marked);
+  expect(after.blocks).toBe(before.blocks);
+  expect(after.scored, 'the cached score is reused, nothing is scored again').toBe(before.scored);
+  await page.close();
+});
+
+test('9. a hidden block is scored once it becomes visible', async () => {
+  const page = await openFixture('mutations.html');
+  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(['m1', 'm2', 'm4', 'm5']);
+  const hidden = (await getStats(page, true))!.details!;
+  expect(hidden.some((d) => d.text.startsWith('Introducing the Aurora'))).toBe(false);
+
+  await page.evaluate(() => document.getElementById('m3')!.classList.add('show'));
+  await expect.poll(() => markedIds(page), { timeout: 15_000 }).toEqual(['m1', 'm2', 'm3', 'm4', 'm5']);
+
+  // And it can be hidden again.
+  await page.evaluate(() => document.getElementById('m3')!.classList.remove('show'));
+  await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(['m1', 'm2', 'm4', 'm5']);
+  await page.close();
+});
+
+test('10. hidden inline text never reaches the model', async () => {
+  const page = await openFixture('mutations.html');
+  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toContain('m4');
+  await waitSettled(page, 4);
+  const details = (await getStats(page, true))!.details!;
+  expect(details.some((d) => d.text.startsWith('Call me Ishmael'))).toBe(false);
+  const m4 = details.find((d) => d.text.startsWith('Nestled'))!;
+  const visibleWords = await page.evaluate(() => document.getElementById('m4')!.innerText.trim().split(/\s+/).length);
+  expect(m4.words).toBe(visibleWords);
+  // Same text as the corpus sample, so the same score (Node and WASM differ in the third decimal).
+  expect(Math.abs(m4.score! - evalScore('travel_amalfi'))).toBeLessThan(0.01);
+
+  // Un-hiding the span changes the paragraph text, so it is scored again as a different text.
+  await page.evaluate(() => {
+    document.getElementById('hidden-span')!.style.display = 'inline';
+  });
+  await expect
+    .poll(async () => (await getStats(page, true))!.details!.find((d) => d.text.startsWith('Call me Ishmael'))?.words, { timeout: 15_000 })
+    .toBeGreaterThan(m4.words);
+  await page.close();
+});
+
+test('11. popup: debounced writes, live updates, hostnames stay local', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html?tabId=${await tabIdOf(page)}`);
+  await expect(popup.locator('#threshold')).toHaveValue('0.87');
+
+  // Count writes to the threshold in synced storage.
+  await helper.evaluate(() => {
+    (window as unknown as { writes: number }).writes = 0;
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'sync' && changes.threshold) (window as unknown as { writes: number }).writes++;
+    });
+  });
+  const writes = () => helper.evaluate(() => (window as unknown as { writes: number }).writes);
+
+  // A drag is a burst of input events: the label follows live, storage gets one write with the final value.
+  await popup.locator('#threshold').evaluate((el: HTMLInputElement) => {
+    for (let i = 0; i < 30; i++) {
+      el.value = String(0.5 + i * 0.01);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  await expect(popup.locator('#threshold-value')).toHaveText('0.79');
+  await expect.poll(() => helper.evaluate(() => chrome.storage.sync.get('threshold').then((s) => s.threshold))).toBe(0.79);
+  await popup.waitForTimeout(800);
+  expect(await writes()).toBe(1);
+
+  // Changes made elsewhere update the open popup.
+  await helper.evaluate(() => chrome.storage.sync.set({ threshold: 0.6, enabled: false }));
+  await expect(popup.locator('#threshold')).toHaveValue('0.6');
+  await expect(popup.locator('#threshold-value')).toHaveText('0.60');
+  await expect(popup.locator('#enabled')).not.toBeChecked();
+  await helper.evaluate(() => chrome.storage.sync.set({ enabled: true }));
+  await expect(popup.locator('#enabled')).toBeChecked();
+
+  // Hostnames go to local storage, never to sync.
+  await popup.locator('#site-disabled').check();
+  await expect.poll(() => helper.evaluate(() => chrome.storage.local.get('disabledSites').then((s) => s.disabledSites))).toEqual(['localhost']);
+  expect(await helper.evaluate(() => chrome.storage.sync.get(null))).not.toHaveProperty('disabledSites');
+  await helper.evaluate(() => chrome.storage.local.set({ disabledSites: [] }));
+  await expect(popup.locator('#site-disabled')).not.toBeChecked();
+
+  // A failed write is reported, not swallowed.
+  await popup.evaluate(() => {
+    chrome.storage.sync.set = () => Promise.reject(new Error('QUOTA_BYTES_PER_ITEM exceeded'));
+  });
+  await popup.locator('#threshold').fill('0.9');
+  await expect(popup.locator('#status')).toContainText('Could not save');
+  await popup.close();
+  await page.close();
+});
+
+
+test('12. no network request leaves localhost or the extension', async () => {
   // Positive control: a request from an extension page must show up in the log with the extension as initiator.
   await helper.evaluate((url) => fetch(url, { mode: 'no-cors' }).catch(() => undefined), `${origin}/control.html`);
   await context.close();
