@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cache model files
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/models
+            public/ort
+          key: model-${{ hashFiles('scripts/model.lock.json', 'pnpm-lock.yaml') }}
+      - run: pnpm fetch-model
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: E2E (real Chromium, extension loaded)
+        run: xvfb-run -a pnpm e2e
+      - name: Upload e2e artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: |
+            e2e/artifacts
+            test-results
+          if-no-files-found: warn
+      - run: pnpm zip
