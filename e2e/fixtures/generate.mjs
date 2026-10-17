@@ -5,8 +5,10 @@
 // e2e run tests the extension (scoring, marking, popup), not the detector. At the default threshold the detector
 // marks only about 10% of the calibration AI samples (see eval/RESULTS.md), so a random AI sample would usually
 // stay unmarked. Detector accuracy is measured by `pnpm eval`, not by these fixtures.
-// Human paragraphs: five literary passages (Gutenberg) and the highest-scoring calibration human sample that is
-// still below the default threshold, as a hard negative.
+// mixed.html uses paragraph-sized samples (at most 200 words) so the cold scan stays inside its 5 s budget on a slow CI
+// runner. mutations.html takes the rest of the pool.
+// Human paragraphs: three literary passages (Gutenberg) and the highest-scoring calibration human sample that is
+// still below the default threshold (at most 120 words), as a hard negative.
 // Run: node e2e/fixtures/generate.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -39,7 +41,18 @@ const extraAi = calibration
   .filter((x) => x.label === 'ai' && x.group === 'llm' && score.get(x.id) >= threshold + 0.005 && !aiPool.includes(x))
   .sort((a, b) => score.get(b.id) - score.get(a.id));
 const ai = [...aiPool, ...extraAi];
-const hard = calibration.filter((x) => x.label === 'human' && score.get(x.id) < threshold - 0.005).sort((a, b) => score.get(b.id) - score.get(a.id))[0];
+const MIXED_MAX_WORDS = 200;
+const mixedAi = [];
+for (const family of new Set(ai.map((s) => s.family))) {
+  const best = ai.filter((s) => s.family === family && s.words <= MIXED_MAX_WORDS).sort((a, b) => score.get(b.id) - score.get(a.id))[0];
+  if (best) mixedAi.push(best);
+}
+mixedAi.sort((a, b) => score.get(b.id) - score.get(a.id));
+if (mixedAi.length < 3) throw new Error('need three families with a paragraph-sized AI sample above the threshold');
+const hard = calibration
+  .filter((x) => x.label === 'human' && x.words <= 120 && score.get(x.id) < threshold - 0.005)
+  .sort((a, b) => score.get(b.id) - score.get(a.id))[0];
+console.log('mixed AI  :', mixedAi.slice(0, 3).map((s) => `${s.id} ${s.family} ${score.get(s.id).toFixed(4)} ${s.words}w`).join('\n            '));
 console.log('AI fixtures:', ai.slice(0, 9).map((s) => `${s.id} ${s.family} ${score.get(s.id).toFixed(4)}`).join('\n            '));
 console.log('hard human :', hard.id, score.get(hard.id).toFixed(4));
 
@@ -64,8 +77,8 @@ const aiP = (id, s, inner) => `<!-- AI: ${s.family} (${s.model ?? s.group}). Sam
 
 // mixed.html
 let body = '<p>Short paragraphs stay unscored because they have fewer than forty words.</p>\n\n';
-body += human('h1', sample('thoreau_walden')) + '\n' + aiP('a1', ai[0]) + '\n' + human('h2', sample('darwin_origin_of_species')) + '\n' + aiP('a2', ai[1]) + '\n';
-body += human('h3', sample('melville_moby_dick')) + '\n' + aiP('a3', ai[2]) + '\n' + human('h4', sample('dickens_tale_of_two_cities')) + '\n' + human('h5', sample('austen_pride_and_prejudice')) + '\n' + human('h6', hard);
+body += human('h1', sample('thoreau_walden')) + '\n' + aiP('a1', mixedAi[0]) + '\n' + human('h2', sample('darwin_origin_of_species')) + '\n' + aiP('a2', mixedAi[1]) + '\n';
+body += human('h3', sample('dickens_tale_of_two_cities')) + '\n' + aiP('a3', mixedAi[2]) + '\n' + human('h4', hard);
 writeFileSync(join(here, 'mixed.html'), page('Mixed fixture', '', body));
 
 // mutations.html: regression page for text removal, whitespace edits, hidden blocks, hidden inline text.

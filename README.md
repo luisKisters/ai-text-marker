@@ -74,7 +74,7 @@ What this means:
 - Literary human text rarely scores high (0 of 27 passages at the default). Modern human text is the problem: at 0.50 the detector flags 73% of calibration humans.
 - The model's AI scores never exceed 0.96 on this data, so thresholds above 0.96 mark nothing on this corpus.
 - Sample sizes are small. One false positive in 98 is 1.0%. The 95% interval is roughly 0.03% to 5.6%. Several model families have only 3 samples per set.
-- The e2e fixtures come from the calibration set only. Their AI paragraphs are the highest-scoring calibration AI sample of each model family, because the e2e run tests the extension, not the detector (see `e2e/fixtures/generate.mjs`). Do not read the e2e results as accuracy.
+- The e2e fixtures come from the calibration set only. Their AI paragraphs are the highest-scoring calibration AI sample of a model family (paragraph-sized, at most 200 words, for `mixed.html`), because the e2e run tests the extension, not the detector (see `e2e/fixtures/generate.mjs`). Do not read the e2e results as accuracy.
 
 ## Model and licence
 
