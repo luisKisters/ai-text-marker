@@ -1,7 +1,8 @@
 import { AutoModelForSequenceClassification, AutoTokenizer, env } from '@huggingface/transformers';
 import { mark } from '@/lib/perf';
 import { aiProbability } from '@/lib/text';
-import type { OffscreenIdleNotice, OffscreenScoreRequest, OffscreenScoreResponse } from '@/lib/messages';
+import { IdleGate } from '@/lib/idle';
+import type { OffscreenIdleNotice, OffscreenScoreResponse } from '@/lib/messages';
 
 mark('off-module-start');
 const MODEL_ID = 'e5-small-ai-detector';
@@ -25,6 +26,12 @@ if (wasm) {
   };
 }
 
+const gate = new IdleGate(IDLE_MS, () => {
+  const notice: OffscreenIdleNotice = { type: 'offscreen-idle' };
+  void chrome.runtime.sendMessage(notice);
+});
+
+gate.begin(); // loading the model counts as work
 const detector = (async () => {
   const [tokenizer, model] = await Promise.all([
     AutoTokenizer.from_pretrained(MODEL_ID),
@@ -33,15 +40,10 @@ const detector = (async () => {
   mark('off-model-ready');
   return { tokenizer, model };
 })();
-
-let idleTimer: ReturnType<typeof setTimeout> | undefined;
-function touch(): void {
-  clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => {
-    const notice: OffscreenIdleNotice = { type: 'offscreen-idle' };
-    void chrome.runtime.sendMessage(notice);
-  }, IDLE_MS);
-}
+detector.then(
+  () => gate.end(),
+  () => gate.end(),
+);
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -68,10 +70,15 @@ async function scoreAll(texts: string[]): Promise<number[]> {
   return scores;
 }
 
-chrome.runtime.onMessage.addListener((message: Partial<OffscreenScoreRequest>, _sender, sendResponse) => {
-  if (message.target !== 'offscreen' || message.type !== 'score' || !message.texts) return false;
+chrome.runtime.onMessage.addListener((message: { target?: string; type?: string; texts?: string[] }, _sender, sendResponse) => {
+  if (message.target !== 'offscreen') return false;
+  if (message.type === 'close-if-idle') {
+    sendResponse({ idle: gate.isIdle() });
+    return false;
+  }
+  if (message.type !== 'score' || !message.texts) return false;
   const texts = message.texts;
-  touch();
+  gate.begin();
   queue = queue
     .then(() => scoreAll(texts))
     .then(
@@ -84,8 +91,6 @@ chrome.runtime.onMessage.addListener((message: Partial<OffscreenScoreRequest>, _
         sendResponse(undefined);
       },
     )
-    .finally(touch);
+    .finally(() => gate.end());
   return true;
 });
-
-touch();
