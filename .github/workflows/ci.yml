@@ -32,6 +32,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: E2E (real Chromium, extension loaded)
         run: xvfb-run -a pnpm e2e
+        env:
+          E2E_HEADED: '1'
       - name: Upload e2e artifacts
         if: always()
         uses: actions/upload-artifact@v4

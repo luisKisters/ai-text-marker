@@ -49,10 +49,10 @@ pnpm install
 pnpm fetch-model
 pnpm typecheck && pnpm lint && pnpm test
 pnpm build        # .output/chrome-mv3
-pnpm e2e          # Playwright, real Chromium, extension loaded (headed)
+pnpm e2e          # Playwright, real Chromium, extension loaded (headless)
 pnpm zip          # .output/ai-text-marker-<version>.zip
 ```
 
-- E2E opens a real Chromium with `--load-extension`. Run it headed on a desktop. On Linux use `xvfb-run -a pnpm e2e`. Set `E2E_HEADLESS=1` for `--headless=new`.
+- E2E runs a real Chromium with `--load-extension` in `--headless=new`. No window opens. Set `E2E_HEADED=1` to show the window (on Linux use `xvfb-run -a`).
 - First run needs `pnpm exec playwright install chromium`.
 - Screenshots go to `e2e/artifacts/`.

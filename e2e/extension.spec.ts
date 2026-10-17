@@ -11,7 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const dist = resolve(here, '..', '.output', 'chrome-mv3');
 const fixtures = join(here, 'fixtures');
 const artifacts = join(here, 'artifacts');
-const headless = process.env.E2E_HEADLESS === '1';
+// Headless by default so the test never takes over the screen. E2E_HEADED=1 shows the window.
+const headed = process.env.E2E_HEADED === '1';
 
 let server: Server;
 let origin = '';
@@ -45,13 +46,13 @@ test.beforeAll(async () => {
   const userDataDir = mkdtempSync(join(tmpdir(), 'aitm-e2e-'));
   netlogPath = join(userDataDir, 'netlog.json');
   context = await chromium.launchPersistentContext(userDataDir, {
-    headless: false,
+    // channel 'chromium' + headless uses Chromium's new headless mode, which supports extensions. No window opens.
+    ...(headed ? { headless: false } : { headless: true, channel: 'chromium' }),
     viewport: { width: 1100, height: 900 },
     args: [
       `--disable-extensions-except=${dist}`,
       `--load-extension=${dist}`,
       `--log-net-log=${netlogPath}`,
-      ...(headless ? ['--headless=new'] : []),
     ],
   });
   context.on('request', (request) => requestedUrls.push(request.url()));
@@ -72,6 +73,20 @@ test.afterEach(async () => {
   // Reset settings so tests do not leak state.
   if (!helper.isClosed()) await helper.evaluate(() => chrome.storage.sync.clear());
 });
+
+/** Headed Chromium on a virtual display sometimes refuses a screenshot of a background tab, so bring it forward and retry. */
+async function shot(page: Page, name: string, fullPage = false): Promise<void> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await page.bringToFront();
+      await page.screenshot({ path: join(artifacts, name), fullPage });
+      return;
+    } catch (error) {
+      if (attempt >= 3) throw error;
+      await page.waitForTimeout(500);
+    }
+  }
+}
 
 async function openFixture(name: string): Promise<Page> {
   const page = await context.newPage();
@@ -184,7 +199,7 @@ test('1. cold scan of mixed.html marks AI paragraphs and not human ones', async 
   // Short paragraph is not scored: only the six long paragraphs are tracked.
   const stats = await getStats(page);
   expect(stats?.blocks).toBe(6);
-  await page.screenshot({ path: join(artifacts, 'mixed-highlighted.png'), fullPage: true });
+  await shot(page, 'mixed-highlighted.png', true);
   await page.close();
 });
 
@@ -238,14 +253,14 @@ test('3. long.html scores only visible blocks, more after scroll', async () => {
   expect(before.blocks).toBe(200);
   expect(before.scored).toBeGreaterThan(0);
   expect(before.scored).toBeLessThanOrEqual(visible * 2);
-  await page.screenshot({ path: join(artifacts, 'long-before-scroll.png') });
+  await shot(page, 'long-before-scroll.png');
 
   await page.evaluate(() => window.scrollBy(0, 4000));
   await expect.poll(async () => (await getStats(page))?.scored ?? 0, { timeout: 30_000 }).toBeGreaterThan(before.scored);
   const after = await waitSettled(page);
   console.log(`long.html: scored-after-scroll=${after.scored}`);
   expect(after.scored).toBeLessThan(200);
-  await page.screenshot({ path: join(artifacts, 'long-after-scroll.png') });
+  await shot(page, 'long-after-scroll.png');
   await page.close();
 });
 
@@ -258,7 +273,7 @@ test('4. dynamic.html scores a paragraph added after 2 s', async () => {
   const marks = await markedByKind(page);
   expect(marks.find((m) => m.id === 'static')?.marked).toBe(false);
   await scoresOf(page);
-  await page.screenshot({ path: join(artifacts, 'dynamic-highlighted.png') });
+  await shot(page, 'dynamic-highlighted.png');
   await page.close();
 });
 
@@ -268,21 +283,21 @@ test('5. popup threshold removes and restores marks', async () => {
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html?tabId=${await tabIdOf(page)}`);
   await expect(popup.locator('#count')).toContainText('3 blocks marked');
-  await popup.screenshot({ path: join(artifacts, 'popup-default.png') });
+  await shot(popup, 'popup-default.png');
 
   await popup.locator('#threshold').fill('0.99');
   await expect.poll(() => markedCount(page)).toBe(0);
   await expect(popup.locator('#count')).toContainText('0 blocks marked');
-  await page.screenshot({ path: join(artifacts, 'mixed-threshold-0.99.png'), fullPage: true });
+  await shot(page, 'mixed-threshold-0.99.png', true);
 
   await popup.locator('#threshold').fill('0.5');
   await expect.poll(() => markedCount(page)).toBeGreaterThanOrEqual(3);
-  await page.screenshot({ path: join(artifacts, 'mixed-threshold-0.5.png'), fullPage: true });
+  await shot(page, 'mixed-threshold-0.5.png', true);
 
   // Tooltip shows the score on hover.
   await page.locator('#a1').hover();
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('aitm-tooltip')!).display)).toBe('block');
-  await page.screenshot({ path: join(artifacts, 'mixed-tooltip.png') });
+  await shot(page, 'mixed-tooltip.png');
   await popup.close();
   await page.close();
 });
