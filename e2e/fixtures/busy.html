@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Busy fixture</title>
+<style>
+  body { font: 14px/1.4 Georgia, serif; max-width: 62rem; margin: 1rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.2rem; margin: 0 0 0.6rem; }
+  p { margin: 0 0 0.8rem; }
+</style>
+</head>
+<body>
+<h1>Busy fixture</h1>
+<p id="base" data-kind="ai">It's your body that is preparing to fight for survival in the case of seeing something threatening. Because your brain percieves it as a threat. It starts to build adrenaline and cortisol into you, making sure everything stays on track with no problems. If this means spending all day and half night standing there alert at an airport terminal, then so be it! If you're having trouble sleeping or just want some uninterrupted time while lying down, consider taking melatonin supplements. Some research suggests these may improve sleep by keeping us more awake during specific hours of our cycles than traditional sedatives do. A study published in The Journal of Clinical Sleep Medicine found people who took 2 milligrams (mg) of melatonin 30 minutes before bedtime had improved overall rest quality when compared to those who didn't take any supplement. But don't get too carried away: Too much can cause grogginess if taken close to bedtime, although researchers believe most healthy adults should comfortably fall asleep without them.</p>
+<div id="spinner" style="display:inline-block">*</div>
+<div id="slot"></div>
+<script>
+  // Transform animation driven from script: an attribute mutation every 100 ms, forever.
+  let angle = 0;
+  setInterval(() => {
+    angle = (angle + 15) % 360;
+    document.getElementById('spinner').style.transform = 'rotate(' + angle + 'deg)';
+  }, 100);
+  window.addParagraph = () => {
+    const p = document.createElement('p');
+    p.id = 'added';
+    p.dataset.kind = 'ai';
+    p.textContent = "In much the same way as drugs, prostitution, gambling, or other \"victimless\" crimes, dog fighting is going to happen irrespective of the law. Legalization would lead to increased tax revenue, as well as potentially better control and monitoring of the activity, making it easier to discourage animal cruelty and ensure that dogs are treated humanely. Legalizing dog fighting would also create opportunities for education and regulation. The government could require background checks on participants and maintain records of the events, which should have a deterrent effect on animal cruelty. They could also invest in public awareness campaigns about the dangers of dog fighting, as well as its immorality, which may help prevent people from participating in the activity. In addition, legalizing dog fighting would give organizations the opportunity to monitor the activity and ensure that animals are treated properly. At the same time, legalization would need to be accompanied by strict regulations to ensure that dog fighting is not used as a tool for money laundering or other criminal activities. The government would also need to invest in enforcement to make sure that dog fighting is conducted safely and humanely, and that any animal cruelty is punished appropriately. Overall, legalizing dog fighting has both potential benefits and risks. It is important to weigh these carefully before making any decisions, as it could have serious implications for the welfare of animals.";
+    document.getElementById('slot').appendChild(p);
+  };
+</script>
+</body>
+</html>

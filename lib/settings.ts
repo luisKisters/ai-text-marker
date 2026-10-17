@@ -4,10 +4,10 @@ export interface Settings {
   disabledSites: string[];
 }
 
-/** 0.87 is the lowest threshold with at most 5% human false positives on eval/ (see README). */
+/** Lowest threshold with at most 5% human false positives on the calibration set (see README and eval/RESULTS.md). */
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
-  threshold: 0.87,
+  threshold: 0.94,
   disabledSites: [],
 };
 

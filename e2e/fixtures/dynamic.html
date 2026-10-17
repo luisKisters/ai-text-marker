@@ -4,21 +4,22 @@
 <meta charset="utf-8">
 <title>Dynamic fixture</title>
 <style>
-  body { font: 18px/1.5 Georgia, serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
-  p { margin: 0 0 1.5rem; }
+  body { font: 14px/1.4 Georgia, serif; max-width: 62rem; margin: 1rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.2rem; margin: 0 0 0.6rem; }
+  p { margin: 0 0 0.8rem; }
 </style>
 </head>
 <body>
 <h1>Dynamic fixture</h1>
-<p id="static" data-kind="human">I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived. I did not wish to live what was not life, living is so dear; nor did I wish to practise resignation, unless it was quite necessary.</p>
+<p id="static" data-kind="human">I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived. I did not wish to live what was not life, living is so dear; nor did</p>
 <div id="slot"></div>
 <script>
-  // Adds an LLM-written paragraph two seconds after load.
+  // Adds an AI paragraph (calibration sample mage-valid-r8701) two seconds after load.
   setTimeout(() => {
     const p = document.createElement('p');
     p.id = 'late';
     p.dataset.kind = 'ai';
-    p.textContent = "Cybersecurity is no longer just an IT concern; it is a critical business priority that affects every level of an organization. To effectively protect sensitive data, organizations should adopt a multi-layered approach that includes strong authentication, regular software updates, and comprehensive employee training. Additionally, developing a robust incident response plan can help minimize the impact of potential breaches.";
+    p.textContent = "Fitbit announced a new premium service called Fitbit Care designed for health care customers or employers and health systems that use Fitbit to keep tabs on employees' health efforts and Fitbit Health has announced a new premium service called Fitbit Care aimed at health care professionals and employers that use the fitness tracker to keep tabs on employees' health efforts. A Fitbit representative says Fitbit Care is designed for health care customers or employers and health systems that use Fitbit to keep tabs on employees' health efforts and track they are staying healthy. The service is designed to help employers manage the costs of health care coverage and to make sure employees are using their Fitbits to get the most out of their health care coverage. The new service is expected to roll out in the second quarter of 2014. \"Fitbit Care is designed for health care customers or employers and health systems that use Fitbit to keep tabs on employees' health efforts and track they are staying healthy,\" a Fitbit spokesperson said. The Fitbit Care service will be available through a health care pro who will take care of issues such as resetting the wearable, assessing health data and sending reminders to employees. The Fitbit Care pro will be available through a health care pro who will take care of issues such as resetting the wearable, assessing health data and sending reminders to employees. Fitbit's CEO";
     document.getElementById('slot').appendChild(p);
   }, 2000);
 </script>

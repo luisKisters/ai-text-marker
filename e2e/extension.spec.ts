@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Stats } from '../lib/messages';
+import { DEFAULT_SETTINGS } from '../lib/settings';
 import { allRequests, externalRequests, isLocalUrl } from './netlog';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -48,7 +49,7 @@ test.beforeAll(async () => {
   context = await chromium.launchPersistentContext(userDataDir, {
     // channel 'chromium' + headless uses Chromium's new headless mode, which supports extensions. No window opens.
     ...(headed ? { headless: false } : { headless: true, channel: 'chromium' }),
-    viewport: { width: 1100, height: 1300 },
+    viewport: { width: 1100, height: 2200 },
     args: [
       `--disable-extensions-except=${dist}`,
       `--load-extension=${dist}`,
@@ -194,17 +195,17 @@ test('1. cold scan of mixed.html marks AI paragraphs and not human ones', async 
   timings.cold = Date.now() - t0;
   const perf = await helper.evaluate(() => chrome.storage.session.get(null));
   console.log(`cold timeline (ms after navigation start): ${Object.entries(perf).filter(([k]) => k.startsWith('perf:')).map(([k, v]) => [k.slice(5), (v as number) - t0] as const).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k}=${v}`).join(' ')}`);
-  await waitSettled(page, 8);
+  await waitSettled(page, 9);
   timings.coldFull = (perf['perf:content-scan-complete'] as number) - t0;
   await scoresOf(page);
   const marks = await markedByKind(page);
-  expect(marks).toHaveLength(8);
+  expect(marks).toHaveLength(9);
   for (const mark of marks) {
     expect(mark.marked, `${mark.id} (${mark.kind})`).toBe(mark.kind === 'ai');
   }
-  // The short paragraph is not scored: only the eight long paragraphs are tracked.
+  // The short paragraph is not scored: only the nine long paragraphs are tracked.
   const stats = await getStats(page);
-  expect(stats?.blocks).toBe(8);
+  expect(stats?.blocks).toBe(9);
   await shot(page, 'mixed-highlighted.png', true);
   await page.close();
 });
@@ -236,7 +237,7 @@ test('2. warm scans are fast', async () => {
   await b.close();
 
   console.log(
-    `timings: cold(first marks)=${timings.cold}ms cold(all 8 paragraphs scored)=${timings.coldFull}ms warm(cached)=${timings.warmCached}ms warm(model loaded, uncached)=${timings.warmUncached}ms`,
+    `timings: cold(first marks)=${timings.cold}ms cold(all 9 paragraphs scored)=${timings.coldFull}ms warm(cached)=${timings.warmCached}ms warm(model loaded, uncached)=${timings.warmUncached}ms`,
   );
   expect(timings.cold, 'cold scan, first marks < 5000 ms').toBeLessThan(5000);
   expect(timings.coldFull, 'cold scan, every paragraph scored < 5000 ms').toBeLessThan(5000);
@@ -351,20 +352,35 @@ async function hover(page: Page, selector: string): Promise<void> {
   await page.locator(selector).hover();
 }
 
-const readHumanText = (id: string): string =>
-  (JSON.parse(readFileSync(join(here, '..', 'eval', 'human.json'), 'utf8')) as { id: string; text: string }[]).find((s) => s.id === id)!.text;
+const samples = (name: 'calibration' | 'validation') =>
+  JSON.parse(readFileSync(join(here, '..', 'eval', `${name}.json`), 'utf8')) as { id: string; text: string }[];
+const calibrationText = (id: string): string => samples('calibration').find((s) => s.id === id)!.text;
 
+/** Score of a calibration sample from `pnpm eval` (Node). The browser differs in the third decimal. */
 const evalScore = (id: string): number => {
   const results = JSON.parse(readFileSync(join(here, '..', 'eval', 'results.json'), 'utf8')) as {
-    samples: { id: string; score: number }[];
+    calibration: { samples: { id: string; score: number }[] };
   };
-  return results.samples.find((s) => s.id === id)!.score;
+  return results.calibration.samples.find((s) => s.id === id)!.score;
 };
+
+const THRESHOLD = DEFAULT_SETTINGS.threshold;
+const text = (page: Page, id: string): Promise<string> => page.evaluate((i) => document.getElementById(i)!.innerText.trim(), id);
+const prefixOf = async (page: Page, id: string): Promise<string> => (await text(page, id)).replace(/\s+/g, ' ').slice(0, 40);
+// MAGE continuations can share their opening words, so a block is identified by its prefix and, when given, its word count.
+const detail = async (page: Page, prefix: string, words?: number) =>
+  (await getStats(page, true))!.details!.find((d) => d.text.startsWith(prefix) && (words === undefined || d.words === words));
+const wordsOf = async (page: Page, id: string): Promise<number> => (await text(page, id)).split(/\s+/).length;
+/** Paragraphs of mutations.html that are visible and marked at load (m3 starts hidden). */
+const INITIAL = ['m1', 'm2', 'm4', 'm5', 'm6', 'm7'];
+const without = (ids: string[], ...drop: string[]) => ids.filter((id) => !drop.includes(id));
 
 test('7. removed or replaced text loses its mark, record and tooltip', async () => {
   const page = await openFixture('mutations.html');
-  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(['m1', 'm2', 'm4', 'm5']);
+  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(INITIAL);
   const before = (await getStats(page))!;
+  const m2Prefix = await prefixOf(page, 'm2');
+  const m2Words = await wordsOf(page, 'm2');
 
   // The tooltip works on a marked block...
   await hover(page, '#m1');
@@ -374,7 +390,7 @@ test('7. removed or replaced text loses its mark, record and tooltip', async () 
   await page.evaluate(() => {
     document.getElementById('m1')!.textContent = 'Short now.';
   });
-  await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(['m2', 'm4', 'm5']);
+  await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(without(INITIAL, 'm1'));
   await expect.poll(async () => (await getStats(page))!.blocks).toBe(before.blocks - 1);
   await expect.poll(async () => (await getStats(page))!.marked).toBe(before.marked - 1);
   await hover(page, '#m1');
@@ -383,25 +399,25 @@ test('7. removed or replaced text loses its mark, record and tooltip', async () 
 
   // A removed element goes too.
   await page.evaluate(() => document.getElementById('m5')!.remove());
-  await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(['m2', 'm4']);
+  await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(without(INITIAL, 'm1', 'm5'));
   await expect.poll(async () => (await getStats(page))!.blocks).toBe(before.blocks - 2);
 
   // New long text gets a new score; the old score is not kept.
-  await page.evaluate((text) => {
-    document.getElementById('m2')!.textContent = text;
-  }, readHumanText('melville_moby_dick'));
-  await expect.poll(() => markedIds(page), { timeout: 15_000 }).toEqual(['m4']);
+  const literary = calibrationText('melville_moby_dick');
+  await page.evaluate((replacement) => {
+    document.getElementById('m2')!.textContent = replacement;
+  }, literary);
+  await expect.poll(() => markedIds(page), { timeout: 15_000 }).toEqual(without(INITIAL, 'm1', 'm5', 'm2'));
   await expect
-    .poll(async () => (await getStats(page, true))!.details!.find((d) => d.text.startsWith('Call me Ishmael'))?.score, { timeout: 15_000 })
-    .toBeLessThan(0.87);
-  const details = (await getStats(page, true))!.details!;
-  expect(details.some((d) => d.text.startsWith('Cybersecurity'))).toBe(false);
+    .poll(async () => (await detail(page, 'Call me Ishmael'))?.score, { timeout: 15_000 })
+    .toBeLessThan(THRESHOLD);
+  expect(await detail(page, m2Prefix, m2Words)).toBeUndefined();
   await page.close();
 });
 
 test('8. a whitespace-only edit keeps the mark and the score', async () => {
   const page = await openFixture('mutations.html');
-  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(['m1', 'm2', 'm4', 'm5']);
+  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(INITIAL);
   const before = (await getStats(page))!;
 
   await page.evaluate(() => {
@@ -409,7 +425,7 @@ test('8. a whitespace-only edit keeps the mark and the score', async () => {
     node.data += ' ';
   });
   await page.waitForTimeout(1200);
-  expect(await markedIds(page)).toEqual(['m1', 'm2', 'm4', 'm5']);
+  expect(await markedIds(page)).toEqual(INITIAL);
 
   await page.evaluate(() => {
     const node = document.getElementById('m2')!.firstChild as Text;
@@ -417,7 +433,7 @@ test('8. a whitespace-only edit keeps the mark and the score', async () => {
     node.data = same; // replaces all data, which collapses live ranges
   });
   await page.waitForTimeout(1200);
-  expect(await markedIds(page)).toEqual(['m1', 'm2', 'm4', 'm5']);
+  expect(await markedIds(page)).toEqual(INITIAL);
 
   const after = (await getStats(page))!;
   expect(after.marked).toBe(before.marked);
@@ -428,47 +444,103 @@ test('8. a whitespace-only edit keeps the mark and the score', async () => {
 
 test('9. a hidden block is scored once it becomes visible', async () => {
   const page = await openFixture('mutations.html');
-  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(['m1', 'm2', 'm4', 'm5']);
-  const hidden = (await getStats(page, true))!.details!;
-  expect(hidden.some((d) => d.text.startsWith('Introducing the Aurora'))).toBe(false);
+  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(INITIAL);
+  const m3Prefix = await page.evaluate(() => document.getElementById('m3')!.textContent!.replace(/\s+/g, ' ').trim().slice(0, 40));
+  expect(await detail(page, m3Prefix)).toBeUndefined();
 
   await page.evaluate(() => document.getElementById('m3')!.classList.add('show'));
-  await expect.poll(() => markedIds(page), { timeout: 15_000 }).toEqual(['m1', 'm2', 'm3', 'm4', 'm5']);
+  await expect.poll(() => markedIds(page), { timeout: 15_000 }).toEqual([...INITIAL, 'm3'].sort());
 
   // And it can be hidden again.
   await page.evaluate(() => document.getElementById('m3')!.classList.remove('show'));
-  await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(['m1', 'm2', 'm4', 'm5']);
+  await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(INITIAL);
   await page.close();
 });
 
 test('10. hidden inline text never reaches the model', async () => {
   const page = await openFixture('mutations.html');
   await expect.poll(() => markedIds(page), { timeout: 30_000 }).toContain('m4');
-  await waitSettled(page, 4);
-  const details = (await getStats(page, true))!.details!;
-  expect(details.some((d) => d.text.startsWith('Call me Ishmael'))).toBe(false);
-  const m4 = details.find((d) => d.text.startsWith('Nestled'))!;
-  const visibleWords = await page.evaluate(() => document.getElementById('m4')!.innerText.trim().split(/\s+/).length);
+  await waitSettled(page, INITIAL.length);
+  const hiddenPrefix = calibrationText('melville_moby_dick').slice(0, 15);
+  const visible = await prefixOf(page, 'm4');
+  expect(await detail(page, hiddenPrefix)).toBeUndefined();
+  const m4 = (await detail(page, visible))!;
+  const visibleWords = (await text(page, 'm4')).split(/\s+/).length;
   expect(m4.words).toBe(visibleWords);
   // Same text as the corpus sample, so the same score (Node and WASM differ in the third decimal).
-  expect(Math.abs(m4.score! - evalScore('travel_amalfi'))).toBeLessThan(0.01);
+  expect(Math.abs(m4.score! - evalScore('mage-valid-r8043'))).toBeLessThan(0.01);
 
   // Un-hiding the span changes the paragraph text, so it is scored again as a different text.
   await page.evaluate(() => {
     document.getElementById('hidden-span')!.style.display = 'inline';
   });
-  await expect
-    .poll(async () => (await getStats(page, true))!.details!.find((d) => d.text.startsWith('Call me Ishmael'))?.words, { timeout: 15_000 })
-    .toBeGreaterThan(m4.words);
+  await expect.poll(async () => (await detail(page, hiddenPrefix))?.words, { timeout: 15_000 }).toBeGreaterThan(m4.words);
   await page.close();
 });
 
-test('11. popup: debounced writes, live updates, hostnames stay local', async () => {
+test('11. hiding an inline span inside a scored paragraph reconciles the paragraph', async () => {
+  const page = await openFixture('mutations.html');
+  await expect.poll(() => markedIds(page), { timeout: 30_000 }).toEqual(INITIAL);
+  await waitSettled(page, INITIAL.length);
+  const before = (await getStats(page))!;
+
+  // m6: the span holds nearly all the words. Hidden, 30 visible words remain, below the 40-word minimum.
+  const m6Prefix = await prefixOf(page, 'm6');
+  const m6Words = await wordsOf(page, 'm6');
+  expect(m6Words).toBeGreaterThan(100);
+  expect((await detail(page, m6Prefix, m6Words))!.score).toBeGreaterThanOrEqual(THRESHOLD);
+  await page.evaluate(() => {
+    document.getElementById('inline-6')!.style.display = 'none';
+  });
+  await expect.poll(() => markedIds(page), { timeout: 10_000 }).toEqual(without(INITIAL, 'm6'));
+  expect(await detail(page, m6Prefix, m6Words)).toBeUndefined();
+  await expect.poll(async () => (await getStats(page))!.blocks).toBe(before.blocks - 1);
+  await hover(page, '#m6');
+  await page.waitForTimeout(300);
+  expect(await tooltipVisible(page)).toBe(false);
+
+  // m7: a short span. The paragraph stays eligible but its text changed, so it is scored again.
+  const m7Prefix = await prefixOf(page, 'm7');
+  const m7Words = await wordsOf(page, 'm7');
+  expect(await detail(page, m7Prefix, m7Words)).toBeDefined();
+  await page.evaluate(() => {
+    document.getElementById('inline-7')!.style.display = 'none';
+  });
+  const m7Visible = await wordsOf(page, 'm7');
+  expect(m7Visible).toBe(m7Words - 12);
+  await expect.poll(async () => (await detail(page, m7Prefix, m7Visible))?.words, { timeout: 15_000 }).toBe(m7Visible);
+  expect(await detail(page, m7Prefix, m7Words)).toBeUndefined();
+  expect((await detail(page, m7Prefix, m7Visible))!.score).toBeDefined();
+
+  // Showing the span again restores the full text of m6.
+  await page.evaluate(() => {
+    document.getElementById('inline-6')!.style.display = '';
+  });
+  await expect.poll(async () => (await detail(page, m6Prefix, m6Words))?.words, { timeout: 15_000 }).toBe(m6Words);
+  await page.close();
+});
+
+test('12. a page that mutates every 100 ms does not starve processing', async () => {
+  const page = await openFixture('busy.html');
+  await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
+  await waitSettled(page, 1);
+
+  const t0 = Date.now();
+  await page.evaluate(() => (window as unknown as { addParagraph: () => void }).addParagraph());
+  // Max wait for the change is 2 s, then scoring takes about 1 s. Anything near 10 s means the debounce starved.
+  await expect.poll(async () => (await markedByKind(page)).find((m) => m.id === 'added')?.marked, { timeout: 15_000 }).toBe(true);
+  const elapsed = Date.now() - t0;
+  console.log(`busy page: paragraph added under a 100 ms animation was marked after ${elapsed} ms`);
+  expect(elapsed).toBeLessThan(5000);
+  await page.close();
+});
+
+test('13. popup: debounced writes, live updates, hostnames stay local', async () => {
   const page = await openFixture('mixed.html');
   await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/popup.html?tabId=${await tabIdOf(page)}`);
-  await expect(popup.locator('#threshold')).toHaveValue('0.87');
+  await expect(popup.locator('#threshold')).toHaveValue(String(THRESHOLD));
 
   // Count writes to the threshold in synced storage.
   await helper.evaluate(() => {
@@ -516,8 +588,7 @@ test('11. popup: debounced writes, live updates, hostnames stay local', async ()
   await page.close();
 });
 
-
-test('12. no network request leaves localhost or the extension', async () => {
+test('14. no network request leaves localhost or the extension', async () => {
   // Positive control: a request from an extension page must show up in the log with the extension as initiator.
   await helper.evaluate((url) => fetch(url, { mode: 'no-cors' }).catch(() => undefined), `${origin}/control.html`);
   await context.close();

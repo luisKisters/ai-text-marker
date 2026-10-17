@@ -26,15 +26,15 @@ beforeEach(() => {
 });
 
 describe('settings', () => {
-  it('defaults to threshold 0.87 and enabled', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ enabled: true, threshold: 0.87, disabledSites: [] });
+  it('defaults to threshold 0.94 and enabled', () => {
+    expect(DEFAULT_SETTINGS).toEqual({ enabled: true, threshold: 0.94, disabledSites: [] });
   });
 
   it('clamps and rounds the threshold', () => {
     expect(clampThreshold(0.2)).toBe(0.5);
     expect(clampThreshold(1)).toBe(0.99);
     expect(clampThreshold(0.8549)).toBe(0.85);
-    expect(clampThreshold(Number.NaN)).toBe(0.87);
+    expect(clampThreshold(Number.NaN)).toBe(0.94);
   });
 
   it('is inactive when globally off or disabled for the host', () => {
@@ -63,7 +63,7 @@ describe('settings', () => {
     syncStore.disabledSites = ['stale.example'];
     localStore.disabledSites = ['kept.example'];
     expect((await loadSettings()).disabledSites).toEqual(['kept.example']);
-    expect(sync.get).toHaveBeenCalledWith({ enabled: true, threshold: 0.87 });
+    expect(sync.get).toHaveBeenCalledWith({ enabled: true, threshold: 0.94 });
   });
 
   it('reacts to the right storage areas', () => {
