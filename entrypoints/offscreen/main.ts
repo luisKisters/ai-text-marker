@@ -7,7 +7,6 @@ import type { OffscreenIdleNotice, OffscreenScoreResponse } from '@/lib/messages
 mark('off-module-start');
 const MODEL_ID = 'e5-small-ai-detector';
 const MAX_TOKENS = 256;
-const BATCH_SIZE = 4;
 const IDLE_MS = 60_000;
 
 // Everything is local. No remote host, no browser cache, one WASM thread.
@@ -56,17 +55,14 @@ async function scoreBatch(texts: string[]): Promise<number[]> {
   return texts.map((_, row) => aiProbability(output.logits.data.subarray(row * classes, row * classes + classes)));
 }
 
+/**
+ * One text per forward pass. The int8 model quantizes activations per tensor, so padding to a shared
+ * length would make a score depend on which other texts share the batch (up to 0.03 in our tests).
+ * One text at a time keeps scores identical to `pnpm eval`.
+ */
 async function scoreAll(texts: string[]): Promise<number[]> {
-  // Short batches only, sorted by length so padding stays small.
-  const order = texts.map((_, index) => index).sort((a, b) => (texts[a]?.length ?? 0) - (texts[b]?.length ?? 0));
-  const scores = new Array<number>(texts.length).fill(0);
-  for (let start = 0; start < order.length; start += BATCH_SIZE) {
-    const slice = order.slice(start, start + BATCH_SIZE);
-    const result = await scoreBatch(slice.map((index) => texts[index] ?? ''));
-    slice.forEach((index, i) => {
-      scores[index] = result[i] ?? 0;
-    });
-  }
+  const scores: number[] = [];
+  for (const text of texts) scores.push((await scoreBatch([text]))[0] ?? 0);
   return scores;
 }
 
