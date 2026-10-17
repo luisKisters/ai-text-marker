@@ -4,6 +4,7 @@ import type { ScoreItem, ScoreRequest, ScoreResponse, Stats } from './messages';
 import { BAND_NAMES, bandFor, hashText, type Band } from './text';
 
 const BATCH = 4;
+const VIEWPORT_MARGIN = 100;
 const MUTATION_DEBOUNCE_MS = 500;
 const RETRY_MS = 5000;
 const MAX_ATTEMPTS = 3;
@@ -66,7 +67,7 @@ export class Marker {
       injectStyle();
       this.styled = true;
     }
-    this.observer = new IntersectionObserver((entries) => this.onIntersect(entries), { rootMargin: '100px' });
+    this.observer = new IntersectionObserver((entries) => this.onIntersect(entries), { rootMargin: `${VIEWPORT_MARGIN}px` });
     this.mutations = new MutationObserver((list) => this.onMutations(list));
     this.mutations.observe(document.body, { childList: true, subtree: true, characterData: true });
     document.addEventListener('mousemove', this.onMouseMove, { passive: true });
@@ -142,7 +143,7 @@ export class Marker {
         text: block.text,
         hash,
         ranges: block.nodes.map(rangeOf),
-        visible: known?.visible ?? false,
+        visible: known?.visible ?? inViewport(block.el),
         queued: false,
         attempts: 0,
       };
@@ -341,6 +342,12 @@ export class Marker {
   private hideTooltip = (): void => {
     if (this.tooltip) this.tooltip.style.display = 'none';
   };
+}
+
+/** Same test as the IntersectionObserver (100 px margin), so the first pass does not wait for a rendered frame. */
+function inViewport(el: Element): boolean {
+  const rect = el.getBoundingClientRect();
+  return rect.bottom > -VIEWPORT_MARGIN && rect.top < window.innerHeight + VIEWPORT_MARGIN && rect.height > 0;
 }
 
 function rangeOf(node: Text): Range {
