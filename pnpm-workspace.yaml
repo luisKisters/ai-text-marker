@@ -1,0 +1,5 @@
+allowBuilds:
+  onnxruntime-node: false
+  protobufjs: false
+  esbuild: false
+  sharp: false

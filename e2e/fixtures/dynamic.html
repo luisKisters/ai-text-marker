@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dynamic fixture</title>
+<style>
+  body { font: 18px/1.5 Georgia, serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; }
+  p { margin: 0 0 1.5rem; }
+</style>
+</head>
+<body>
+<h1>Dynamic fixture</h1>
+<p id="static" data-kind="human">I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived. I did not wish to live what was not life, living is so dear; nor did I wish to practise resignation, unless it was quite necessary.</p>
+<div id="slot"></div>
+<script>
+  // Adds an LLM-written paragraph two seconds after load.
+  setTimeout(() => {
+    const p = document.createElement('p');
+    p.id = 'late';
+    p.dataset.kind = 'ai';
+    p.textContent = "Cybersecurity is no longer just an IT concern; it is a critical business priority that affects every level of an organization. To effectively protect sensitive data, organizations should adopt a multi-layered approach that includes strong authentication, regular software updates, and comprehensive employee training. Additionally, developing a robust incident response plan can help minimize the impact of potential breaches.";
+    document.getElementById('slot').appendChild(p);
+  }, 2000);
+</script>
+</body>
+</html>
