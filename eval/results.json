@@ -1,655 +1,4651 @@
 {
   "model": "onnx-community/e5-small-lora-ai-generated-detector-ONNX onnx/model_quantized.onnx",
   "maxTokens": 256,
-  "humanCount": 30,
-  "aiCount": 26,
-  "auc": 0.9782051282051282,
   "targetHumanFpr": 0.05,
-  "chosenThreshold": 0.87,
-  "thresholds": [
-    {
-      "threshold": 0.5,
-      "fpr": 0.8333333333333334,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.51,
-      "fpr": 0.8333333333333334,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.52,
-      "fpr": 0.8333333333333334,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.53,
-      "fpr": 0.8333333333333334,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.54,
-      "fpr": 0.8333333333333334,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.55,
-      "fpr": 0.8333333333333334,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.56,
-      "fpr": 0.8,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.57,
-      "fpr": 0.8,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.58,
-      "fpr": 0.7666666666666667,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.59,
-      "fpr": 0.7666666666666667,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.6,
-      "fpr": 0.7333333333333333,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.61,
-      "fpr": 0.7333333333333333,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.62,
-      "fpr": 0.7,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.63,
-      "fpr": 0.7,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.64,
-      "fpr": 0.6333333333333333,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.65,
-      "fpr": 0.6,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.66,
-      "fpr": 0.6,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.67,
-      "fpr": 0.6,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.68,
-      "fpr": 0.5666666666666667,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.69,
-      "fpr": 0.5333333333333333,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.7,
-      "fpr": 0.5333333333333333,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.71,
-      "fpr": 0.5,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.72,
-      "fpr": 0.5,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.73,
-      "fpr": 0.43333333333333335,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.74,
-      "fpr": 0.43333333333333335,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.75,
-      "fpr": 0.4,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.76,
-      "fpr": 0.36666666666666664,
-      "tpr": 1
-    },
-    {
-      "threshold": 0.77,
-      "fpr": 0.3,
-      "tpr": 0.9615384615384616
-    },
-    {
-      "threshold": 0.78,
-      "fpr": 0.26666666666666666,
-      "tpr": 0.9615384615384616
-    },
-    {
-      "threshold": 0.79,
-      "fpr": 0.2,
-      "tpr": 0.9230769230769231
-    },
-    {
-      "threshold": 0.8,
-      "fpr": 0.2,
-      "tpr": 0.9230769230769231
-    },
-    {
-      "threshold": 0.81,
-      "fpr": 0.2,
-      "tpr": 0.9230769230769231
-    },
-    {
-      "threshold": 0.82,
-      "fpr": 0.2,
-      "tpr": 0.9230769230769231
-    },
-    {
-      "threshold": 0.83,
-      "fpr": 0.16666666666666666,
-      "tpr": 0.9230769230769231
-    },
-    {
-      "threshold": 0.84,
-      "fpr": 0.16666666666666666,
-      "tpr": 0.9230769230769231
-    },
-    {
-      "threshold": 0.85,
-      "fpr": 0.06666666666666667,
-      "tpr": 0.9230769230769231
-    },
-    {
-      "threshold": 0.86,
-      "fpr": 0.06666666666666667,
-      "tpr": 0.9230769230769231
-    },
-    {
-      "threshold": 0.87,
-      "fpr": 0.03333333333333333,
-      "tpr": 0.8846153846153846
-    },
-    {
-      "threshold": 0.88,
-      "fpr": 0,
-      "tpr": 0.8461538461538461
-    },
-    {
-      "threshold": 0.89,
-      "fpr": 0,
-      "tpr": 0.7307692307692307
-    },
-    {
-      "threshold": 0.9,
-      "fpr": 0,
-      "tpr": 0.6923076923076923
-    },
-    {
-      "threshold": 0.91,
-      "fpr": 0,
-      "tpr": 0.5384615384615384
-    },
-    {
-      "threshold": 0.92,
-      "fpr": 0,
-      "tpr": 0.38461538461538464
-    },
-    {
-      "threshold": 0.93,
-      "fpr": 0,
-      "tpr": 0.19230769230769232
-    },
-    {
-      "threshold": 0.94,
-      "fpr": 0,
-      "tpr": 0
-    },
-    {
-      "threshold": 0.95,
-      "fpr": 0,
-      "tpr": 0
-    },
-    {
-      "threshold": 0.96,
-      "fpr": 0,
-      "tpr": 0
-    },
-    {
-      "threshold": 0.97,
-      "fpr": 0,
-      "tpr": 0
-    },
-    {
-      "threshold": 0.98,
-      "fpr": 0,
-      "tpr": 0
-    },
-    {
-      "threshold": 0.99,
-      "fpr": 0,
-      "tpr": 0
-    }
-  ],
-  "samples": [
-    {
-      "id": "austen_pride_and_prejudice",
-      "label": "human",
-      "genre": "novel",
-      "words": 98,
-      "score": 0.6174230091903647
-    },
-    {
-      "id": "thoreau_walden",
-      "label": "human",
-      "genre": "essay",
-      "words": 120,
-      "score": 0.43502570839637916
-    },
-    {
-      "id": "melville_moby_dick",
-      "label": "human",
-      "genre": "novel",
-      "words": 109,
-      "score": 0.3147133686314621
-    },
-    {
-      "id": "darwin_origin_of_species",
-      "label": "human",
-      "genre": "science",
-      "words": 102,
-      "score": 0.8445292522121769
-    },
-    {
-      "id": "dickens_tale_of_two_cities",
-      "label": "human",
-      "genre": "novel",
-      "words": 85,
-      "score": 0.8496490965359887
-    },
-    {
-      "id": "doyle_scandal_in_bohemia",
-      "label": "human",
-      "genre": "fiction",
-      "words": 91,
-      "score": 0.367952823005556
-    },
-    {
-      "id": "twain_huckleberry_finn",
-      "label": "human",
-      "genre": "novel",
-      "words": 106,
-      "score": 0.784088793664176
-    },
-    {
-      "id": "poe_fall_of_the_house_of_usher",
-      "label": "human",
-      "genre": "fiction",
-      "words": 81,
-      "score": 0.8429384516371918
-    },
-    {
-      "id": "wilde_dorian_gray",
-      "label": "human",
-      "genre": "novel",
-      "words": 82,
-      "score": 0.7022041233617762
-    },
-    {
-      "id": "mill_on_liberty",
-      "label": "human",
-      "genre": "philosophy",
-      "words": 80,
-      "score": 0.768029840851174
-    },
-    {
-      "id": "smith_wealth_of_nations",
-      "label": "human",
-      "genre": "economics",
-      "words": 67,
-      "score": 0.6702336119210652
-    },
-    {
-      "id": "madison_federalist_10",
-      "label": "human",
-      "genre": "political",
-      "words": 54,
-      "score": 0.7599792545536541
-    },
-    {
-      "id": "gibbon_decline_and_fall",
-      "label": "human",
-      "genre": "history",
-      "words": 57,
-      "score": 0.875449194707204
-    },
-    {
-      "id": "marx_engels_manifesto",
-      "label": "human",
-      "genre": "political",
-      "words": 71,
-      "score": 0.6339982220650999
-    },
-    {
-      "id": "james_principles_of_psychology",
-      "label": "human",
-      "genre": "psychology",
-      "words": 95,
-      "score": 0.6840954416426978
-    },
-    {
-      "id": "lincoln_gettysburg",
-      "label": "human",
-      "genre": "speech",
-      "words": 91,
-      "score": 0.579625528629843
-    },
-    {
-      "id": "declaration_of_independence",
-      "label": "human",
-      "genre": "political",
-      "words": 84,
-      "score": 0.8609725395585479
-    },
-    {
-      "id": "emerson_self_reliance",
-      "label": "human",
-      "genre": "essay",
-      "words": 95,
-      "score": 0.6315114749542367
-    },
-    {
-      "id": "hume_human_understanding",
-      "label": "human",
-      "genre": "philosophy",
-      "words": 73,
-      "score": 0.6468452769568159
-    },
-    {
-      "id": "newton_principia",
-      "label": "human",
-      "genre": "science",
-      "words": 62,
-      "score": 0.4637210563027188
-    },
-    {
-      "id": "einstein_relativity",
-      "label": "human",
-      "genre": "science",
-      "words": 72,
-      "score": 0.49313839902703105
-    },
-    {
-      "id": "conrad_heart_of_darkness",
-      "label": "human",
-      "genre": "novel",
-      "words": 66,
-      "score": 0.8297103235346251
-    },
-    {
-      "id": "bronte_jane_eyre",
-      "label": "human",
-      "genre": "novel",
-      "words": 62,
-      "score": 0.7494536539331781
-    },
-    {
-      "id": "thucydides_funeral_oration",
-      "label": "human",
-      "genre": "history",
-      "words": 75,
-      "score": 0.7886552150325691
-    },
-    {
-      "id": "douglass_narrative",
-      "label": "human",
-      "genre": "memoir",
-      "words": 69,
-      "score": 0.5514720420637068
-    },
-    {
-      "id": "london_call_of_the_wild",
-      "label": "human",
-      "genre": "novel",
-      "words": 68,
-      "score": 0.7218943013669396
-    },
-    {
-      "id": "woolf_mrs_dalloway",
-      "label": "human",
-      "genre": "novel",
-      "words": 88,
-      "score": 0.5967860151271319
-    },
-    {
-      "id": "kennedy_inaugural",
-      "label": "human",
-      "genre": "speech",
-      "words": 93,
-      "score": 0.7679441225293939
-    },
-    {
-      "id": "roosevelt_first_inaugural",
-      "label": "human",
-      "genre": "speech",
-      "words": 79,
-      "score": 0.7246116849438761
-    },
-    {
-      "id": "eisenhower_farewell",
-      "label": "human",
-      "genre": "speech",
-      "words": 90,
-      "score": 0.7702321061734374
-    },
-    {
-      "id": "remote_work",
-      "label": "ai",
-      "genre": "business essay",
-      "words": 85,
-      "score": 0.9351924362304777
-    },
-    {
-      "id": "cybersecurity",
-      "label": "ai",
-      "genre": "business essay",
-      "words": 84,
-      "score": 0.9323212685829386
-    },
-    {
-      "id": "healthy_lifestyle",
-      "label": "ai",
-      "genre": "wellness essay",
-      "words": 82,
-      "score": 0.9364509068783734
-    },
-    {
-      "id": "product_marketing",
-      "label": "ai",
-      "genre": "marketing copy",
-      "words": 74,
-      "score": 0.9323622213873213
-    },
-    {
-      "id": "news_bike_lanes",
-      "label": "ai",
-      "genre": "news report",
-      "words": 86,
-      "score": 0.9296592397419662
-    },
-    {
-      "id": "abstract_sleep",
-      "label": "ai",
-      "genre": "academic abstract",
-      "words": 75,
-      "score": 0.9142678963848455
-    },
-    {
-      "id": "docs_client_setup",
-      "label": "ai",
-      "genre": "technical documentation",
-      "words": 81,
-      "score": 0.7694092195735344
-    },
-    {
-      "id": "howto_pour_over",
-      "label": "ai",
-      "genre": "how-to guide",
-      "words": 82,
-      "score": 0.903317894557843
-    },
-    {
-      "id": "review_headphones",
-      "label": "ai",
-      "genre": "product review",
-      "words": 83,
-      "score": 0.88316951436445
-    },
-    {
-      "id": "email_budget",
-      "label": "ai",
-      "genre": "business email",
-      "words": 87,
-      "score": 0.8676900302644619
-    },
-    {
-      "id": "cover_letter",
-      "label": "ai",
-      "genre": "cover letter",
-      "words": 87,
-      "score": 0.9126418496199599
-    },
-    {
-      "id": "story_lighthouse",
-      "label": "ai",
-      "genre": "short fiction",
-      "words": 83,
-      "score": 0.8895965955473191
-    },
-    {
-      "id": "history_industrial_revolution",
-      "label": "ai",
-      "genre": "history summary",
-      "words": 80,
-      "score": 0.9049505020158101
-    },
-    {
-      "id": "encyclopedia_red_fox",
-      "label": "ai",
-      "genre": "encyclopedia entry",
-      "words": 86,
-      "score": 0.8830391989266458
-    },
-    {
-      "id": "science_photosynthesis",
-      "label": "ai",
-      "genre": "science explainer",
-      "words": 80,
-      "score": 0.9059621590788421
-    },
-    {
-      "id": "blog_meal_prep",
-      "label": "ai",
-      "genre": "casual blog",
-      "words": 84,
-      "score": 0.9232248310143385
-    },
-    {
-      "id": "motivational",
-      "label": "ai",
-      "genre": "motivational",
-      "words": 81,
-      "score": 0.9276219084260234
-    },
-    {
-      "id": "travel_amalfi",
-      "label": "ai",
-      "genre": "travel writing",
-      "words": 78,
-      "score": 0.9325516311048619
-    },
-    {
-      "id": "recipe_banana_bread",
-      "label": "ai",
-      "genre": "recipe introduction",
-      "words": 78,
-      "score": 0.9134704671637401
-    },
-    {
-      "id": "opinion_social_media",
-      "label": "ai",
-      "genre": "opinion column",
-      "words": 80,
-      "score": 0.9266686429240653
-    },
-    {
-      "id": "plain_interest_rates",
-      "label": "ai",
-      "genre": "plain explainer",
-      "words": 81,
-      "score": 0.893539452171458
-    },
-    {
-      "id": "contract_summary",
-      "label": "ai",
-      "genre": "legal summary",
-      "words": 82,
-      "score": 0.7852867027858665
-    },
-    {
-      "id": "plain_libraries",
-      "label": "ai",
-      "genre": "plain essay",
-      "words": 80,
-      "score": 0.8799630337472728
-    },
-    {
-      "id": "explainer_neural_network",
-      "label": "ai",
-      "genre": "technology explainer",
-      "words": 88,
-      "score": 0.9161556206730457
-    },
-    {
-      "id": "support_reply",
-      "label": "ai",
-      "genre": "customer support",
-      "words": 77,
-      "score": 0.9228832100584398
-    },
-    {
-      "id": "career_interview",
-      "label": "ai",
-      "genre": "career advice",
-      "words": 75,
-      "score": 0.9059210801653287
-    }
-  ]
+  "rule": "lowest threshold with calibration human FPR <= target; validation is never used to choose it",
+  "chosenThreshold": 0.94,
+  "calibration": {
+    "humanCount": 73,
+    "aiCount": 112,
+    "auc": 0.7424168297455969,
+    "fprAtFrozen": 0.0410958904109589,
+    "tprAtFrozen": 0.09821428571428571,
+    "breakdown": [
+      {
+        "label": "human",
+        "by": "group",
+        "name": "literary",
+        "n": 13,
+        "rate": 0,
+        "kind": "FPR"
+      },
+      {
+        "label": "human",
+        "by": "group",
+        "name": "modern-human",
+        "n": 60,
+        "rate": 0.05,
+        "kind": "FPR"
+      },
+      {
+        "label": "ai",
+        "by": "group",
+        "name": "claude",
+        "n": 13,
+        "rate": 0,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "group",
+        "name": "llm",
+        "n": 99,
+        "rate": 0.1111111111111111,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "BLOOM",
+        "n": 3,
+        "rate": 0,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "Claude",
+        "n": 13,
+        "rate": 0,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "FLAN-T5",
+        "n": 15,
+        "rate": 0,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "GLM-130B",
+        "n": 3,
+        "rate": 0,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "GPT-J",
+        "n": 3,
+        "rate": 0.6666666666666666,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "GPT-NeoX",
+        "n": 3,
+        "rate": 0,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "LLaMA",
+        "n": 12,
+        "rate": 0.16666666666666666,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "OPT",
+        "n": 27,
+        "rate": 0.037037037037037035,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "OpenAI GPT-3.x",
+        "n": 27,
+        "rate": 0.14814814814814814,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "T0",
+        "n": 6,
+        "rate": 0.3333333333333333,
+        "kind": "TPR"
+      }
+    ],
+    "thresholds": [
+      {
+        "threshold": 0.5,
+        "fpr": 0.726027397260274,
+        "tpr": 0.9821428571428571
+      },
+      {
+        "threshold": 0.51,
+        "fpr": 0.6986301369863014,
+        "tpr": 0.9821428571428571
+      },
+      {
+        "threshold": 0.52,
+        "fpr": 0.6986301369863014,
+        "tpr": 0.9821428571428571
+      },
+      {
+        "threshold": 0.53,
+        "fpr": 0.6986301369863014,
+        "tpr": 0.9821428571428571
+      },
+      {
+        "threshold": 0.54,
+        "fpr": 0.6986301369863014,
+        "tpr": 0.9821428571428571
+      },
+      {
+        "threshold": 0.55,
+        "fpr": 0.684931506849315,
+        "tpr": 0.9732142857142857
+      },
+      {
+        "threshold": 0.56,
+        "fpr": 0.6712328767123288,
+        "tpr": 0.9642857142857143
+      },
+      {
+        "threshold": 0.57,
+        "fpr": 0.6712328767123288,
+        "tpr": 0.9464285714285714
+      },
+      {
+        "threshold": 0.58,
+        "fpr": 0.6712328767123288,
+        "tpr": 0.9464285714285714
+      },
+      {
+        "threshold": 0.59,
+        "fpr": 0.6712328767123288,
+        "tpr": 0.9375
+      },
+      {
+        "threshold": 0.6,
+        "fpr": 0.6712328767123288,
+        "tpr": 0.9375
+      },
+      {
+        "threshold": 0.61,
+        "fpr": 0.6712328767123288,
+        "tpr": 0.9375
+      },
+      {
+        "threshold": 0.62,
+        "fpr": 0.6438356164383562,
+        "tpr": 0.9196428571428571
+      },
+      {
+        "threshold": 0.63,
+        "fpr": 0.6301369863013698,
+        "tpr": 0.9196428571428571
+      },
+      {
+        "threshold": 0.64,
+        "fpr": 0.6301369863013698,
+        "tpr": 0.9107142857142857
+      },
+      {
+        "threshold": 0.65,
+        "fpr": 0.6301369863013698,
+        "tpr": 0.8839285714285714
+      },
+      {
+        "threshold": 0.66,
+        "fpr": 0.6301369863013698,
+        "tpr": 0.875
+      },
+      {
+        "threshold": 0.67,
+        "fpr": 0.6301369863013698,
+        "tpr": 0.875
+      },
+      {
+        "threshold": 0.68,
+        "fpr": 0.6164383561643836,
+        "tpr": 0.8571428571428571
+      },
+      {
+        "threshold": 0.69,
+        "fpr": 0.589041095890411,
+        "tpr": 0.8482142857142857
+      },
+      {
+        "threshold": 0.7,
+        "fpr": 0.5753424657534246,
+        "tpr": 0.8303571428571429
+      },
+      {
+        "threshold": 0.71,
+        "fpr": 0.547945205479452,
+        "tpr": 0.8303571428571429
+      },
+      {
+        "threshold": 0.72,
+        "fpr": 0.5342465753424658,
+        "tpr": 0.8303571428571429
+      },
+      {
+        "threshold": 0.73,
+        "fpr": 0.4931506849315068,
+        "tpr": 0.8214285714285714
+      },
+      {
+        "threshold": 0.74,
+        "fpr": 0.4794520547945205,
+        "tpr": 0.8035714285714286
+      },
+      {
+        "threshold": 0.75,
+        "fpr": 0.4657534246575342,
+        "tpr": 0.8035714285714286
+      },
+      {
+        "threshold": 0.76,
+        "fpr": 0.4383561643835616,
+        "tpr": 0.7946428571428571
+      },
+      {
+        "threshold": 0.77,
+        "fpr": 0.410958904109589,
+        "tpr": 0.7946428571428571
+      },
+      {
+        "threshold": 0.78,
+        "fpr": 0.410958904109589,
+        "tpr": 0.7857142857142857
+      },
+      {
+        "threshold": 0.79,
+        "fpr": 0.410958904109589,
+        "tpr": 0.7857142857142857
+      },
+      {
+        "threshold": 0.8,
+        "fpr": 0.410958904109589,
+        "tpr": 0.7767857142857143
+      },
+      {
+        "threshold": 0.81,
+        "fpr": 0.410958904109589,
+        "tpr": 0.7678571428571429
+      },
+      {
+        "threshold": 0.82,
+        "fpr": 0.3835616438356164,
+        "tpr": 0.7678571428571429
+      },
+      {
+        "threshold": 0.83,
+        "fpr": 0.3698630136986301,
+        "tpr": 0.75
+      },
+      {
+        "threshold": 0.84,
+        "fpr": 0.3698630136986301,
+        "tpr": 0.75
+      },
+      {
+        "threshold": 0.85,
+        "fpr": 0.3561643835616438,
+        "tpr": 0.7321428571428571
+      },
+      {
+        "threshold": 0.86,
+        "fpr": 0.3424657534246575,
+        "tpr": 0.7053571428571429
+      },
+      {
+        "threshold": 0.87,
+        "fpr": 0.3287671232876712,
+        "tpr": 0.6607142857142857
+      },
+      {
+        "threshold": 0.88,
+        "fpr": 0.3013698630136986,
+        "tpr": 0.6160714285714286
+      },
+      {
+        "threshold": 0.89,
+        "fpr": 0.2602739726027397,
+        "tpr": 0.5535714285714286
+      },
+      {
+        "threshold": 0.9,
+        "fpr": 0.1917808219178082,
+        "tpr": 0.5089285714285714
+      },
+      {
+        "threshold": 0.91,
+        "fpr": 0.1232876712328767,
+        "tpr": 0.4107142857142857
+      },
+      {
+        "threshold": 0.92,
+        "fpr": 0.0821917808219178,
+        "tpr": 0.3392857142857143
+      },
+      {
+        "threshold": 0.93,
+        "fpr": 0.0547945205479452,
+        "tpr": 0.20535714285714285
+      },
+      {
+        "threshold": 0.94,
+        "fpr": 0.0410958904109589,
+        "tpr": 0.09821428571428571
+      },
+      {
+        "threshold": 0.95,
+        "fpr": 0.0410958904109589,
+        "tpr": 0.044642857142857144
+      },
+      {
+        "threshold": 0.96,
+        "fpr": 0.0136986301369863,
+        "tpr": 0.008928571428571428
+      },
+      {
+        "threshold": 0.97,
+        "fpr": 0,
+        "tpr": 0
+      },
+      {
+        "threshold": 0.98,
+        "fpr": 0,
+        "tpr": 0
+      },
+      {
+        "threshold": 0.99,
+        "fpr": 0,
+        "tpr": 0
+      }
+    ],
+    "samples": [
+      {
+        "id": "austen_pride_and_prejudice",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 71,
+        "score": 0.7035288158103441
+      },
+      {
+        "id": "thoreau_walden",
+        "label": "human",
+        "group": "literary",
+        "genre": "essay",
+        "words": 169,
+        "score": 0.2517170444470688
+      },
+      {
+        "id": "melville_moby_dick",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 198,
+        "score": 0.15746621688601223
+      },
+      {
+        "id": "darwin_origin_of_species",
+        "label": "human",
+        "group": "literary",
+        "genre": "science",
+        "words": 185,
+        "score": 0.26666882887581606
+      },
+      {
+        "id": "dickens_tale_of_two_cities",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 118,
+        "score": 0.6235792951181
+      },
+      {
+        "id": "doyle_scandal_in_bohemia",
+        "label": "human",
+        "group": "literary",
+        "genre": "fiction",
+        "words": 184,
+        "score": 0.18471070362607414
+      },
+      {
+        "id": "twain_huckleberry_finn",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 106,
+        "score": 0.6831312686336514
+      },
+      {
+        "id": "london_call_of_the_wild",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 96,
+        "score": 0.6774951411639591
+      },
+      {
+        "id": "bronte_jane_eyre",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 62,
+        "score": 0.7621255354612243
+      },
+      {
+        "id": "conrad_heart_of_darkness",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 154,
+        "score": 0.619372009291149
+      },
+      {
+        "id": "douglass_narrative",
+        "label": "human",
+        "group": "literary",
+        "genre": "memoir",
+        "words": 185,
+        "score": 0.11918954284212084
+      },
+      {
+        "id": "dickens_great_expectations",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 153,
+        "score": 0.12029303038825123
+      },
+      {
+        "id": "shelley_frankenstein",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 98,
+        "score": 0.750407678770797
+      },
+      {
+        "id": "mage-valid-r3",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 207,
+        "score": 0.9605662676970991
+      },
+      {
+        "id": "mage-valid-r4",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 243,
+        "score": 0.9538406342529626
+      },
+      {
+        "id": "mage-valid-r7",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 265,
+        "score": 0.8900394696585848
+      },
+      {
+        "id": "mage-valid-r8",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 180,
+        "score": 0.9594583526931804
+      },
+      {
+        "id": "mage-valid-r10",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 292,
+        "score": 0.45062360884406155
+      },
+      {
+        "id": "mage-valid-r16",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 228,
+        "score": 0.9305122538625145
+      },
+      {
+        "id": "mage-valid-r39",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 101,
+        "score": 0.7488521677193533
+      },
+      {
+        "id": "mage-valid-r40",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 209,
+        "score": 0.3754944155697526
+      },
+      {
+        "id": "mage-valid-r43",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 92,
+        "score": 0.9048837595913608
+      },
+      {
+        "id": "mage-valid-r45",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 110,
+        "score": 0.7053586563990368
+      },
+      {
+        "id": "mage-valid-r46",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 160,
+        "score": 0.5045538668449674
+      },
+      {
+        "id": "mage-valid-r47",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 254,
+        "score": 0.28756690360025955
+      },
+      {
+        "id": "mage-valid-r136",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 84,
+        "score": 0.8808645113388456
+      },
+      {
+        "id": "mage-valid-r137",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 122,
+        "score": 0.8159048397660799
+      },
+      {
+        "id": "mage-valid-r138",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 97,
+        "score": 0.8902391881588777
+      },
+      {
+        "id": "mage-valid-r139",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 100,
+        "score": 0.8795789943932341
+      },
+      {
+        "id": "mage-valid-r140",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 79,
+        "score": 0.9284201142779434
+      },
+      {
+        "id": "mage-valid-r141",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 83,
+        "score": 0.8574227922282898
+      },
+      {
+        "id": "mage-valid-r209",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 87,
+        "score": 0.8225160388094597
+      },
+      {
+        "id": "mage-valid-r211",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 130,
+        "score": 0.5034547081737026
+      },
+      {
+        "id": "mage-valid-r214",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 261,
+        "score": 0.48829687670795113
+      },
+      {
+        "id": "mage-valid-r215",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 83,
+        "score": 0.883720089745747
+      },
+      {
+        "id": "mage-valid-r217",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 267,
+        "score": 0.3137464148974911
+      },
+      {
+        "id": "mage-valid-r219",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 209,
+        "score": 0.5457625902180151
+      },
+      {
+        "id": "mage-valid-r310",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 159,
+        "score": 0.25405650994053536
+      },
+      {
+        "id": "mage-valid-r312",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 300,
+        "score": 0.347437256479301
+      },
+      {
+        "id": "mage-valid-r315",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 244,
+        "score": 0.9024600142488727
+      },
+      {
+        "id": "mage-valid-r316",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 149,
+        "score": 0.7145163462846313
+      },
+      {
+        "id": "mage-valid-r318",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 268,
+        "score": 0.3215374332701113
+      },
+      {
+        "id": "mage-valid-r319",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 127,
+        "score": 0.438892027982923
+      },
+      {
+        "id": "mage-valid-r404",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 44,
+        "score": 0.8783103529674313
+      },
+      {
+        "id": "mage-valid-r405",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 44,
+        "score": 0.9006683149598614
+      },
+      {
+        "id": "mage-valid-r406",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 56,
+        "score": 0.914125818969375
+      },
+      {
+        "id": "mage-valid-r407",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 46,
+        "score": 0.8970177449752372
+      },
+      {
+        "id": "mage-valid-r408",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 62,
+        "score": 0.7346172043585468
+      },
+      {
+        "id": "mage-valid-r409",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 41,
+        "score": 0.9274217384670141
+      },
+      {
+        "id": "mage-valid-r506",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 44,
+        "score": 0.9029310052436837
+      },
+      {
+        "id": "mage-valid-r527",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 44,
+        "score": 0.8932308039906518
+      },
+      {
+        "id": "mage-valid-r528",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 40,
+        "score": 0.9095986642412776
+      },
+      {
+        "id": "mage-valid-r544",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 40,
+        "score": 0.9135555809294602
+      },
+      {
+        "id": "mage-valid-r547",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 44,
+        "score": 0.8912551146069118
+      },
+      {
+        "id": "mage-valid-r558",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 41,
+        "score": 0.8877223707592311
+      },
+      {
+        "id": "mage-valid-r604",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 89,
+        "score": 0.5582409335466573
+      },
+      {
+        "id": "mage-valid-r606",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 89,
+        "score": 0.7289268096124085
+      },
+      {
+        "id": "mage-valid-r607",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 164,
+        "score": 0.413613473851619
+      },
+      {
+        "id": "mage-valid-r609",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 40,
+        "score": 0.7228727798746367
+      },
+      {
+        "id": "mage-valid-r611",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 68,
+        "score": 0.8442118133835261
+      },
+      {
+        "id": "mage-valid-r612",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 148,
+        "score": 0.35023389972477514
+      },
+      {
+        "id": "mage-valid-r704",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 85,
+        "score": 0.9123688091264628
+      },
+      {
+        "id": "mage-valid-r705",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 112,
+        "score": 0.8632558359482787
+      },
+      {
+        "id": "mage-valid-r706",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 83,
+        "score": 0.6818746312823464
+      },
+      {
+        "id": "mage-valid-r707",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 92,
+        "score": 0.6175561133349372
+      },
+      {
+        "id": "mage-valid-r708",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 97,
+        "score": 0.7693518876332299
+      },
+      {
+        "id": "mage-valid-r709",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 111,
+        "score": 0.7565397297089053
+      },
+      {
+        "id": "mage-valid-r719",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 143,
+        "score": 0.4670454849702786
+      },
+      {
+        "id": "mage-valid-r720",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 96,
+        "score": 0.6913434388450784
+      },
+      {
+        "id": "mage-valid-r721",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 157,
+        "score": 0.30057113077933784
+      },
+      {
+        "id": "mage-valid-r723",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 85,
+        "score": 0.726198860679187
+      },
+      {
+        "id": "mage-valid-r724",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 114,
+        "score": 0.377886378955741
+      },
+      {
+        "id": "mage-valid-r725",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 136,
+        "score": 0.81554931570099
+      },
+      {
+        "id": "mage-valid-r812",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "T0",
+        "model": "continuation_t0_11b",
+        "words": 40,
+        "score": 0.5699269470044696
+      },
+      {
+        "id": "mage-valid-r891",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "T0",
+        "model": "continuation_t0_3b",
+        "words": 47,
+        "score": 0.8047071590120709
+      },
+      {
+        "id": "mage-valid-r967",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_2.7b",
+        "words": 117,
+        "score": 0.4963884788479622
+      },
+      {
+        "id": "mage-valid-r1042",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_30b",
+        "words": 76,
+        "score": 0.7721326296802646
+      },
+      {
+        "id": "mage-valid-r1120",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_iml_30b",
+        "words": 75,
+        "score": 0.6499079824927961
+      },
+      {
+        "id": "mage-valid-r1196",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_gpt-3.5-trubo",
+        "words": 184,
+        "score": 0.7900088710814455
+      },
+      {
+        "id": "mage-valid-r1275",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_iml_max_1.3b",
+        "words": 90,
+        "score": 0.5647770253960603
+      },
+      {
+        "id": "mage-valid-r1354",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "GPT-J",
+        "model": "continuation_gpt_j",
+        "words": 85,
+        "score": 0.7236435072021468
+      },
+      {
+        "id": "mage-valid-r1421",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_350m",
+        "words": 155,
+        "score": 0.6863822197262642
+      },
+      {
+        "id": "mage-valid-r1499",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "LLaMA",
+        "model": "continuation_7B",
+        "words": 297,
+        "score": 0.9466205650564168
+      },
+      {
+        "id": "mage-valid-r1568",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_base",
+        "words": 47,
+        "score": 0.6933352709732223
+      },
+      {
+        "id": "mage-valid-r1652",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_small",
+        "words": 42,
+        "score": 0.8241489623720524
+      },
+      {
+        "id": "mage-valid-r1715",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_gpt-3.5-trubo",
+        "words": 74,
+        "score": 0.850862490192646
+      },
+      {
+        "id": "mage-valid-r1795",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "GPT-NeoX",
+        "model": "continuation_gpt_neox",
+        "words": 46,
+        "score": 0.6753527031792134
+      },
+      {
+        "id": "mage-valid-r1853",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_125m",
+        "words": 84,
+        "score": 0.9223379348220712
+      },
+      {
+        "id": "mage-valid-r1930",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xxl",
+        "words": 250,
+        "score": 0.9301047106894138
+      },
+      {
+        "id": "mage-valid-r2005",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-003",
+        "words": 230,
+        "score": 0.9601520533320541
+      },
+      {
+        "id": "mage-valid-r2083",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_13b",
+        "words": 55,
+        "score": 0.616456472522975
+      },
+      {
+        "id": "mage-valid-r2150",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "LLaMA",
+        "model": "continuation_65B",
+        "words": 297,
+        "score": 0.9374745031159459
+      },
+      {
+        "id": "mage-valid-r2229",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_large",
+        "words": 179,
+        "score": 0.918722872179622
+      },
+      {
+        "id": "mage-valid-r2304",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "BLOOM",
+        "model": "continuation_bloom_7b",
+        "words": 256,
+        "score": 0.916957100857331
+      },
+      {
+        "id": "mage-valid-r2373",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-002",
+        "words": 72,
+        "score": 0.758932140177805
+      },
+      {
+        "id": "mage-valid-r2451",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xl",
+        "words": 47,
+        "score": 0.6421533461180998
+      },
+      {
+        "id": "mage-valid-r2527",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_gpt-3.5-trubo",
+        "words": 137,
+        "score": 0.8698779829784424
+      },
+      {
+        "id": "mage-valid-r2607",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-003",
+        "words": 97,
+        "score": 0.918848108294038
+      },
+      {
+        "id": "mage-valid-r2688",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "LLaMA",
+        "model": "continuation_30B",
+        "words": 201,
+        "score": 0.6151456588807712
+      },
+      {
+        "id": "mage-valid-r2764",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-002",
+        "words": 60,
+        "score": 0.865368721116401
+      },
+      {
+        "id": "mage-valid-r2842",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_6.7b",
+        "words": 124,
+        "score": 0.5881087278585148
+      },
+      {
+        "id": "mage-valid-r2918",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-003",
+        "words": 73,
+        "score": 0.8893972719926339
+      },
+      {
+        "id": "mage-valid-r2997",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-002",
+        "words": 80,
+        "score": 0.9115280776738321
+      },
+      {
+        "id": "mage-valid-r3075",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "GLM-130B",
+        "model": "continuation_GLM130B",
+        "words": 147,
+        "score": 0.5419139280437075
+      },
+      {
+        "id": "mage-valid-r3155",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "LLaMA",
+        "model": "continuation_13B",
+        "words": 119,
+        "score": 0.7381630391147791
+      },
+      {
+        "id": "mage-valid-r3231",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_1.3b",
+        "words": 96,
+        "score": 0.6976085715468179
+      },
+      {
+        "id": "mage-valid-r3309",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_350m",
+        "words": 99,
+        "score": 0.9321853642801219
+      },
+      {
+        "id": "mage-valid-r3404",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_base",
+        "words": 45,
+        "score": 0.9179086268742306
+      },
+      {
+        "id": "mage-valid-r3507",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "LLaMA",
+        "model": "continuation_13B",
+        "words": 214,
+        "score": 0.8501417184150079
+      },
+      {
+        "id": "mage-valid-r3600",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-003",
+        "words": 69,
+        "score": 0.9283281543998417
+      },
+      {
+        "id": "mage-valid-r3700",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_125m",
+        "words": 87,
+        "score": 0.905590300018062
+      },
+      {
+        "id": "mage-valid-r3796",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xxl",
+        "words": 41,
+        "score": 0.9095836359562106
+      },
+      {
+        "id": "mage-valid-r3896",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "T0",
+        "model": "continuation_t0_11b",
+        "words": 126,
+        "score": 0.9246472457414351
+      },
+      {
+        "id": "mage-valid-r3991",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-003",
+        "words": 51,
+        "score": 0.9128987660181279
+      },
+      {
+        "id": "mage-valid-r4087",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_iml_30b",
+        "words": 74,
+        "score": 0.7312249498044326
+      },
+      {
+        "id": "mage-valid-r4184",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "GLM-130B",
+        "model": "continuation_GLM130B",
+        "words": 72,
+        "score": 0.8606383465562666
+      },
+      {
+        "id": "mage-valid-r4281",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_iml_max_1.3b",
+        "words": 78,
+        "score": 0.9063514255100946
+      },
+      {
+        "id": "mage-valid-r4378",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_30b",
+        "words": 74,
+        "score": 0.9113531273910289
+      },
+      {
+        "id": "mage-valid-r4476",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xl",
+        "words": 43,
+        "score": 0.5558777771620571
+      },
+      {
+        "id": "mage-valid-r4573",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "GPT-NeoX",
+        "model": "continuation_gpt_neox",
+        "words": 99,
+        "score": 0.6315687989759685
+      },
+      {
+        "id": "mage-valid-r4639",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_gpt-3.5-trubo",
+        "words": 78,
+        "score": 0.8891362972750823
+      },
+      {
+        "id": "mage-valid-r4737",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_1.3b",
+        "words": 250,
+        "score": 0.8787842372975193
+      },
+      {
+        "id": "mage-valid-r4834",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_6.7b",
+        "words": 70,
+        "score": 0.9083365203968317
+      },
+      {
+        "id": "mage-valid-r4929",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_2.7b",
+        "words": 43,
+        "score": 0.9090216875271472
+      },
+      {
+        "id": "mage-valid-r5031",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "LLaMA",
+        "model": "continuation_30B",
+        "words": 89,
+        "score": 0.6488034284235131
+      },
+      {
+        "id": "mage-valid-r5125",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-002",
+        "words": 69,
+        "score": 0.9269330805494138
+      },
+      {
+        "id": "mage-valid-r5231",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "LLaMA",
+        "model": "continuation_65B",
+        "words": 208,
+        "score": 0.8812041847817619
+      },
+      {
+        "id": "mage-valid-r5319",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "GPT-J",
+        "model": "continuation_gpt_j",
+        "words": 168,
+        "score": 0.9567316252717925
+      },
+      {
+        "id": "mage-valid-r5412",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_small",
+        "words": 43,
+        "score": 0.8794609423827486
+      },
+      {
+        "id": "mage-valid-r5504",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "BLOOM",
+        "model": "continuation_bloom_7b",
+        "words": 228,
+        "score": 0.9296955266823442
+      },
+      {
+        "id": "mage-valid-r5593",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "T0",
+        "model": "continuation_t0_3b",
+        "words": 44,
+        "score": 0.9088386025665117
+      },
+      {
+        "id": "mage-valid-r5691",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_gpt-3.5-trubo",
+        "words": 92,
+        "score": 0.9224198955989082
+      },
+      {
+        "id": "mage-valid-r5791",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_large",
+        "words": 43,
+        "score": 0.8981682700613712
+      },
+      {
+        "id": "mage-valid-r5888",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-002",
+        "words": 78,
+        "score": 0.898318514861796
+      },
+      {
+        "id": "mage-valid-r5987",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-002",
+        "words": 252,
+        "score": 0.678001456076353
+      },
+      {
+        "id": "mage-valid-r6079",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-003",
+        "words": 47,
+        "score": 0.8698793660387821
+      },
+      {
+        "id": "mage-valid-r6179",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_13b",
+        "words": 61,
+        "score": 0.8480733928231656
+      },
+      {
+        "id": "mage-valid-r6276",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "LLaMA",
+        "model": "continuation_7B",
+        "words": 255,
+        "score": 0.8962664916327564
+      },
+      {
+        "id": "mage-valid-r6373",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_gpt-3.5-trubo",
+        "words": 152,
+        "score": 0.8786625460141532
+      },
+      {
+        "id": "mage-valid-r6473",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xl",
+        "words": 51,
+        "score": 0.2728422872513998
+      },
+      {
+        "id": "mage-valid-r6545",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-002",
+        "words": 48,
+        "score": 0.938284897287428
+      },
+      {
+        "id": "mage-valid-r6622",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-003",
+        "words": 91,
+        "score": 0.9204476158909928
+      },
+      {
+        "id": "mage-valid-r6699",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "LLaMA",
+        "model": "continuation_13B",
+        "words": 199,
+        "score": 0.9489772967991654
+      },
+      {
+        "id": "mage-valid-r6773",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "LLaMA",
+        "model": "continuation_30B",
+        "words": 57,
+        "score": 0.8914860711108047
+      },
+      {
+        "id": "mage-valid-r6849",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_1.3b",
+        "words": 89,
+        "score": 0.893808069588031
+      },
+      {
+        "id": "mage-valid-r6924",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xxl",
+        "words": 59,
+        "score": 0.8494595639775774
+      },
+      {
+        "id": "mage-valid-r7000",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_2.7b",
+        "words": 56,
+        "score": 0.8548089023581931
+      },
+      {
+        "id": "mage-valid-r7074",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_350m",
+        "words": 41,
+        "score": 0.825657856634064
+      },
+      {
+        "id": "mage-valid-r7149",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "GLM-130B",
+        "model": "continuation_GLM130B",
+        "words": 212,
+        "score": 0.8616174269792354
+      },
+      {
+        "id": "mage-valid-r7221",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-003",
+        "words": 223,
+        "score": 0.9526503323303066
+      },
+      {
+        "id": "mage-valid-r7298",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_iml_30b",
+        "words": 299,
+        "score": 0.8877569301299523
+      },
+      {
+        "id": "mage-valid-r7372",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_6.7b",
+        "words": 172,
+        "score": 0.943490596914738
+      },
+      {
+        "id": "mage-valid-r7444",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_30b",
+        "words": 43,
+        "score": 0.8860470051974529
+      },
+      {
+        "id": "mage-valid-r7517",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_gpt-3.5-trubo",
+        "words": 298,
+        "score": 0.927127348718699
+      },
+      {
+        "id": "mage-valid-r7594",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_large",
+        "words": 129,
+        "score": 0.9107062572577709
+      },
+      {
+        "id": "mage-valid-r7669",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_gpt-3.5-trubo",
+        "words": 109,
+        "score": 0.943287122843797
+      },
+      {
+        "id": "mage-valid-r7746",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_125m",
+        "words": 91,
+        "score": 0.8783310750759703
+      },
+      {
+        "id": "mage-valid-r7821",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_small",
+        "words": 43,
+        "score": 0.8781610040738328
+      },
+      {
+        "id": "mage-valid-r7898",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "LLaMA",
+        "model": "continuation_65B",
+        "words": 277,
+        "score": 0.9340698466971465
+      },
+      {
+        "id": "mage-valid-r7972",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_base",
+        "words": 111,
+        "score": 0.9205745209201587
+      },
+      {
+        "id": "mage-valid-r8043",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-002",
+        "words": 178,
+        "score": 0.9465727592225597
+      },
+      {
+        "id": "mage-valid-r8120",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "LLaMA",
+        "model": "continuation_7B",
+        "words": 294,
+        "score": 0.9376520593291138
+      },
+      {
+        "id": "mage-valid-r8193",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_iml_max_1.3b",
+        "words": 105,
+        "score": 0.6585776090055232
+      },
+      {
+        "id": "mage-valid-r8271",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "GPT-J",
+        "model": "continuation_gpt_j",
+        "words": 166,
+        "score": 0.9490475544417497
+      },
+      {
+        "id": "mage-valid-r8326",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "T0",
+        "model": "continuation_t0_11b",
+        "words": 231,
+        "score": 0.9502805594342963
+      },
+      {
+        "id": "mage-valid-r8400",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_gpt-3.5-trubo",
+        "words": 228,
+        "score": 0.9029434171033448
+      },
+      {
+        "id": "mage-valid-r8477",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "BLOOM",
+        "model": "continuation_bloom_7b",
+        "words": 243,
+        "score": 0.9297823781971889
+      },
+      {
+        "id": "mage-valid-r8549",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-003",
+        "words": 75,
+        "score": 0.9379428631874099
+      },
+      {
+        "id": "mage-valid-r8626",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-002",
+        "words": 260,
+        "score": 0.926691427024384
+      },
+      {
+        "id": "mage-valid-r8701",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "T0",
+        "model": "continuation_t0_3b",
+        "words": 237,
+        "score": 0.9519334286219211
+      },
+      {
+        "id": "mage-valid-r8776",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_13b",
+        "words": 125,
+        "score": 0.9011087525790323
+      },
+      {
+        "id": "mage-valid-r8847",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "GPT-NeoX",
+        "model": "continuation_gpt_neox",
+        "words": 45,
+        "score": 0.9018225833256154
+      },
+      {
+        "id": "claude_remote_work",
+        "label": "ai",
+        "group": "claude",
+        "genre": "business essay",
+        "family": "Claude",
+        "words": 85,
+        "score": 0.9351924362304777
+      },
+      {
+        "id": "claude_cybersecurity",
+        "label": "ai",
+        "group": "claude",
+        "genre": "business essay",
+        "family": "Claude",
+        "words": 84,
+        "score": 0.9323212685829386
+      },
+      {
+        "id": "claude_healthy_lifestyle",
+        "label": "ai",
+        "group": "claude",
+        "genre": "wellness essay",
+        "family": "Claude",
+        "words": 82,
+        "score": 0.9364509068783734
+      },
+      {
+        "id": "claude_product_marketing",
+        "label": "ai",
+        "group": "claude",
+        "genre": "marketing copy",
+        "family": "Claude",
+        "words": 74,
+        "score": 0.9323622213873213
+      },
+      {
+        "id": "claude_howto_pour_over",
+        "label": "ai",
+        "group": "claude",
+        "genre": "how-to guide",
+        "family": "Claude",
+        "words": 82,
+        "score": 0.903317894557843
+      },
+      {
+        "id": "claude_review_headphones",
+        "label": "ai",
+        "group": "claude",
+        "genre": "product review",
+        "family": "Claude",
+        "words": 83,
+        "score": 0.88316951436445
+      },
+      {
+        "id": "claude_story_lighthouse",
+        "label": "ai",
+        "group": "claude",
+        "genre": "short fiction",
+        "family": "Claude",
+        "words": 83,
+        "score": 0.8895965955473191
+      },
+      {
+        "id": "claude_blog_meal_prep",
+        "label": "ai",
+        "group": "claude",
+        "genre": "casual blog",
+        "family": "Claude",
+        "words": 84,
+        "score": 0.9232248310143385
+      },
+      {
+        "id": "claude_motivational",
+        "label": "ai",
+        "group": "claude",
+        "genre": "motivational",
+        "family": "Claude",
+        "words": 81,
+        "score": 0.9276219084260234
+      },
+      {
+        "id": "claude_travel_amalfi",
+        "label": "ai",
+        "group": "claude",
+        "genre": "travel writing",
+        "family": "Claude",
+        "words": 78,
+        "score": 0.9325516311048619
+      },
+      {
+        "id": "claude_opinion_social_media",
+        "label": "ai",
+        "group": "claude",
+        "genre": "opinion column",
+        "family": "Claude",
+        "words": 80,
+        "score": 0.9266686429240653
+      },
+      {
+        "id": "claude_support_reply",
+        "label": "ai",
+        "group": "claude",
+        "genre": "customer support",
+        "family": "Claude",
+        "words": 77,
+        "score": 0.9228832100584398
+      },
+      {
+        "id": "claude_career_interview",
+        "label": "ai",
+        "group": "claude",
+        "genre": "career advice",
+        "family": "Claude",
+        "words": 75,
+        "score": 0.9059210801653287
+      }
+    ]
+  },
+  "validation": {
+    "humanCount": 98,
+    "aiCount": 144,
+    "auc": 0.8690476190476191,
+    "fprAtFrozen": 0.01020408163265306,
+    "tprAtFrozen": 0.1527777777777778,
+    "breakdown": [
+      {
+        "label": "human",
+        "by": "group",
+        "name": "literary",
+        "n": 14,
+        "rate": 0,
+        "kind": "FPR"
+      },
+      {
+        "label": "human",
+        "by": "group",
+        "name": "modern-human",
+        "n": 60,
+        "rate": 0.016666666666666666,
+        "kind": "FPR"
+      },
+      {
+        "label": "human",
+        "by": "group",
+        "name": "ood-human",
+        "n": 24,
+        "rate": 0,
+        "kind": "FPR"
+      },
+      {
+        "label": "ai",
+        "by": "group",
+        "name": "claude",
+        "n": 13,
+        "rate": 0,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "group",
+        "name": "llm",
+        "n": 99,
+        "rate": 0.15151515151515152,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "group",
+        "name": "ood-gpt4",
+        "n": 32,
+        "rate": 0.21875,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "BLOOM",
+        "n": 3,
+        "rate": 0.3333333333333333,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "Claude",
+        "n": 13,
+        "rate": 0,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "FLAN-T5",
+        "n": 15,
+        "rate": 0,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "GLM-130B",
+        "n": 3,
+        "rate": 0.3333333333333333,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "GPT-J",
+        "n": 3,
+        "rate": 0.6666666666666666,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "GPT-NeoX",
+        "n": 3,
+        "rate": 0.3333333333333333,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "LLaMA",
+        "n": 12,
+        "rate": 0.08333333333333333,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "OPT",
+        "n": 27,
+        "rate": 0.037037037037037035,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "OpenAI GPT-3.x",
+        "n": 27,
+        "rate": 0.25925925925925924,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "OpenAI GPT-4",
+        "n": 32,
+        "rate": 0.21875,
+        "kind": "TPR"
+      },
+      {
+        "label": "ai",
+        "by": "family",
+        "name": "T0",
+        "n": 6,
+        "rate": 0.16666666666666666,
+        "kind": "TPR"
+      }
+    ],
+    "thresholds": [
+      {
+        "threshold": 0.5,
+        "fpr": 0.5408163265306123,
+        "tpr": 0.9722222222222222
+      },
+      {
+        "threshold": 0.51,
+        "fpr": 0.5306122448979592,
+        "tpr": 0.9722222222222222
+      },
+      {
+        "threshold": 0.52,
+        "fpr": 0.5102040816326531,
+        "tpr": 0.9722222222222222
+      },
+      {
+        "threshold": 0.53,
+        "fpr": 0.4897959183673469,
+        "tpr": 0.9722222222222222
+      },
+      {
+        "threshold": 0.54,
+        "fpr": 0.4897959183673469,
+        "tpr": 0.9722222222222222
+      },
+      {
+        "threshold": 0.55,
+        "fpr": 0.4897959183673469,
+        "tpr": 0.9722222222222222
+      },
+      {
+        "threshold": 0.56,
+        "fpr": 0.46938775510204084,
+        "tpr": 0.9722222222222222
+      },
+      {
+        "threshold": 0.57,
+        "fpr": 0.46938775510204084,
+        "tpr": 0.9652777777777778
+      },
+      {
+        "threshold": 0.58,
+        "fpr": 0.46938775510204084,
+        "tpr": 0.9652777777777778
+      },
+      {
+        "threshold": 0.59,
+        "fpr": 0.46938775510204084,
+        "tpr": 0.9652777777777778
+      },
+      {
+        "threshold": 0.6,
+        "fpr": 0.45918367346938777,
+        "tpr": 0.9652777777777778
+      },
+      {
+        "threshold": 0.61,
+        "fpr": 0.45918367346938777,
+        "tpr": 0.9652777777777778
+      },
+      {
+        "threshold": 0.62,
+        "fpr": 0.42857142857142855,
+        "tpr": 0.9652777777777778
+      },
+      {
+        "threshold": 0.63,
+        "fpr": 0.41836734693877553,
+        "tpr": 0.9513888888888888
+      },
+      {
+        "threshold": 0.64,
+        "fpr": 0.40816326530612246,
+        "tpr": 0.9513888888888888
+      },
+      {
+        "threshold": 0.65,
+        "fpr": 0.40816326530612246,
+        "tpr": 0.9444444444444444
+      },
+      {
+        "threshold": 0.66,
+        "fpr": 0.40816326530612246,
+        "tpr": 0.9444444444444444
+      },
+      {
+        "threshold": 0.67,
+        "fpr": 0.3979591836734694,
+        "tpr": 0.9444444444444444
+      },
+      {
+        "threshold": 0.68,
+        "fpr": 0.3979591836734694,
+        "tpr": 0.9375
+      },
+      {
+        "threshold": 0.69,
+        "fpr": 0.3877551020408163,
+        "tpr": 0.9375
+      },
+      {
+        "threshold": 0.7,
+        "fpr": 0.3877551020408163,
+        "tpr": 0.9375
+      },
+      {
+        "threshold": 0.71,
+        "fpr": 0.3877551020408163,
+        "tpr": 0.9305555555555556
+      },
+      {
+        "threshold": 0.72,
+        "fpr": 0.3673469387755102,
+        "tpr": 0.9166666666666666
+      },
+      {
+        "threshold": 0.73,
+        "fpr": 0.35714285714285715,
+        "tpr": 0.9097222222222222
+      },
+      {
+        "threshold": 0.74,
+        "fpr": 0.35714285714285715,
+        "tpr": 0.8819444444444444
+      },
+      {
+        "threshold": 0.75,
+        "fpr": 0.32653061224489793,
+        "tpr": 0.8819444444444444
+      },
+      {
+        "threshold": 0.76,
+        "fpr": 0.3163265306122449,
+        "tpr": 0.8819444444444444
+      },
+      {
+        "threshold": 0.77,
+        "fpr": 0.29591836734693877,
+        "tpr": 0.875
+      },
+      {
+        "threshold": 0.78,
+        "fpr": 0.2857142857142857,
+        "tpr": 0.8680555555555556
+      },
+      {
+        "threshold": 0.79,
+        "fpr": 0.2755102040816326,
+        "tpr": 0.8611111111111112
+      },
+      {
+        "threshold": 0.8,
+        "fpr": 0.2755102040816326,
+        "tpr": 0.8472222222222222
+      },
+      {
+        "threshold": 0.81,
+        "fpr": 0.24489795918367346,
+        "tpr": 0.8333333333333334
+      },
+      {
+        "threshold": 0.82,
+        "fpr": 0.24489795918367346,
+        "tpr": 0.8333333333333334
+      },
+      {
+        "threshold": 0.83,
+        "fpr": 0.24489795918367346,
+        "tpr": 0.8194444444444444
+      },
+      {
+        "threshold": 0.84,
+        "fpr": 0.23469387755102042,
+        "tpr": 0.8125
+      },
+      {
+        "threshold": 0.85,
+        "fpr": 0.21428571428571427,
+        "tpr": 0.8055555555555556
+      },
+      {
+        "threshold": 0.86,
+        "fpr": 0.20408163265306123,
+        "tpr": 0.7638888888888888
+      },
+      {
+        "threshold": 0.87,
+        "fpr": 0.1836734693877551,
+        "tpr": 0.7430555555555556
+      },
+      {
+        "threshold": 0.88,
+        "fpr": 0.1836734693877551,
+        "tpr": 0.7013888888888888
+      },
+      {
+        "threshold": 0.89,
+        "fpr": 0.17346938775510204,
+        "tpr": 0.6388888888888888
+      },
+      {
+        "threshold": 0.9,
+        "fpr": 0.09183673469387756,
+        "tpr": 0.5555555555555556
+      },
+      {
+        "threshold": 0.91,
+        "fpr": 0.05102040816326531,
+        "tpr": 0.4444444444444444
+      },
+      {
+        "threshold": 0.92,
+        "fpr": 0.02040816326530612,
+        "tpr": 0.3055555555555556
+      },
+      {
+        "threshold": 0.93,
+        "fpr": 0.02040816326530612,
+        "tpr": 0.24305555555555555
+      },
+      {
+        "threshold": 0.94,
+        "fpr": 0.01020408163265306,
+        "tpr": 0.1527777777777778
+      },
+      {
+        "threshold": 0.95,
+        "fpr": 0,
+        "tpr": 0.11805555555555555
+      },
+      {
+        "threshold": 0.96,
+        "fpr": 0,
+        "tpr": 0.013888888888888888
+      },
+      {
+        "threshold": 0.97,
+        "fpr": 0,
+        "tpr": 0
+      },
+      {
+        "threshold": 0.98,
+        "fpr": 0,
+        "tpr": 0
+      },
+      {
+        "threshold": 0.99,
+        "fpr": 0,
+        "tpr": 0
+      }
+    ],
+    "samples": [
+      {
+        "id": "poe_fall_of_the_house_of_usher",
+        "label": "human",
+        "group": "literary",
+        "genre": "fiction",
+        "words": 185,
+        "score": 0.24605312115464534
+      },
+      {
+        "id": "wilde_dorian_gray",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 198,
+        "score": 0.1850296459049694
+      },
+      {
+        "id": "mill_on_liberty",
+        "label": "human",
+        "group": "literary",
+        "genre": "philosophy",
+        "words": 193,
+        "score": 0.4255483844457512
+      },
+      {
+        "id": "smith_wealth_of_nations",
+        "label": "human",
+        "group": "literary",
+        "genre": "economics",
+        "words": 153,
+        "score": 0.2695939122832456
+      },
+      {
+        "id": "madison_federalist_10",
+        "label": "human",
+        "group": "literary",
+        "genre": "political",
+        "words": 175,
+        "score": 0.2519247871124316
+      },
+      {
+        "id": "gibbon_decline_and_fall",
+        "label": "human",
+        "group": "literary",
+        "genre": "history",
+        "words": 183,
+        "score": 0.19769604992868292
+      },
+      {
+        "id": "marx_engels_manifesto",
+        "label": "human",
+        "group": "literary",
+        "genre": "political",
+        "words": 71,
+        "score": 0.6804998522695871
+      },
+      {
+        "id": "james_principles_of_psychology",
+        "label": "human",
+        "group": "literary",
+        "genre": "psychology",
+        "words": 196,
+        "score": 0.21086937991694482
+      },
+      {
+        "id": "emerson_self_reliance",
+        "label": "human",
+        "group": "literary",
+        "genre": "essay",
+        "words": 198,
+        "score": 0.2636349426209234
+      },
+      {
+        "id": "hume_human_understanding",
+        "label": "human",
+        "group": "literary",
+        "genre": "philosophy",
+        "words": 135,
+        "score": 0.3634658182196409
+      },
+      {
+        "id": "newton_opticks",
+        "label": "human",
+        "group": "literary",
+        "genre": "science",
+        "words": 181,
+        "score": 0.3579520705259974
+      },
+      {
+        "id": "thucydides_funeral_oration",
+        "label": "human",
+        "group": "literary",
+        "genre": "history",
+        "words": 177,
+        "score": 0.3755784327198589
+      },
+      {
+        "id": "woolf_mrs_dalloway_in_bond_street",
+        "label": "human",
+        "group": "literary",
+        "genre": "novel",
+        "words": 63,
+        "score": 0.7429689455815853
+      },
+      {
+        "id": "declaration_of_independence",
+        "label": "human",
+        "group": "literary",
+        "genre": "political",
+        "words": 157,
+        "score": 0.4754631731704236
+      },
+      {
+        "id": "mage-test-r1",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 241,
+        "score": 0.9169245979711109
+      },
+      {
+        "id": "mage-test-r3",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 249,
+        "score": 0.9477623915215411
+      },
+      {
+        "id": "mage-test-r5",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 100,
+        "score": 0.556749826170191
+      },
+      {
+        "id": "mage-test-r6",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 133,
+        "score": 0.4857328675589991
+      },
+      {
+        "id": "mage-test-r7",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 285,
+        "score": 0.7492806397338343
+      },
+      {
+        "id": "mage-test-r8",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "cmv",
+        "words": 214,
+        "score": 0.9331360442885138
+      },
+      {
+        "id": "mage-test-r33",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 267,
+        "score": 0.31012956602755
+      },
+      {
+        "id": "mage-test-r34",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 61,
+        "score": 0.8921317801535489
+      },
+      {
+        "id": "mage-test-r35",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 218,
+        "score": 0.6181384412782238
+      },
+      {
+        "id": "mage-test-r36",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 92,
+        "score": 0.9034606199252484
+      },
+      {
+        "id": "mage-test-r37",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 78,
+        "score": 0.4893441951550439
+      },
+      {
+        "id": "mage-test-r38",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "eli5",
+        "words": 97,
+        "score": 0.8003875969487698
+      },
+      {
+        "id": "mage-test-r129",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 50,
+        "score": 0.8958859872936641
+      },
+      {
+        "id": "mage-test-r130",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 105,
+        "score": 0.898232482404106
+      },
+      {
+        "id": "mage-test-r131",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 71,
+        "score": 0.9144959572864026
+      },
+      {
+        "id": "mage-test-r132",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 117,
+        "score": 0.8985475289301291
+      },
+      {
+        "id": "mage-test-r133",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 57,
+        "score": 0.9065748008535767
+      },
+      {
+        "id": "mage-test-r134",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "tldr",
+        "words": 82,
+        "score": 0.9095408327221074
+      },
+      {
+        "id": "mage-test-r207",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 77,
+        "score": 0.8804036339502487
+      },
+      {
+        "id": "mage-test-r208",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 212,
+        "score": 0.4675034956046984
+      },
+      {
+        "id": "mage-test-r211",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 226,
+        "score": 0.2914173229648374
+      },
+      {
+        "id": "mage-test-r212",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 137,
+        "score": 0.5136259886746322
+      },
+      {
+        "id": "mage-test-r215",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 192,
+        "score": 0.7685277715053275
+      },
+      {
+        "id": "mage-test-r216",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "xsum",
+        "words": 269,
+        "score": 0.4833623030387566
+      },
+      {
+        "id": "mage-test-r305",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 181,
+        "score": 0.4371582385093046
+      },
+      {
+        "id": "mage-test-r307",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 283,
+        "score": 0.6306704539587619
+      },
+      {
+        "id": "mage-test-r310",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 120,
+        "score": 0.7540281631873983
+      },
+      {
+        "id": "mage-test-r311",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 117,
+        "score": 0.7217829043818398
+      },
+      {
+        "id": "mage-test-r313",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 155,
+        "score": 0.2760892440068958
+      },
+      {
+        "id": "mage-test-r315",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "wp",
+        "words": 183,
+        "score": 0.14510059699299147
+      },
+      {
+        "id": "mage-test-r401",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 45,
+        "score": 0.8920802378810709
+      },
+      {
+        "id": "mage-test-r403",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 42,
+        "score": 0.7427079500958679
+      },
+      {
+        "id": "mage-test-r404",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 41,
+        "score": 0.809820215251855
+      },
+      {
+        "id": "mage-test-r405",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 43,
+        "score": 0.8993928363222421
+      },
+      {
+        "id": "mage-test-r406",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 42,
+        "score": 0.863983451377418
+      },
+      {
+        "id": "mage-test-r407",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "roct",
+        "words": 48,
+        "score": 0.8963817006046636
+      },
+      {
+        "id": "mage-test-r511",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 40,
+        "score": 0.8317151874853637
+      },
+      {
+        "id": "mage-test-r514",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 46,
+        "score": 0.8933634863895478
+      },
+      {
+        "id": "mage-test-r515",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 55,
+        "score": 0.9092920762956711
+      },
+      {
+        "id": "mage-test-r518",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 48,
+        "score": 0.8443063608467917
+      },
+      {
+        "id": "mage-test-r532",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 42,
+        "score": 0.8526800001019218
+      },
+      {
+        "id": "mage-test-r544",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "hswag",
+        "words": 41,
+        "score": 0.9117698778127367
+      },
+      {
+        "id": "mage-test-r600",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 287,
+        "score": 0.17004863423087146
+      },
+      {
+        "id": "mage-test-r601",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 232,
+        "score": 0.6177998138249934
+      },
+      {
+        "id": "mage-test-r602",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 100,
+        "score": 0.3634088190223733
+      },
+      {
+        "id": "mage-test-r604",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 188,
+        "score": 0.14532762868084745
+      },
+      {
+        "id": "mage-test-r605",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 300,
+        "score": 0.4189378092815032
+      },
+      {
+        "id": "mage-test-r606",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "yelp",
+        "words": 81,
+        "score": 0.7736798513242017
+      },
+      {
+        "id": "mage-test-r698",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 161,
+        "score": 0.22159478141305736
+      },
+      {
+        "id": "mage-test-r699",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 66,
+        "score": 0.8645453105940443
+      },
+      {
+        "id": "mage-test-r700",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 98,
+        "score": 0.5077103000896431
+      },
+      {
+        "id": "mage-test-r701",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 129,
+        "score": 0.2814418583738095
+      },
+      {
+        "id": "mage-test-r702",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 115,
+        "score": 0.593384723976123
+      },
+      {
+        "id": "mage-test-r703",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "squad",
+        "words": 85,
+        "score": 0.7676781075238924
+      },
+      {
+        "id": "mage-test-r718",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 194,
+        "score": 0.29962860539955616
+      },
+      {
+        "id": "mage-test-r719",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 147,
+        "score": 0.2912394864749841
+      },
+      {
+        "id": "mage-test-r720",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 167,
+        "score": 0.11729724672400597
+      },
+      {
+        "id": "mage-test-r721",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 190,
+        "score": 0.3500966895277804
+      },
+      {
+        "id": "mage-test-r722",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 194,
+        "score": 0.3876476950924789
+      },
+      {
+        "id": "mage-test-r723",
+        "label": "human",
+        "group": "modern-human",
+        "genre": "sci_gen",
+        "words": 204,
+        "score": 0.18090738510079254
+      },
+      {
+        "id": "mage-test-r813",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "T0",
+        "model": "continuation_t0_11b",
+        "words": 41,
+        "score": 0.5673281375255349
+      },
+      {
+        "id": "mage-test-r888",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "T0",
+        "model": "continuation_t0_3b",
+        "words": 44,
+        "score": 0.9075439520072358
+      },
+      {
+        "id": "mage-test-r965",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_2.7b",
+        "words": 63,
+        "score": 0.9303097239658626
+      },
+      {
+        "id": "mage-test-r1041",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_30b",
+        "words": 54,
+        "score": 0.9261704274723233
+      },
+      {
+        "id": "mage-test-r1118",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_iml_30b",
+        "words": 47,
+        "score": 0.9077204964346866
+      },
+      {
+        "id": "mage-test-r1195",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_gpt-3.5-trubo",
+        "words": 55,
+        "score": 0.8713420616526745
+      },
+      {
+        "id": "mage-test-r1274",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_iml_max_1.3b",
+        "words": 118,
+        "score": 0.9358010437636171
+      },
+      {
+        "id": "mage-test-r1355",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "GPT-J",
+        "model": "continuation_gpt_j",
+        "words": 214,
+        "score": 0.9563803086390518
+      },
+      {
+        "id": "mage-test-r1413",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_350m",
+        "words": 71,
+        "score": 0.9445043968158482
+      },
+      {
+        "id": "mage-test-r1496",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "LLaMA",
+        "model": "continuation_7B",
+        "words": 122,
+        "score": 0.6446414561402958
+      },
+      {
+        "id": "mage-test-r1568",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_base",
+        "words": 43,
+        "score": 0.8794535493640097
+      },
+      {
+        "id": "mage-test-r1651",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_small",
+        "words": 49,
+        "score": 0.7362788664659324
+      },
+      {
+        "id": "mage-test-r1723",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_gpt-3.5-trubo",
+        "words": 102,
+        "score": 0.8235066098920001
+      },
+      {
+        "id": "mage-test-r1803",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "GPT-NeoX",
+        "model": "continuation_gpt_neox",
+        "words": 127,
+        "score": 0.9563796571641267
+      },
+      {
+        "id": "mage-test-r1865",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_125m",
+        "words": 42,
+        "score": 0.8785267562535731
+      },
+      {
+        "id": "mage-test-r1942",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xxl",
+        "words": 117,
+        "score": 0.670982441744565
+      },
+      {
+        "id": "mage-test-r2015",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-003",
+        "words": 231,
+        "score": 0.9528633365215351
+      },
+      {
+        "id": "mage-test-r2095",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_13b",
+        "words": 83,
+        "score": 0.8894432904720947
+      },
+      {
+        "id": "mage-test-r2164",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "LLaMA",
+        "model": "continuation_65B",
+        "words": 176,
+        "score": 0.7001084831766203
+      },
+      {
+        "id": "mage-test-r2242",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_large",
+        "words": 47,
+        "score": 0.8992219649904115
+      },
+      {
+        "id": "mage-test-r2320",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "BLOOM",
+        "model": "continuation_bloom_7b",
+        "words": 44,
+        "score": 0.9195418770571829
+      },
+      {
+        "id": "mage-test-r2391",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-002",
+        "words": 196,
+        "score": 0.9236466019357977
+      },
+      {
+        "id": "mage-test-r2470",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xl",
+        "words": 51,
+        "score": 0.9195517192408004
+      },
+      {
+        "id": "mage-test-r2544",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_gpt-3.5-trubo",
+        "words": 210,
+        "score": 0.9108544569117403
+      },
+      {
+        "id": "mage-test-r2624",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-003",
+        "words": 85,
+        "score": 0.9124288168902625
+      },
+      {
+        "id": "mage-test-r2706",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "LLaMA",
+        "model": "continuation_30B",
+        "words": 215,
+        "score": 0.9441931614104916
+      },
+      {
+        "id": "mage-test-r2780",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-002",
+        "words": 82,
+        "score": 0.9067206357911746
+      },
+      {
+        "id": "mage-test-r2859",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_6.7b",
+        "words": 98,
+        "score": 0.46098389629060094
+      },
+      {
+        "id": "mage-test-r2934",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-003",
+        "words": 102,
+        "score": 0.9062774952361007
+      },
+      {
+        "id": "mage-test-r3014",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-002",
+        "words": 118,
+        "score": 0.9449359893008162
+      },
+      {
+        "id": "mage-test-r3094",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "GLM-130B",
+        "model": "continuation_GLM130B",
+        "words": 94,
+        "score": 0.9313505047134268
+      },
+      {
+        "id": "mage-test-r3180",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "LLaMA",
+        "model": "continuation_13B",
+        "words": 120,
+        "score": 0.8872837341901904
+      },
+      {
+        "id": "mage-test-r3255",
+        "label": "ai",
+        "group": "llm",
+        "genre": "cmv",
+        "family": "OPT",
+        "model": "continuation_opt_1.3b",
+        "words": 70,
+        "score": 0.7214052397698612
+      },
+      {
+        "id": "mage-test-r3327",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_350m",
+        "words": 112,
+        "score": 0.45693374366271866
+      },
+      {
+        "id": "mage-test-r3424",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_base",
+        "words": 47,
+        "score": 0.8876456987173058
+      },
+      {
+        "id": "mage-test-r3523",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "LLaMA",
+        "model": "continuation_13B",
+        "words": 263,
+        "score": 0.9366050386787228
+      },
+      {
+        "id": "mage-test-r3620",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-003",
+        "words": 70,
+        "score": 0.901571615069761
+      },
+      {
+        "id": "mage-test-r3720",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_125m",
+        "words": 78,
+        "score": 0.8036457630094787
+      },
+      {
+        "id": "mage-test-r3816",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xxl",
+        "words": 50,
+        "score": 0.7943301723869137
+      },
+      {
+        "id": "mage-test-r3916",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "T0",
+        "model": "continuation_t0_11b",
+        "words": 52,
+        "score": 0.9068869549646295
+      },
+      {
+        "id": "mage-test-r4013",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-003",
+        "words": 55,
+        "score": 0.8826875399648761
+      },
+      {
+        "id": "mage-test-r4113",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_iml_30b",
+        "words": 92,
+        "score": 0.45578425641686776
+      },
+      {
+        "id": "mage-test-r4213",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "GLM-130B",
+        "model": "continuation_GLM130B",
+        "words": 277,
+        "score": 0.951078308569545
+      },
+      {
+        "id": "mage-test-r4308",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_iml_max_1.3b",
+        "words": 103,
+        "score": 0.7323941374269852
+      },
+      {
+        "id": "mage-test-r4407",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_30b",
+        "words": 70,
+        "score": 0.8885893184773742
+      },
+      {
+        "id": "mage-test-r4504",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xl",
+        "words": 73,
+        "score": 0.8500667153888221
+      },
+      {
+        "id": "mage-test-r4604",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "GPT-NeoX",
+        "model": "continuation_gpt_neox",
+        "words": 115,
+        "score": 0.8291959135827923
+      },
+      {
+        "id": "mage-test-r4677",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_gpt-3.5-trubo",
+        "words": 81,
+        "score": 0.9140296083303717
+      },
+      {
+        "id": "mage-test-r4777",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_1.3b",
+        "words": 75,
+        "score": 0.8663676424604269
+      },
+      {
+        "id": "mage-test-r4873",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_6.7b",
+        "words": 62,
+        "score": 0.7362930380589857
+      },
+      {
+        "id": "mage-test-r4971",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_2.7b",
+        "words": 115,
+        "score": 0.8921890112231086
+      },
+      {
+        "id": "mage-test-r5067",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "LLaMA",
+        "model": "continuation_30B",
+        "words": 52,
+        "score": 0.8955360267805564
+      },
+      {
+        "id": "mage-test-r5167",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-002",
+        "words": 50,
+        "score": 0.8505536334837605
+      },
+      {
+        "id": "mage-test-r5268",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "LLaMA",
+        "model": "continuation_65B",
+        "words": 246,
+        "score": 0.9390983438723817
+      },
+      {
+        "id": "mage-test-r5368",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "GPT-J",
+        "model": "continuation_gpt_j",
+        "words": 273,
+        "score": 0.954532913799441
+      },
+      {
+        "id": "mage-test-r5459",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_small",
+        "words": 44,
+        "score": 0.7984032407552848
+      },
+      {
+        "id": "mage-test-r5553",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "BLOOM",
+        "model": "continuation_bloom_7b",
+        "words": 264,
+        "score": 0.908228235079843
+      },
+      {
+        "id": "mage-test-r5647",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "T0",
+        "model": "continuation_t0_3b",
+        "words": 56,
+        "score": 0.7191876960252769
+      },
+      {
+        "id": "mage-test-r5744",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_gpt-3.5-trubo",
+        "words": 117,
+        "score": 0.9284701109859517
+      },
+      {
+        "id": "mage-test-r5849",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_large",
+        "words": 51,
+        "score": 0.8065615908300953
+      },
+      {
+        "id": "mage-test-r5940",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-002",
+        "words": 96,
+        "score": 0.9033510280329904
+      },
+      {
+        "id": "mage-test-r6038",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-002",
+        "words": 292,
+        "score": 0.946412735662043
+      },
+      {
+        "id": "mage-test-r6135",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-003",
+        "words": 57,
+        "score": 0.8589965864331116
+      },
+      {
+        "id": "mage-test-r6234",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OPT",
+        "model": "continuation_opt_13b",
+        "words": 106,
+        "score": 0.9185090158876211
+      },
+      {
+        "id": "mage-test-r6329",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "LLaMA",
+        "model": "continuation_7B",
+        "words": 148,
+        "score": 0.8598191296860029
+      },
+      {
+        "id": "mage-test-r6421",
+        "label": "ai",
+        "group": "llm",
+        "genre": "eli5",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_gpt-3.5-trubo",
+        "words": 96,
+        "score": 0.9288511467714013
+      },
+      {
+        "id": "mage-test-r6523",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xl",
+        "words": 58,
+        "score": 0.920220402046172
+      },
+      {
+        "id": "mage-test-r6595",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-002",
+        "words": 48,
+        "score": 0.9147813914127735
+      },
+      {
+        "id": "mage-test-r6672",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-003",
+        "words": 90,
+        "score": 0.9231432015038045
+      },
+      {
+        "id": "mage-test-r6750",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "LLaMA",
+        "model": "continuation_13B",
+        "words": 42,
+        "score": 0.8815728244985012
+      },
+      {
+        "id": "mage-test-r6827",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "LLaMA",
+        "model": "continuation_30B",
+        "words": 65,
+        "score": 0.9195205397348034
+      },
+      {
+        "id": "mage-test-r6902",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_1.3b",
+        "words": 149,
+        "score": 0.7765071893554307
+      },
+      {
+        "id": "mage-test-r6977",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_xxl",
+        "words": 48,
+        "score": 0.9187579015830866
+      },
+      {
+        "id": "mage-test-r7054",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_2.7b",
+        "words": 113,
+        "score": 0.8875173898666074
+      },
+      {
+        "id": "mage-test-r7126",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_350m",
+        "words": 198,
+        "score": 0.3359621525059208
+      },
+      {
+        "id": "mage-test-r7196",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "GLM-130B",
+        "model": "continuation_GLM130B",
+        "words": 48,
+        "score": 0.9098688182544626
+      },
+      {
+        "id": "mage-test-r7272",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-003",
+        "words": 214,
+        "score": 0.9512894782797318
+      },
+      {
+        "id": "mage-test-r7348",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_iml_30b",
+        "words": 76,
+        "score": 0.8911315266429232
+      },
+      {
+        "id": "mage-test-r7418",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_6.7b",
+        "words": 42,
+        "score": 0.8821456051510043
+      },
+      {
+        "id": "mage-test-r7491",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_30b",
+        "words": 91,
+        "score": 0.9297598202076481
+      },
+      {
+        "id": "mage-test-r7567",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_gpt-3.5-trubo",
+        "words": 272,
+        "score": 0.9602685818073815
+      },
+      {
+        "id": "mage-test-r7644",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_large",
+        "words": 44,
+        "score": 0.9187321381549389
+      },
+      {
+        "id": "mage-test-r7719",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_gpt-3.5-trubo",
+        "words": 189,
+        "score": 0.9501612156247511
+      },
+      {
+        "id": "mage-test-r7796",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_125m",
+        "words": 126,
+        "score": 0.9369558026799935
+      },
+      {
+        "id": "mage-test-r7871",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_small",
+        "words": 40,
+        "score": 0.8608557905929648
+      },
+      {
+        "id": "mage-test-r7946",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "LLaMA",
+        "model": "continuation_65B",
+        "words": 223,
+        "score": 0.8399985771176497
+      },
+      {
+        "id": "mage-test-r8021",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "FLAN-T5",
+        "model": "continuation_flan_t5_base",
+        "words": 48,
+        "score": 0.9102620769852298
+      },
+      {
+        "id": "mage-test-r8094",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "topical_text-davinci-002",
+        "words": 89,
+        "score": 0.937237492499367
+      },
+      {
+        "id": "mage-test-r8173",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "LLaMA",
+        "model": "continuation_7B",
+        "words": 44,
+        "score": 0.9192776686154261
+      },
+      {
+        "id": "mage-test-r8247",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_iml_max_1.3b",
+        "words": 121,
+        "score": 0.9386607056532438
+      },
+      {
+        "id": "mage-test-r8320",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "GPT-J",
+        "model": "continuation_gpt_j",
+        "words": 247,
+        "score": 0.9095945765352164
+      },
+      {
+        "id": "mage-test-r8378",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "T0",
+        "model": "continuation_t0_11b",
+        "words": 47,
+        "score": 0.9139229473761358
+      },
+      {
+        "id": "mage-test-r8453",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_gpt-3.5-trubo",
+        "words": 217,
+        "score": 0.958444914962902
+      },
+      {
+        "id": "mage-test-r8529",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "BLOOM",
+        "model": "continuation_bloom_7b",
+        "words": 272,
+        "score": 0.952800298252949
+      },
+      {
+        "id": "mage-test-r8603",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "specified_text-davinci-003",
+        "words": 65,
+        "score": 0.9105529032935609
+      },
+      {
+        "id": "mage-test-r8680",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OpenAI GPT-3.x",
+        "model": "continuation_text-davinci-002",
+        "words": 74,
+        "score": 0.8992202473062814
+      },
+      {
+        "id": "mage-test-r8755",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "T0",
+        "model": "continuation_t0_3b",
+        "words": 208,
+        "score": 0.9555160121671004
+      },
+      {
+        "id": "mage-test-r8831",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "OPT",
+        "model": "continuation_opt_13b",
+        "words": 41,
+        "score": 0.8910964212212625
+      },
+      {
+        "id": "mage-test-r8900",
+        "label": "ai",
+        "group": "llm",
+        "genre": "tldr",
+        "family": "GPT-NeoX",
+        "model": "continuation_gpt_neox",
+        "words": 51,
+        "score": 0.8990306455149608
+      },
+      {
+        "id": "mage-ood-r201",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "cnn",
+        "family": "OpenAI GPT-4",
+        "words": 92,
+        "score": 0.9306468915761522
+      },
+      {
+        "id": "mage-ood-r203",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "cnn",
+        "family": "OpenAI GPT-4",
+        "words": 210,
+        "score": 0.960472102303767
+      },
+      {
+        "id": "mage-ood-r208",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "cnn",
+        "family": "OpenAI GPT-4",
+        "words": 165,
+        "score": 0.6239751931078049
+      },
+      {
+        "id": "mage-ood-r211",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "cnn",
+        "family": "OpenAI GPT-4",
+        "words": 292,
+        "score": 0.9380079302098331
+      },
+      {
+        "id": "mage-ood-r212",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "cnn",
+        "family": "OpenAI GPT-4",
+        "words": 156,
+        "score": 0.7393436138970848
+      },
+      {
+        "id": "mage-ood-r214",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "cnn",
+        "family": "OpenAI GPT-4",
+        "words": 204,
+        "score": 0.9580167618916036
+      },
+      {
+        "id": "mage-ood-r215",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "cnn",
+        "family": "OpenAI GPT-4",
+        "words": 196,
+        "score": 0.9538984396559579
+      },
+      {
+        "id": "mage-ood-r216",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "cnn",
+        "family": "OpenAI GPT-4",
+        "words": 146,
+        "score": 0.8972546398198116
+      },
+      {
+        "id": "mage-ood-r400",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "dialogsum",
+        "words": 203,
+        "score": 0.6278683224605291
+      },
+      {
+        "id": "mage-ood-r401",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "dialogsum",
+        "words": 116,
+        "score": 0.7102691921931754
+      },
+      {
+        "id": "mage-ood-r403",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "dialogsum",
+        "words": 157,
+        "score": 0.5238484589164795
+      },
+      {
+        "id": "mage-ood-r404",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "dialogsum",
+        "words": 206,
+        "score": 0.1906176605798183
+      },
+      {
+        "id": "mage-ood-r405",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "dialogsum",
+        "words": 108,
+        "score": 0.4288016763546387
+      },
+      {
+        "id": "mage-ood-r406",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "dialogsum",
+        "words": 109,
+        "score": 0.6609945960212692
+      },
+      {
+        "id": "mage-ood-r407",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "dialogsum",
+        "words": 193,
+        "score": 0.5199213396457082
+      },
+      {
+        "id": "mage-ood-r408",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "dialogsum",
+        "words": 145,
+        "score": 0.3412715374539501
+      },
+      {
+        "id": "mage-ood-r562",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "dialogsum",
+        "family": "OpenAI GPT-4",
+        "words": 215,
+        "score": 0.8932573930128989
+      },
+      {
+        "id": "mage-ood-r564",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "dialogsum",
+        "family": "OpenAI GPT-4",
+        "words": 172,
+        "score": 0.8910189343771261
+      },
+      {
+        "id": "mage-ood-r565",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "dialogsum",
+        "family": "OpenAI GPT-4",
+        "words": 70,
+        "score": 0.8568114495543229
+      },
+      {
+        "id": "mage-ood-r567",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "dialogsum",
+        "family": "OpenAI GPT-4",
+        "words": 119,
+        "score": 0.7170162658191187
+      },
+      {
+        "id": "mage-ood-r568",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "dialogsum",
+        "family": "OpenAI GPT-4",
+        "words": 44,
+        "score": 0.9154342494069052
+      },
+      {
+        "id": "mage-ood-r569",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "dialogsum",
+        "family": "OpenAI GPT-4",
+        "words": 135,
+        "score": 0.8428357275788457
+      },
+      {
+        "id": "mage-ood-r572",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "dialogsum",
+        "family": "OpenAI GPT-4",
+        "words": 136,
+        "score": 0.6299498634579546
+      },
+      {
+        "id": "mage-ood-r573",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "dialogsum",
+        "family": "OpenAI GPT-4",
+        "words": 171,
+        "score": 0.9396713464804242
+      },
+      {
+        "id": "mage-ood-r762",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "imdb",
+        "words": 237,
+        "score": 0.2889340977261593
+      },
+      {
+        "id": "mage-ood-r764",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "imdb",
+        "words": 295,
+        "score": 0.38735113964723333
+      },
+      {
+        "id": "mage-ood-r766",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "imdb",
+        "words": 123,
+        "score": 0.27769541935267644
+      },
+      {
+        "id": "mage-ood-r767",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "imdb",
+        "words": 120,
+        "score": 0.618572415744114
+      },
+      {
+        "id": "mage-ood-r768",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "imdb",
+        "words": 253,
+        "score": 0.7188909348478952
+      },
+      {
+        "id": "mage-ood-r769",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "imdb",
+        "words": 71,
+        "score": 0.7883892276273886
+      },
+      {
+        "id": "mage-ood-r772",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "imdb",
+        "words": 183,
+        "score": 0.8425779272422321
+      },
+      {
+        "id": "mage-ood-r773",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "imdb",
+        "words": 126,
+        "score": 0.14633080641773752
+      },
+      {
+        "id": "mage-ood-r962",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "imdb",
+        "family": "OpenAI GPT-4",
+        "words": 171,
+        "score": 0.8592120128324383
+      },
+      {
+        "id": "mage-ood-r964",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "imdb",
+        "family": "OpenAI GPT-4",
+        "words": 180,
+        "score": 0.9096344270191299
+      },
+      {
+        "id": "mage-ood-r966",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "imdb",
+        "family": "OpenAI GPT-4",
+        "words": 238,
+        "score": 0.9443128712301299
+      },
+      {
+        "id": "mage-ood-r968",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "imdb",
+        "family": "OpenAI GPT-4",
+        "words": 279,
+        "score": 0.9550152885615409
+      },
+      {
+        "id": "mage-ood-r969",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "imdb",
+        "family": "OpenAI GPT-4",
+        "words": 282,
+        "score": 0.9578746003104318
+      },
+      {
+        "id": "mage-ood-r971",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "imdb",
+        "family": "OpenAI GPT-4",
+        "words": 267,
+        "score": 0.9137669582759776
+      },
+      {
+        "id": "mage-ood-r972",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "imdb",
+        "family": "OpenAI GPT-4",
+        "words": 232,
+        "score": 0.950753529143816
+      },
+      {
+        "id": "mage-ood-r973",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "imdb",
+        "family": "OpenAI GPT-4",
+        "words": 291,
+        "score": 0.8943873801469215
+      },
+      {
+        "id": "mage-ood-r1162",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "pubmed",
+        "words": 102,
+        "score": 0.5557332871448969
+      },
+      {
+        "id": "mage-ood-r1163",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "pubmed",
+        "words": 104,
+        "score": 0.8068455231774355
+      },
+      {
+        "id": "mage-ood-r1164",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "pubmed",
+        "words": 113,
+        "score": 0.22435153207416778
+      },
+      {
+        "id": "mage-ood-r1165",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "pubmed",
+        "words": 113,
+        "score": 0.4550745069470727
+      },
+      {
+        "id": "mage-ood-r1166",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "pubmed",
+        "words": 111,
+        "score": 0.22493010827525853
+      },
+      {
+        "id": "mage-ood-r1167",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "pubmed",
+        "words": 109,
+        "score": 0.17617178474211373
+      },
+      {
+        "id": "mage-ood-r1168",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "pubmed",
+        "words": 106,
+        "score": 0.14116073986656327
+      },
+      {
+        "id": "mage-ood-r1169",
+        "label": "human",
+        "group": "ood-human",
+        "genre": "pubmed",
+        "words": 110,
+        "score": 0.52693594710355
+      },
+      {
+        "id": "mage-ood-r1362",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "pubmed",
+        "family": "OpenAI GPT-4",
+        "words": 161,
+        "score": 0.9090543837400588
+      },
+      {
+        "id": "mage-ood-r1363",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "pubmed",
+        "family": "OpenAI GPT-4",
+        "words": 94,
+        "score": 0.8792083030403512
+      },
+      {
+        "id": "mage-ood-r1364",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "pubmed",
+        "family": "OpenAI GPT-4",
+        "words": 179,
+        "score": 0.9360588431591674
+      },
+      {
+        "id": "mage-ood-r1365",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "pubmed",
+        "family": "OpenAI GPT-4",
+        "words": 169,
+        "score": 0.9075914734109106
+      },
+      {
+        "id": "mage-ood-r1366",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "pubmed",
+        "family": "OpenAI GPT-4",
+        "words": 88,
+        "score": 0.8700127422263373
+      },
+      {
+        "id": "mage-ood-r1367",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "pubmed",
+        "family": "OpenAI GPT-4",
+        "words": 242,
+        "score": 0.9279995695766375
+      },
+      {
+        "id": "mage-ood-r1368",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "pubmed",
+        "family": "OpenAI GPT-4",
+        "words": 212,
+        "score": 0.9337355828315665
+      },
+      {
+        "id": "mage-ood-r1369",
+        "label": "ai",
+        "group": "ood-gpt4",
+        "genre": "pubmed",
+        "family": "OpenAI GPT-4",
+        "words": 132,
+        "score": 0.9027500786401372
+      },
+      {
+        "id": "claude_news_bike_lanes",
+        "label": "ai",
+        "group": "claude",
+        "genre": "news report",
+        "family": "Claude",
+        "words": 86,
+        "score": 0.9296592397419662
+      },
+      {
+        "id": "claude_abstract_sleep",
+        "label": "ai",
+        "group": "claude",
+        "genre": "academic abstract",
+        "family": "Claude",
+        "words": 75,
+        "score": 0.9142678963848455
+      },
+      {
+        "id": "claude_docs_client_setup",
+        "label": "ai",
+        "group": "claude",
+        "genre": "technical documentation",
+        "family": "Claude",
+        "words": 81,
+        "score": 0.7694092195735344
+      },
+      {
+        "id": "claude_email_budget",
+        "label": "ai",
+        "group": "claude",
+        "genre": "business email",
+        "family": "Claude",
+        "words": 87,
+        "score": 0.8676900302644619
+      },
+      {
+        "id": "claude_cover_letter",
+        "label": "ai",
+        "group": "claude",
+        "genre": "cover letter",
+        "family": "Claude",
+        "words": 87,
+        "score": 0.9126418496199599
+      },
+      {
+        "id": "claude_history_industrial_revolution",
+        "label": "ai",
+        "group": "claude",
+        "genre": "history summary",
+        "family": "Claude",
+        "words": 80,
+        "score": 0.9049505020158101
+      },
+      {
+        "id": "claude_encyclopedia_red_fox",
+        "label": "ai",
+        "group": "claude",
+        "genre": "encyclopedia entry",
+        "family": "Claude",
+        "words": 86,
+        "score": 0.8830391989266458
+      },
+      {
+        "id": "claude_science_photosynthesis",
+        "label": "ai",
+        "group": "claude",
+        "genre": "science explainer",
+        "family": "Claude",
+        "words": 80,
+        "score": 0.9059621590788421
+      },
+      {
+        "id": "claude_recipe_banana_bread",
+        "label": "ai",
+        "group": "claude",
+        "genre": "recipe introduction",
+        "family": "Claude",
+        "words": 78,
+        "score": 0.9134704671637401
+      },
+      {
+        "id": "claude_plain_interest_rates",
+        "label": "ai",
+        "group": "claude",
+        "genre": "plain explainer",
+        "family": "Claude",
+        "words": 81,
+        "score": 0.893539452171458
+      },
+      {
+        "id": "claude_contract_summary",
+        "label": "ai",
+        "group": "claude",
+        "genre": "legal summary",
+        "family": "Claude",
+        "words": 82,
+        "score": 0.7852867027858665
+      },
+      {
+        "id": "claude_plain_libraries",
+        "label": "ai",
+        "group": "claude",
+        "genre": "plain essay",
+        "family": "Claude",
+        "words": 80,
+        "score": 0.8799630337472728
+      },
+      {
+        "id": "claude_explainer_neural_network",
+        "label": "ai",
+        "group": "claude",
+        "genre": "technology explainer",
+        "family": "Claude",
+        "words": 88,
+        "score": 0.9161556206730457
+      }
+    ]
+  }
 }

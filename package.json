@@ -7,6 +7,7 @@
   "scripts": {
     "fetch-model": "node scripts/fetch-model.mjs",
     "eval": "node scripts/eval.mjs",
+    "eval:build": "node scripts/build-eval.mjs",
     "dev": "wxt",
     "build": "pnpm fetch-model && wxt build",
     "typecheck": "wxt prepare && tsc --noEmit",
