@@ -1,7 +1,9 @@
 import { AutoModelForSequenceClassification, AutoTokenizer, env } from '@huggingface/transformers';
+import { mark } from '@/lib/perf';
 import { aiProbability } from '@/lib/text';
 import type { OffscreenIdleNotice, OffscreenScoreRequest, OffscreenScoreResponse } from '@/lib/messages';
 
+mark('off-module-start');
 const MODEL_ID = 'e5-small-ai-detector';
 const MAX_TOKENS = 256;
 const BATCH_SIZE = 4;
@@ -28,6 +30,7 @@ const detector = (async () => {
     AutoTokenizer.from_pretrained(MODEL_ID),
     AutoModelForSequenceClassification.from_pretrained(MODEL_ID, { dtype: 'q8', device: 'wasm' }),
   ]);
+  mark('off-model-ready');
   return { tokenizer, model };
 })();
 
@@ -47,6 +50,7 @@ async function scoreBatch(texts: string[]): Promise<number[]> {
   const inputs = tokenizer(texts, { padding: true, truncation: true, max_length: MAX_TOKENS });
   const output = (await model(inputs)) as { logits: { data: Float32Array; dims: number[] } };
   const classes = output.logits.dims[1] ?? 2;
+  mark('off-first-inference-done');
   return texts.map((_, row) => aiProbability(output.logits.data.subarray(row * classes, row * classes + classes)));
 }
 

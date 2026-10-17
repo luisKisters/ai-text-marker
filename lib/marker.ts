@@ -1,3 +1,4 @@
+import { mark } from './perf';
 import { collectBlocks, blockAncestor, isRendered } from './blocks';
 import type { ScoreItem, ScoreRequest, ScoreResponse, Stats } from './messages';
 import { BAND_NAMES, bandFor, hashText, type Band } from './text';
@@ -245,6 +246,7 @@ export class Marker {
     }
     this.inFlight = true;
     try {
+      mark('content-first-request');
       const request: ScoreRequest = { type: 'score', items };
       const response = (await chrome.runtime.sendMessage(request)) as (ScoreResponse & { error?: string }) | undefined;
       if (!response?.scores) throw new Error(response?.error ?? 'no response');

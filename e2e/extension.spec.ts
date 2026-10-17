@@ -172,6 +172,8 @@ test('1. cold scan of mixed.html marks AI paragraphs and not human ones', async 
     { polling: 25, timeout: 30_000 },
   );
   timings.cold = Date.now() - t0;
+  const perf = await helper.evaluate(() => chrome.storage.session.get(null));
+  console.log(`cold timeline (ms after navigation start): ${Object.entries(perf).filter(([k]) => k.startsWith('perf:')).map(([k, v]) => [k.slice(5), (v as number) - t0] as const).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k}=${v}`).join(' ')}`);
   await waitSettled(page, 6);
   await scoresOf(page);
   const marks = await markedByKind(page);

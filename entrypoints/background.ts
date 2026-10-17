@@ -1,3 +1,4 @@
+import { mark } from '@/lib/perf';
 import type {
   OffscreenScoreRequest,
   OffscreenScoreResponse,
@@ -30,6 +31,7 @@ async function scoreInOffscreen(texts: string[]): Promise<number[]> {
   for (let attempt = 0; ; attempt++) {
     try {
       await ensureOffscreen();
+      mark('bg-offscreen-ready');
       const response = (await chrome.runtime.sendMessage(request)) as OffscreenScoreResponse | undefined;
       if (!response) throw new Error('no response from offscreen document');
       return response.scores;
@@ -41,6 +43,7 @@ async function scoreInOffscreen(texts: string[]): Promise<number[]> {
 }
 
 async function handleScore({ items }: ScoreRequest): Promise<ScoreResponse> {
+  mark('bg-score-request');
   const scores: Record<string, number> = {};
   const keys = items.map((item) => CACHE_PREFIX + item.hash);
   const cached = await chrome.storage.session.get(keys);
@@ -72,6 +75,7 @@ async function closeOffscreen(): Promise<void> {
 }
 
 export default defineBackground(() => {
+  void chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' });
   chrome.runtime.onMessage.addListener((message: { type?: string; target?: string }, _sender, sendResponse) => {
     if (message.target === 'offscreen') return false;
     switch (message.type) {
@@ -83,6 +87,9 @@ export default defineBackground(() => {
         return true;
       case 'offscreen-idle':
         void closeOffscreen();
+        return false;
+      case 'perf':
+        void chrome.storage.session.set((message as { value: Record<string, number> }).value);
         return false;
       case 'clear-cache':
         chrome.storage.session.clear().then(() => sendResponse({ ok: true }));

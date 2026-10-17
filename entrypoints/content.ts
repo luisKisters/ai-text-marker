@@ -1,3 +1,4 @@
+import { mark } from '@/lib/perf';
 import { Marker } from '@/lib/marker';
 import type { Stats, StatsRequest } from '@/lib/messages';
 import { DEFAULT_SETTINGS, isActiveOn, loadSettings, type Settings } from '@/lib/settings';
@@ -6,6 +7,7 @@ export default defineContentScript({
   matches: ['<all_urls>'],
   runAt: 'document_idle',
   async main() {
+    mark('content-start');
     if (!document.body || !('highlights' in CSS)) return;
     const host = location.hostname;
     let settings = await loadSettings();
