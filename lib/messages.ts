@@ -38,6 +38,7 @@ export interface StatsRequest {
 
 export interface BlockDetail {
   text: string;
+  words: number;
   score?: number;
 }
 

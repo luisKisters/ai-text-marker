@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mutations fixture</title>
+<style>
+  body { font: 14px/1.4 Georgia, serif; max-width: 62rem; margin: 1rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.2rem; margin: 0 0 0.6rem; }
+  p { margin: 0 0 0.8rem; }
+  .later { visibility: hidden; }
+  .later.show { visibility: visible; }
+</style>
+</head>
+<body>
+<h1>Mutations fixture</h1>
+<!-- Regression page for text removal, whitespace edits, hidden blocks and hidden inline text. Every AI paragraph is a corpus sample. -->
+<!-- AI: static text written by an LLM (Claude), 2026. -->
+<p id="m1" data-kind="ai">In today's fast-paced digital landscape, remote work has fundamentally transformed the way organizations operate and collaborate. By leveraging cutting-edge communication tools and fostering a culture of trust, companies can unlock new levels of productivity while promoting a healthy work-life balance. However, it is important to note that successful remote work requires clear expectations, consistent feedback, and intentional efforts to build team cohesion. Ultimately, organizations that embrace flexibility and prioritize employee well-being are better positioned to attract top talent and thrive in an ever-evolving global marketplace.</p>
+<!-- AI: static text written by an LLM (Claude), 2026. -->
+<p id="m2" data-kind="ai">Cybersecurity is no longer just an IT concern; it is a critical business priority that affects every level of an organization. To effectively protect sensitive data, organizations should adopt a multi-layered approach that includes strong authentication, regular software updates, and comprehensive employee training. Additionally, developing a robust incident response plan can help minimize the impact of potential breaches. By taking proactive steps and staying informed about emerging threats, businesses can build resilience, maintain customer trust, and safeguard their reputation in an increasingly interconnected world.</p>
+<!-- AI, hidden at first. -->
+<p id="m3" class="later" data-kind="ai">Introducing the Aurora Series smart water bottle, designed to keep you hydrated effortlessly throughout your day. Featuring double-wall vacuum insulation, it keeps drinks ice-cold for 24 hours or piping hot for 12. The built-in sensor tracks your intake and syncs with your phone, sending gentle reminders when it's time to drink. Crafted from premium stainless steel and available in six stunning colors, the Aurora Series combines performance, style, and sustainability in one sleek package.</p>
+<!-- AI paragraph with a hidden inline span in front. The hidden Moby-Dick text must not reach the model. -->
+<p id="m4" data-kind="ai"><span id="hidden-span" style="display:none">Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet, then, I account it high time to get to sea as soon as I can.</span>Nestled along the sun-kissed coastline of southern Italy, the Amalfi Coast is a breathtaking destination that captures the hearts of travelers from around the world. Colorful villages cling to dramatic cliffs, while crystal-clear waters invite visitors to swim, sail, and soak up the sun. Be sure to indulge in the region's world-famous lemons, fresh seafood, and handmade pasta. Whether you're strolling the charming streets of Positano or exploring the ancient ruins of Pompeii nearby, an unforgettable experience awaits.</p>
+<!-- AI: static text written by an LLM (Claude), 2026. -->
+<p id="m5" data-kind="ai">Maintaining a healthy lifestyle involves more than just eating well and exercising regularly; it requires a holistic approach that encompasses physical, mental, and emotional well-being. Prioritizing quality sleep, managing stress through mindfulness practices, and nurturing meaningful relationships are all essential components of long-term health. It is also crucial to listen to your body and seek professional guidance when needed. By making small, sustainable changes and celebrating your progress along the way, you can cultivate habits that support a vibrant and fulfilling life.</p>
+</body>
+</html>

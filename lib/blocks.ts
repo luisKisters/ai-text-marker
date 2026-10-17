@@ -27,13 +27,20 @@ export function blockAncestor(start: Element | null, styleCache?: Map<Element, s
 /** Groups the text nodes under `root` by their block ancestor and keeps blocks with enough words. */
 export function collectBlocks(root: Node): TextBlock[] {
   const styleCache = new Map<Element, string>();
+  const rendered = new Map<Element, boolean>();
   const groups = new Map<Element, Text[]>();
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       if (!node.nodeValue || node.nodeValue.trim() === '') return NodeFilter.FILTER_REJECT;
       const parent = node.parentElement;
       if (!parent || parent.closest(SKIP_SELECTOR)) return NodeFilter.FILTER_REJECT;
-      return NodeFilter.FILTER_ACCEPT;
+      // Text that is not rendered (display:none, visibility:hidden, in a hidden ancestor) must not reach the model.
+      let visible = rendered.get(parent);
+      if (visible === undefined) {
+        visible = isRendered(parent);
+        rendered.set(parent, visible);
+      }
+      return visible ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     },
   });
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -52,5 +59,5 @@ export function collectBlocks(root: Node): TextBlock[] {
 }
 
 export function isRendered(el: Element): boolean {
-  return el.checkVisibility({ checkVisibilityCSS: true, contentVisibilityAuto: true });
+  return el.checkVisibility({ checkVisibilityCSS: true });
 }

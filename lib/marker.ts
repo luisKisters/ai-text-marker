@@ -1,7 +1,7 @@
 import { mark } from './perf';
 import { collectBlocks, blockAncestor, isRendered } from './blocks';
 import type { ScoreItem, ScoreRequest, ScoreResponse, Stats } from './messages';
-import { BAND_NAMES, bandFor, hashText, type Band } from './text';
+import { BAND_NAMES, bandFor, countWords, hashText, type Band } from './text';
 
 const BATCH = 4;
 const VIEWPORT_MARGIN = 100;
@@ -51,6 +51,7 @@ export class Marker {
   private observer?: IntersectionObserver;
   private mutations?: MutationObserver;
   private changed = new Set<Node>();
+  private visibilityMayHaveChanged = false;
   private debounce = 0;
   private styled = false;
   private tooltip?: HTMLElement;
@@ -69,7 +70,14 @@ export class Marker {
     }
     this.observer = new IntersectionObserver((entries) => this.onIntersect(entries), { rootMargin: `${VIEWPORT_MARGIN}px` });
     this.mutations = new MutationObserver((list) => this.onMutations(list));
-    this.mutations.observe(document.body, { childList: true, subtree: true, characterData: true });
+    this.mutations.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      // Style, class and attribute changes can show or hide text, so they trigger a rescan too.
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden', 'open'],
+    });
     document.addEventListener('mousemove', this.onMouseMove, { passive: true });
     document.addEventListener('scroll', this.hideTooltip, { passive: true, capture: true });
     this.scan(document.body);
@@ -84,6 +92,7 @@ export class Marker {
     if (this.idleHandle) cancelIdleCallback(this.idleHandle);
     this.idleHandle = 0;
     this.changed.clear();
+    this.visibilityMayHaveChanged = false;
     this.pending = [];
     this.records.clear();
     this.byEl = new WeakMap();
@@ -110,63 +119,81 @@ export class Marker {
       pending: this.pending.length + (this.inFlight ? 1 : 0),
     };
     if (detail) {
-      stats.details = [...this.records.values()].map((entry) => ({ text: entry.text.slice(0, 80), score: entry.score }));
+      stats.details = [...this.records.values()].map((entry) => ({
+        text: entry.text.slice(0, 80),
+        words: countWords(entry.text),
+        score: entry.score,
+      }));
     }
     return stats;
   }
 
+  private isMarked(record: Entry): boolean {
+    return (
+      record.score !== undefined &&
+      record.score >= this.threshold &&
+      record.el.isConnected &&
+      record.ranges.some((range) => !range.collapsed)
+    );
+  }
+
   private markedRecords(): Entry[] {
-    const out: Entry[] = [];
-    for (const record of this.records.values()) {
-      if (record.score !== undefined && record.score >= this.threshold && record.el.isConnected) out.push(record);
-    }
-    return out;
+    return [...this.records.values()].filter((record) => this.isMarked(record));
   }
 
   // --- discovery -----------------------------------------------------------
 
-  private scan(root: Node): void {
+  /**
+   * Reconciles the records under `root` with the page: new or changed blocks get a record,
+   * blocks that are gone, hidden or too short lose theirs, and every kept block gets fresh ranges
+   * (text edits can collapse the old ones).
+   */
+  private scan(root: Element): void {
+    const found = new Set<Element>();
     for (const block of collectBlocks(root)) {
+      found.add(block.el);
       const hash = hashText(block.text);
       const known = this.records.get(block.el);
       if (known && known.hash === hash) {
-        if (known.nodes.length !== block.nodes.length || known.nodes.some((node, i) => node !== block.nodes[i])) {
-          known.nodes = block.nodes;
-          known.ranges = block.nodes.map(rangeOf);
-          this.queuePaint();
-        }
+        known.nodes = block.nodes;
+        known.ranges = block.nodes.map(rangeOf);
         continue;
       }
+      const visible = known?.visible ?? inViewport(block.el);
+      if (known) this.drop(known);
       const record: Entry = {
         el: block.el,
         nodes: block.nodes,
         text: block.text,
         hash,
         ranges: block.nodes.map(rangeOf),
-        visible: known?.visible ?? inViewport(block.el),
+        visible,
         queued: false,
         attempts: 0,
       };
       const cached = this.scoreCache.get(hash);
       if (cached !== undefined) record.score = cached;
-      if (known?.queued) this.pending = this.pending.filter((r) => r !== known);
       this.records.set(block.el, record);
       this.byEl.set(block.el, record);
       this.observer?.observe(block.el);
       if (record.score !== undefined) this.scoredCount++;
       else if (record.visible) this.enqueue(record);
     }
-    this.prune();
+    for (const record of [...this.records.values()]) {
+      if (!found.has(record.el) && (root.contains(record.el) || !record.el.isConnected)) this.drop(record);
+    }
     this.queuePaint();
   }
 
-  private prune(): void {
-    for (const [el] of this.records) {
-      if (!el.isConnected) {
-        this.records.delete(el);
-        this.observer?.unobserve(el);
-      }
+  private drop(record: Entry): void {
+    this.records.delete(record.el);
+    this.byEl.delete(record.el);
+    this.observer?.unobserve(record.el);
+    if (record.queued) {
+      this.pending = this.pending.filter((r) => r !== record);
+      record.queued = false;
     }
+    record.ranges = [];
   }
 
   private onIntersect(entries: IntersectionObserverEntry[]): void {
@@ -182,6 +209,9 @@ export class Marker {
     for (const mutation of list) {
       if (mutation.type === 'characterData') {
         if (mutation.target.parentElement) this.changed.add(mutation.target.parentElement);
+      } else if (mutation.type === 'attributes') {
+        if (mutation.target.nodeType === Node.ELEMENT_NODE) this.changed.add(mutation.target);
+        this.visibilityMayHaveChanged = true;
       } else {
         for (const node of mutation.addedNodes) {
           if (node.nodeType === Node.ELEMENT_NODE) this.changed.add(node);
@@ -195,15 +225,31 @@ export class Marker {
   }
 
   private flushMutations(): void {
-    const roots = new Set<Element>();
+    if (!this.running) return;
+    const candidates = new Set<Element>();
     for (const node of this.changed) {
       if (!node.isConnected) continue;
-      const el = node as Element;
-      const root = blockAncestor(el);
-      if (root) roots.add(root);
+      const root = blockAncestor(node as Element);
+      if (root) candidates.add(root);
     }
     this.changed.clear();
+    // Scan the outermost roots only; a root inside another one is covered by it.
+    const roots = [...candidates].filter((root) => ![...candidates].some((other) => other !== root && other.contains(root)));
     for (const root of roots) this.scan(root);
+    this.prune();
+    if (this.visibilityMayHaveChanged) {
+      this.visibilityMayHaveChanged = false;
+      // Blocks that were intersecting but could not be scored (hidden at the time) get another chance.
+      for (const record of this.records.values()) {
+        if (record.visible && record.score === undefined) this.enqueue(record);
+      }
+    }
+  }
+
+  private prune(): void {
+    for (const record of [...this.records.values()]) {
+      if (!record.el.isConnected) this.drop(record);
+    }
   }
 
   // --- scoring -------------------------------------------------------------
@@ -217,7 +263,7 @@ export class Marker {
 
   private scheduleDrain(): void {
     if (this.idleHandle || this.inFlight || this.pending.length === 0) return;
-    this.idleHandle = requestIdleCallback(() => void this.drain(), { timeout: 500 });
+    this.idleHandle = requestIdleCallback(() => void this.drain(), { timeout: 100 });
   }
 
   private async drain(): Promise<void> {
@@ -267,6 +313,7 @@ export class Marker {
       }
     } finally {
       this.inFlight = false;
+      if (this.pending.length === 0) mark('content-scan-complete');
       this.scheduleDrain();
     }
   }
@@ -312,11 +359,11 @@ export class Marker {
       if (record) break;
       el = el.parentElement;
     }
-    if (!record || record.score === undefined || record.score < this.threshold) {
+    if (!record || !this.isMarked(record)) {
       this.hideTooltip();
       return;
     }
-    this.showTooltip(record.score, event.clientX, event.clientY);
+    this.showTooltip(record.score ?? 0, event.clientX, event.clientY);
   };
 
   private showTooltip(score: number, x: number, y: number): void {
