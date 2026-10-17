@@ -1,11 +1,13 @@
 import { mark } from './perf';
-import { collectBlocks, blockAncestor, isRendered } from './blocks';
+import { collectBlocks, blockAncestor, isRendered, SKIP_SELECTOR } from './blocks';
 import type { ScoreItem, ScoreRequest, ScoreResponse, Stats } from './messages';
 import { BAND_NAMES, bandFor, countWords, hashText, type Band } from './text';
 
 const BATCH = 4;
 const VIEWPORT_MARGIN = 100;
 const MUTATION_DEBOUNCE_MS = 500;
+/** Longest a pending change waits, however often the page keeps mutating (animations, tickers). */
+const MUTATION_MAX_WAIT_MS = 2000;
 const RETRY_MS = 5000;
 const MAX_ATTEMPTS = 3;
 
@@ -53,6 +55,7 @@ export class Marker {
   private changed = new Set<Node>();
   private visibilityMayHaveChanged = false;
   private debounce = 0;
+  private maxWait = 0;
   private styled = false;
   private tooltip?: HTMLElement;
   private tooltipBox?: HTMLElement;
@@ -89,6 +92,8 @@ export class Marker {
     this.observer?.disconnect();
     this.mutations?.disconnect();
     clearTimeout(this.debounce);
+    clearTimeout(this.maxWait);
+    this.maxWait = 0;
     if (this.idleHandle) cancelIdleCallback(this.idleHandle);
     this.idleHandle = 0;
     this.changed.clear();
@@ -206,31 +211,58 @@ export class Marker {
   }
 
   private onMutations(list: MutationRecord[]): void {
+    let relevant = false;
     for (const mutation of list) {
       if (mutation.type === 'characterData') {
         if (mutation.target.parentElement) this.changed.add(mutation.target.parentElement);
+        relevant = true;
       } else if (mutation.type === 'attributes') {
-        if (mutation.target.nodeType === Node.ELEMENT_NODE) this.changed.add(mutation.target);
+        const target = mutation.target as Element;
+        // An empty element or a skipped one (svg, script, code, inputs) cannot show or hide paragraph text.
+        if (target.firstChild === null || target.closest(SKIP_SELECTOR)) continue;
+        this.changed.add(target);
         this.visibilityMayHaveChanged = true;
+        relevant = true;
       } else {
         for (const node of mutation.addedNodes) {
           if (node.nodeType === Node.ELEMENT_NODE) this.changed.add(node);
           else if (node.nodeType === Node.TEXT_NODE && node.parentElement) this.changed.add(node.parentElement);
         }
         if (mutation.removedNodes.length > 0) this.changed.add(mutation.target);
+        relevant = true;
       }
     }
+    if (relevant) this.scheduleFlush();
+  }
+
+  /** Waits for the page to go quiet, but never longer than MUTATION_MAX_WAIT_MS after the first change. */
+  private scheduleFlush(): void {
     clearTimeout(this.debounce);
     this.debounce = window.setTimeout(() => this.flushMutations(), MUTATION_DEBOUNCE_MS);
+    if (!this.maxWait) this.maxWait = window.setTimeout(() => this.flushMutations(), MUTATION_MAX_WAIT_MS);
+  }
+
+  /** The nearest tracked block at or above `el`: a hidden or removed child must reconcile the paragraph it sat in. */
+  private trackedAncestor(el: Element | null): Element | null {
+    for (let node = el; node; node = node.parentElement) {
+      if (this.byEl.has(node)) return node;
+    }
+    return null;
   }
 
   private flushMutations(): void {
+    clearTimeout(this.debounce);
+    clearTimeout(this.maxWait);
+    this.maxWait = 0;
     if (!this.running) return;
     const candidates = new Set<Element>();
     for (const node of this.changed) {
       if (!node.isConnected) continue;
-      const root = blockAncestor(node as Element);
-      if (root) candidates.add(root);
+      const el = node as Element;
+      const block = blockAncestor(el);
+      if (block) candidates.add(block);
+      const tracked = this.trackedAncestor(el);
+      if (tracked) candidates.add(tracked);
     }
     this.changed.clear();
     // Scan the outermost roots only; a root inside another one is covered by it.

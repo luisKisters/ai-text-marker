@@ -1,6 +1,6 @@
 import { MIN_WORDS, countWords, normalizeText } from './text';
 
-const SKIP_SELECTOR =
+export const SKIP_SELECTOR =
   'script, style, noscript, template, textarea, input, select, option, button, code, pre, svg, canvas, iframe, [contenteditable=""], [contenteditable="true"], aitm-tooltip';
 
 export interface TextBlock {
@@ -18,7 +18,8 @@ export function blockAncestor(start: Element | null, styleCache?: Map<Element, s
       display = getComputedStyle(el).display;
       styleCache?.set(el, display);
     }
-    if (!display.startsWith('inline') && display !== 'contents') return el;
+    // A hidden element (display:none) is not a block container: keep climbing to the paragraph around it.
+    if (!display.startsWith('inline') && display !== 'contents' && display !== 'none') return el;
     el = el.parentElement;
   }
   return el;
