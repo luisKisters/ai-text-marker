@@ -103,7 +103,8 @@ async function openFixture(name: string): Promise<Page> {
 
 // The extension has no "tabs" permission, so tab URLs are hidden. Ask each tab's content script for its href.
 const tabIds = new WeakMap<Page, number>();
-async function tabIdOf(page: Page): Promise<number> {
+/** Tab id of the page, or undefined while its content script is not running yet. */
+async function findTabId(page: Page): Promise<number | undefined> {
   const cached = tabIds.get(page);
   if (cached !== undefined) return cached;
   const url = page.url();
@@ -119,13 +120,19 @@ async function tabIdOf(page: Page): Promise<number> {
     }
     return -1;
   }, url);
-  if (id < 0) throw new Error(`no tab for ${url}`);
+  if (id < 0) return undefined;
   tabIds.set(page, id);
   return id;
 }
 
+async function tabIdOf(page: Page): Promise<number> {
+  await expect.poll(() => findTabId(page), { timeout: 30_000, intervals: [50, 100, 200] }).toBeDefined();
+  return (await findTabId(page))!;
+}
+
 async function getStats(page: Page, detail = false): Promise<Stats | undefined> {
-  const id = await tabIdOf(page);
+  const id = await findTabId(page);
+  if (id === undefined) return undefined;
   return helper.evaluate(
     async ({ id, detail }) => {
       try {
@@ -144,11 +151,7 @@ async function boxes(page: Page): Promise<BoxInfo[]> {
 }
 
 async function markedCount(page: Page): Promise<number> {
-  try {
-    return (await boxes(page)).length;
-  } catch {
-    return 0; // content script not running yet
-  }
+  return (await boxes(page)).length;
 }
 
 /** Ids of the elements that have a box, sorted. */

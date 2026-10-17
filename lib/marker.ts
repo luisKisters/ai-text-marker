@@ -12,6 +12,7 @@ const MUTATION_DEBOUNCE_MS = 500;
 const MUTATION_MAX_WAIT_MS = 2000;
 const RETRY_MS = 5000;
 const MAX_ATTEMPTS = 3;
+const RENDER_FALLBACK_MS = 100;
 
 interface Entry {
   el: Element;
@@ -34,6 +35,7 @@ export class Marker {
   private inFlight = false;
   private idleHandle = 0;
   private renderHandle = 0;
+  private renderFallback = 0;
   private overlay: Overlay;
   private renders = 0;
   private resizeObserver?: ResizeObserver;
@@ -95,8 +97,7 @@ export class Marker {
     window.removeEventListener('resize', this.onViewportChange);
     window.removeEventListener('load', this.onViewportChange, true);
     this.resizeObserver?.disconnect();
-    if (this.renderHandle) cancelAnimationFrame(this.renderHandle);
-    this.renderHandle = 0;
+    this.cancelRender();
     this.overlay.destroy();
   }
 
@@ -365,11 +366,21 @@ export class Marker {
   private scheduleRender(): void {
     if (this.renderHandle || !this.running) return;
     this.renderHandle = requestAnimationFrame(() => this.render());
+    // A page whose first frames are slow (large viewport, software rendering) can hold rAF back for seconds.
+    // One timer per scheduled pass, only in a visible tab, runs the same pass if rAF has not.
+    if (document.visibilityState === 'visible') this.renderFallback = window.setTimeout(() => this.render(), RENDER_FALLBACK_MS);
+  }
+
+  private cancelRender(): void {
+    if (this.renderHandle) cancelAnimationFrame(this.renderHandle);
+    clearTimeout(this.renderFallback);
+    this.renderHandle = 0;
+    this.renderFallback = 0;
   }
 
   /** Reads every rect first, then writes once. */
   private render(): void {
-    this.renderHandle = 0;
+    this.cancelRender();
     if (!this.running) return;
     this.renders++;
     const requests: BoxRequest[] = [];
