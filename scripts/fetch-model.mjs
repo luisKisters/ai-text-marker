@@ -46,9 +46,18 @@ for (const file of lock.files) {
   const url = `https://huggingface.co/${lock.repo}/resolve/${lock.revision}/${file.path}`;
   const actual = await ensureFile(dest, file.sha256, async (to) => {
     console.log(`download ${url}`);
-    const res = await fetch(url, { redirect: 'follow' });
-    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} for ${url}`);
-    await pipeline(Readable.fromWeb(res.body), createWriteStream(to));
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const res = await fetch(url, { redirect: 'follow' });
+        if (!res.ok || !res.body) throw new Error(`HTTP ${res.status} for ${url}`);
+        await pipeline(Readable.fromWeb(res.body), createWriteStream(to));
+        break;
+      } catch (error) {
+        if (attempt >= 4) throw error;
+        console.warn(`retry ${attempt} for ${url}: ${error}`);
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+      }
+    }
   });
   if (update) {
     file.sha256 = actual;
