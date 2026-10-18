@@ -59,6 +59,13 @@ html.popup { max-width: 360px; }
 .preview .sample { position: relative; margin: 0; font: 400 13px/1.5 'Instrument Sans', system-ui, sans-serif; color: var(--paper); }
 .preview .aitm-box { left: 7px; top: 7px; right: 7px; bottom: 7px; width: auto; height: auto; }
 
+.list { list-style: none; margin: 10px 0 0; padding: 0; max-height: 168px; overflow-y: auto; border-top: 1px solid var(--hair); }
+.list:empty { display: none; }
+.list li { display: grid; grid-template-columns: 52px 1fr; gap: 2px 10px; padding: 7px 0; border-bottom: 1px solid var(--hair); font-size: 12px; }
+.list .pct { grid-row: span 2; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--act-lift); }
+.list .txt { color: var(--haze); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list .tag { color: var(--haze-dim); font-size: 11px; }
+
 .threshold-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
 .threshold-row label { color: var(--paper); }
 

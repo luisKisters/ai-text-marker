@@ -2,6 +2,7 @@ import { mark } from './perf';
 import { collectBlocks, blockAncestor, isRendered, SKIP_SELECTOR } from './blocks';
 import type { ScoreItem, ScoreRequest, ScoreResponse, Stats } from './messages';
 import { Overlay, type BoxRequest } from './overlay';
+import { capQueue } from './queue';
 import type { SlopStyle } from './slop-ui';
 import { countWords, hashText } from './text';
 
@@ -14,6 +15,8 @@ const MUTATION_MAX_WAIT_MS = 2000;
 const RETRY_MS = 5000;
 const MAX_ATTEMPTS = 3;
 const RENDER_FALLBACK_MS = 100;
+/** Hard cap on blocks waiting to be scored. Beyond it the ones farthest from the viewport are dropped (and queued again later). */
+const MAX_PENDING = 200;
 
 interface Entry {
   el: Element;
@@ -41,6 +44,10 @@ export class Marker {
   private renderFallback = 0;
   private overlay: Overlay;
   private renders = 0;
+  /** Changes when the page layout may have changed (not on scroll): label placements are reused until it does. */
+  private generation = 0;
+  private hostWatch?: MutationObserver;
+  private capped = false;
   private resizeObserver?: ResizeObserver;
   private observer?: IntersectionObserver;
   private mutations?: MutationObserver;
@@ -72,11 +79,22 @@ export class Marker {
       attributeFilter: ['class', 'style', 'hidden', 'open'],
     });
     // Boxes move only on scroll, resize, load (images, fonts) and DOM mutation, in one batched rAF pass.
-    window.addEventListener('scroll', this.onViewportChange, { passive: true, capture: true });
-    window.addEventListener('resize', this.onViewportChange, { passive: true });
-    window.addEventListener('load', this.onViewportChange, { passive: true, capture: true });
-    this.resizeObserver = new ResizeObserver(this.onViewportChange);
+    window.addEventListener('scroll', this.onScroll, { passive: true, capture: true });
+    window.addEventListener('resize', this.onLayoutChange, { passive: true });
+    window.addEventListener('load', this.onLayoutChange, { passive: true, capture: true });
+    this.resizeObserver = new ResizeObserver(this.onLayoutChange);
     this.resizeObserver.observe(document.body);
+    // The overlay host lives on <html>, outside the body observer. If the page removes it, rebuild it in one pass.
+    // Our own additions of the host are ignored.
+    this.hostWatch = new MutationObserver((list) => {
+      const removed = list.some((m) => [...m.removedNodes].some((n) => this.overlay.owns(n)));
+      if (removed) {
+        this.overlay.reset();
+        this.generation++;
+        this.scheduleRender();
+      }
+    });
+    this.hostWatch.observe(document.documentElement, { childList: true });
     this.scan(document.body);
   }
 
@@ -96,10 +114,12 @@ export class Marker {
     this.records.clear();
     this.byEl = new WeakMap();
     this.scoredCount = 0;
-    window.removeEventListener('scroll', this.onViewportChange, true);
-    window.removeEventListener('resize', this.onViewportChange);
-    window.removeEventListener('load', this.onViewportChange, true);
+    window.removeEventListener('scroll', this.onScroll, true);
+    window.removeEventListener('resize', this.onLayoutChange);
+    window.removeEventListener('load', this.onLayoutChange, true);
     this.resizeObserver?.disconnect();
+    this.hostWatch?.disconnect();
+    this.capped = false;
     this.cancelRender();
     this.overlay.destroy();
   }
@@ -124,6 +144,9 @@ export class Marker {
       scored: this.scoredCount,
       pending: this.pending.length + (this.inFlight ? 1 : 0),
       renders: this.renders,
+      list: this.markedRecords()
+        .slice(0, 50)
+        .map((entry) => ({ text: entry.text.slice(0, 70), score: entry.score ?? 0, label: this.overlay.labelState(entry) })),
     };
     if (detail) {
       stats.marks = this.overlay.describe();
@@ -237,6 +260,7 @@ export class Marker {
       }
     }
     // Mutations can move blocks even when nothing needs rescanning: reposition on the next frame.
+    this.generation++;
     this.scheduleRender();
     if (relevant) this.scheduleFlush();
   }
@@ -296,6 +320,12 @@ export class Marker {
     if (record.queued || record.sending) return;
     record.queued = true;
     this.pending.push(record);
+    if (this.pending.length > MAX_PENDING) {
+      const { kept, dropped } = capQueue(this.pending, MAX_PENDING, distanceToViewportCenter);
+      this.pending = kept;
+      for (const d of dropped) d.queued = false;
+      this.capped = true;
+    }
     this.scheduleDrain();
   }
 
@@ -361,7 +391,13 @@ export class Marker {
 
   /** Perf mark for tests and timing: the scoring queue is empty and nothing is in flight. */
   private markIfDrained(): void {
-    if (!this.inFlight && this.pending.length === 0 && this.scoredCount > 0) mark('content-scan-complete');
+    if (this.inFlight || this.pending.length > 0) return;
+    if (this.capped) {
+      // Blocks dropped from a full queue get their turn now that it is empty.
+      this.capped = false;
+      for (const record of this.records.values()) if (record.visible && record.score === undefined) this.enqueue(record);
+    }
+    if (this.pending.length === 0 && this.scoredCount > 0) mark('content-scan-complete');
   }
 
   private apply(record: Entry, score: number): void {
@@ -372,7 +408,12 @@ export class Marker {
 
   // --- drawing -------------------------------------------------------------
 
-  private onViewportChange = (): void => this.scheduleRender();
+  private onScroll = (): void => this.scheduleRender();
+
+  private onLayoutChange = (): void => {
+    this.generation++;
+    this.scheduleRender();
+  };
 
   private scheduleRender(): void {
     if (this.renderHandle || !this.running) return;
@@ -398,15 +439,12 @@ export class Marker {
     const margin = 40;
     for (const record of this.records.values()) {
       if (!record.visible || !this.isMarked(record)) continue;
-      const lines = unionRect(record.ranges);
-      if (!lines) continue;
-      const rect = lines.rect;
+      const rect = unionRect(record.ranges);
+      if (!rect) continue;
       if (rect.bottom < -margin || rect.top > innerHeight + margin || rect.right < -margin || rect.left > innerWidth + margin) continue;
-      const next = record.el.nextElementSibling;
-      const gapBelow = next ? Math.max(0, next.getBoundingClientRect().top - rect.bottom) : Infinity;
-      requests.push({ key: record, rect, firstLineRight: lines.firstLineRight, lastLineRight: lines.lastLineRight, gapBelow, score: record.score ?? 0, id: record.el.id });
+      requests.push({ key: record, rect, score: record.score ?? 0, id: record.el.id });
     }
-    this.overlay.update(requests);
+    this.overlay.update(requests, this.generation);
     if (requests.length > 0) mark('content-first-render');
   }
 }
@@ -418,24 +456,26 @@ function inViewport(el: Element): boolean {
 }
 
 /** Union of the line rects of all ranges of a block, in viewport coordinates. */
-function unionRect(ranges: Range[]): {
-  rect: { left: number; top: number; right: number; bottom: number };
-  firstLineRight: number;
-  lastLineRight: number;
-} | null {
-  const rects: DOMRect[] = [];
+function unionRect(ranges: Range[]): { left: number; top: number; right: number; bottom: number } | null {
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
   for (const range of ranges) {
-    for (const rect of range.getClientRects()) if (rect.width > 0 && rect.height > 0) rects.push(rect);
+    for (const rect of range.getClientRects()) {
+      if (rect.width === 0 || rect.height === 0) continue;
+      left = Math.min(left, rect.left);
+      top = Math.min(top, rect.top);
+      right = Math.max(right, rect.right);
+      bottom = Math.max(bottom, rect.bottom);
+    }
   }
-  if (rects.length === 0) return null;
-  const left = Math.min(...rects.map((r) => r.left));
-  const top = Math.min(...rects.map((r) => r.top));
-  const right = Math.max(...rects.map((r) => r.right));
-  const bottom = Math.max(...rects.map((r) => r.bottom));
-  // Rects on the first and on the last line: within 3 px of the block's top and bottom.
-  const firstLineRight = Math.max(...rects.filter((r) => r.top < top + 3).map((r) => r.right));
-  const lastLineRight = Math.max(...rects.filter((r) => r.bottom > bottom - 3).map((r) => r.right));
-  return { rect: { left, top, right, bottom }, firstLineRight, lastLineRight };
+  return left === Infinity ? null : { left, top, right, bottom };
+}
+
+function distanceToViewportCenter(record: Entry): number {
+  const rect = record.el.getBoundingClientRect();
+  return Math.abs((rect.top + rect.bottom) / 2 - innerHeight / 2);
 }
 
 function rangeOf(node: Text): Range {

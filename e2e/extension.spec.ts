@@ -784,14 +784,87 @@ test('18b. in a tight layout the label stays off the neighbouring paragraphs', a
     const label = mark.labelRect;
     const box = mark.rect;
     modes.add(`${mark.pos}/${mark.size}`);
-    expect(label.x).toBeGreaterThanOrEqual(box.x - 1);
-    expect(label.x + label.width).toBeLessThanOrEqual(box.x + box.width + 1);
-    expect(label.y).toBeGreaterThanOrEqual(box.y - 1);
-    expect(label.y + label.height).toBeLessThanOrEqual(box.y + box.height + 1);
-    for (const rect of texts) expect(intersects(label, rect), `${mark.id} (${mark.pos}/${mark.size}) label covers text of '${rect.owner || 'page'}'`).toBe(false);
+    if (mark.pos === 'bottom' || mark.pos === 'top') {
+      expect(label.x).toBeGreaterThanOrEqual(box.x - 1);
+      expect(label.x + label.width).toBeLessThanOrEqual(box.x + box.width + 1);
+      expect(label.y).toBeGreaterThanOrEqual(box.y - 1);
+      expect(label.y + label.height).toBeLessThanOrEqual(box.y + box.height + 1);
+    }
+    if (mark.pos !== 'none') for (const rect of texts) expect(intersects(label, rect), `${mark.id} (${mark.pos}/${mark.size}) label covers text of '${rect.owner || 'page'}'`).toBe(false);
   }
   console.log(`tight layout label placements: ${[...modes].join(', ')}`);
   await shot(page, 'tight-layout.png');
+  await page.close();
+});
+
+async function setStyle(page: Page, style: StyleId): Promise<void> {
+  await helper.evaluate((st) => chrome.storage.sync.set({ style: st }), style);
+  await expect.poll(async () => (await boxes(page))[0]?.style, { timeout: 10_000 }).toBe(style);
+}
+
+/** For every box: the label is not on any text, wherever it sits. A label that was not drawn is in the side panel list instead. */
+async function expectLabelsOffText(page: Page, expectedBoxes: number, note: string): Promise<string[]> {
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(expectedBoxes);
+  await expect.poll(async () => (await getStats(page))!.pending, { timeout: 40_000 }).toBe(0);
+  const texts = await allTextRects(page);
+  const stats = (await getStats(page, true))!;
+  const where: string[] = [];
+  for (const mark of stats.marks!) {
+    where.push(`${mark.pos}/${mark.size}`);
+    if (mark.pos === 'none') continue;
+    for (const rect of texts) {
+      expect(intersects(mark.labelRect, rect), `${note}: ${mark.id} (${mark.pos}/${mark.size}) label covers text of '${rect.owner || 'page'}'`).toBe(false);
+    }
+  }
+  // A label that is not drawn shows its percent in the side panel list.
+  const hidden = stats.list.filter((item) => item.label === 'hidden').length;
+  expect(stats.marks!.filter((m) => m.pos === 'none')).toHaveLength(hidden);
+  expect(stats.list).toHaveLength(expectedBoxes);
+  return where;
+}
+
+for (const fixture of ['dense.html', 'nested.html']) {
+  test(`18c. ${fixture}: zero margins, justified text, no label touches text, in every style`, async () => {
+    const page = await openFixture(fixture);
+    for (const style of STYLES) {
+      if (style !== STYLES[0]) await setStyle(page, style);
+      const where = await expectLabelsOffText(page, 3, `${fixture} ${style}`);
+      console.log(`${fixture} ${style}: ${where.join(', ')}`);
+      await page.bringToFront();
+      await page.screenshot({ path: join(artifacts, `${fixture.replace('.html', '')}-${style}.png`), clip: { x: 0, y: 0, width: 640, height: 720 } });
+    }
+    await page.close();
+  });
+}
+
+test('18d. a block whose label has no free spot keeps its box and shows the percent in the side panel list', async () => {
+  const page = await openFixture('dense.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  // Make the page hostile on purpose: pad the text so that neither the corner, a padding row nor a gutter is free.
+  await page.addStyleTag({ content: 'body { width: 1080px !important; margin: 4px !important; } p { padding: 0 6px !important; }' });
+  await page.evaluate(() => document.querySelectorAll('p').forEach((p) => ((p as HTMLElement).style.textAlign = 'justify')));
+  await expect.poll(async () => (await getStats(page, true))!.marks!.length, { timeout: 15_000 }).toBe(3);
+  const stats = (await getStats(page, true))!;
+  const texts = await allTextRects(page);
+  for (const mark of stats.marks!) {
+    if (mark.pos !== 'none') for (const rect of texts) expect(intersects(mark.labelRect, rect)).toBe(false);
+  }
+  const panel = await openPanel(page);
+  await expect(panel.locator('#list li')).toHaveCount(3);
+  const hidden = stats.list.filter((l) => l.label === 'hidden').length;
+  await expect(panel.locator('#list .tag')).toHaveCount(hidden);
+  await expect(panel.locator('#list .pct').first()).toHaveText(/^\d{2}(\.\d)?%$/);
+  console.log(`forced layout: labels ${stats.marks!.map((m) => m.pos).join(', ')}; ${hidden} hidden`);
+  await panel.close();
+  await page.close();
+});
+
+test('18e. a tight layout, every style: no label touches text', async () => {
+  const page = await openFixture('tight.html');
+  for (const style of STYLES) {
+    if (style !== STYLES[0]) await setStyle(page, style);
+    await expectLabelsOffText(page, 5, `tight.html ${style}`);
+  }
   await page.close();
 });
 
@@ -876,6 +949,90 @@ test('20b. the same page works at popup width (the Arc fallback)', async () => {
   await shot(panel, 'sidepanel-popup-width.png', true);
   await panel.close();
   await page.close();
+});
+
+test('22. boxes stay on their text under a transform on <html>, a resize and a scroll', async () => {
+  const page = await openFixture('transform.html');
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  const enclosed = async () => {
+    const marks = await boxes(page);
+    const out: Record<string, boolean> = {};
+    for (const m of marks) {
+      const t = await textRect(page, m.id);
+      out[m.id] = m.rect.x <= t.left + 1 && m.rect.x + m.rect.width >= t.right - 1 && m.rect.y <= t.top + 1 && m.rect.y + m.rect.height >= t.bottom - 1;
+    }
+    return out;
+  };
+  const allEnclosed = async () => {
+    const e = await enclosed();
+    return Object.keys(e).length > 0 && Object.values(e).every(Boolean);
+  };
+  await expect.poll(allEnclosed).toBe(true);
+  for (const transform of ['translateY(50px)', 'scale(0.8)', 'translate(30px, 50px) scale(1.15)']) {
+    await page.evaluate((t) => {
+      document.documentElement.style.transform = t;
+      document.documentElement.style.transformOrigin = '0 0';
+    }, transform);
+    // a resize and a scroll with the transform in place
+    await page.setViewportSize({ width: 900, height: 650 });
+    await expect.poll(allEnclosed, { message: `${transform} after resize`, timeout: 10_000 }).toBe(true);
+    await page.evaluate(() => window.scrollTo(0, 90));
+    await expect.poll(allEnclosed, { message: `${transform} after scroll`, timeout: 10_000 }).toBe(true);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.setViewportSize({ width: 1100, height: 700 });
+    await expect.poll(allEnclosed, { message: `${transform} after resize back`, timeout: 10_000 }).toBe(true);
+    // the overlay is not in the page's transformed box: the host is in the top layer
+    expect(await page.evaluate(() => document.querySelector('aitm-overlay')!.matches(':popover-open'))).toBe(true);
+    await page.bringToFront();
+    await page.screenshot({ path: join(artifacts, `transform-${transform.replace(/[^a-z0-9]+/gi, '_')}.png`), clip: { x: 0, y: 0, width: 900, height: 600 } });
+  }
+  await page.close();
+});
+
+test('23. the overlay is rebuilt in one pass when the page removes it', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  await page.waitForTimeout(400);
+  const before = (await getStats(page))!.renders;
+  await page.evaluate(() => document.querySelector('aitm-overlay')!.remove());
+  await expect.poll(() => markedCount(page), { timeout: 5_000 }).toBe(3);
+  expect(await page.evaluate(() => document.querySelectorAll('aitm-overlay').length)).toBe(1);
+  const after = (await getStats(page))!.renders;
+  expect(after - before, 'one pass, maybe two with the fallback timer').toBeLessThanOrEqual(2);
+  // Our own writes are ignored: nothing keeps rendering.
+  await page.waitForTimeout(800);
+  expect((await getStats(page))!.renders).toBe(after);
+  // It also survives the page removing it again.
+  await page.evaluate(() => document.querySelector('aitm-overlay')!.remove());
+  await expect.poll(() => markedCount(page), { timeout: 5_000 }).toBe(3);
+  expect((await getStats(page, true))!.marks!.map((m) => m.id).sort()).toEqual(['a1', 'a2', 'a3']);
+  await page.close();
+});
+
+test('24. perf workload: six paragraphs of 150 to 200 words, measured and reported', async () => {
+  const names = fixtureMap.perf as unknown as { ai: string[]; human: string[] };
+  const run = async (label: string) => {
+    const page = await context.newPage();
+    const t0 = Date.now();
+    await page.goto(`${origin}/perf.html`, { waitUntil: 'commit' });
+    await expect.poll(async () => (await getStats(page))?.scored ?? 0, { timeout: 120_000, intervals: [100, 200, 500] }).toBeGreaterThanOrEqual(6);
+    await waitSettled(page, 6);
+    const t = await timeline(t0);
+    const marks = (await boxes(page)).map((b) => b.id).sort();
+    await page.close();
+    return { label, firstBoxMs: t['content-first-render'], scanMs: t['content-scan-complete'], marks };
+  };
+  const cold = await run('cold');
+  const warmCached = await run('warm (cached)');
+  await helper.evaluate(() => chrome.runtime.sendMessage({ type: 'clear-cache' }));
+  const warmUncached = await run('warm (model loaded, uncached)');
+  for (const r of [cold, warmCached, warmUncached]) expect(r.marks, r.label).toEqual([...names.ai].sort());
+  const report = { workload: 'perf.html: 3 human + 3 AI paragraphs of 150 to 200 words', cold, warmCached, warmUncached, budgetMs: 5000 };
+  writeFileSync(join(artifacts, 'perf.json'), `${JSON.stringify(report, null, 2)}\n`);
+  console.log(`PERF (real-size workload, 6 x 150-200 words): cold scan ${cold.scanMs} ms (first box ${cold.firstBoxMs} ms), warm cached ${warmCached.scanMs} ms, warm uncached ${warmUncached.scanMs} ms; budget ${report.budgetMs} ms ${cold.scanMs! <= report.budgetMs ? 'MET' : 'EXCEEDED'}`);
+  // Reported, not asserted against 5 s: the plan's budget is for mixed.html (see PLAN.md). Only a hang guard here.
+  expect(cold.scanMs!).toBeLessThan(60_000);
 });
 
 test('21. no network request leaves localhost or the extension', async () => {

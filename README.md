@@ -28,7 +28,7 @@ Arc may not implement the Chrome side panel API, so the toolbar icon would do no
     - a style picker with three live preview cards
     - the threshold slider (default 0.99826, on a logit axis)
     - the global on/off switch and the "disable on this site" switch
-- Every flagged block gets a box around the whole block (union of its line rects) and a label inside the box, pinned to its bottom-right corner, always visible: `SLOP 93%`. No hover is needed. The label sits beside a short last line, or in an extra padding row under the text, so it does not cover text; in tight layouts it shrinks to a compact size or moves to the top-right corner.
+- Every flagged block gets a box around the whole block (union of its line rects) and a label inside the box, pinned to its bottom-right corner, always visible: `SLOP 93%`. No hover is needed. The label sits beside a short last line, or in an extra padding row under the text; in tight layouts it shrinks, moves to the top-right corner, or becomes a badge in the page gutter. If nothing is free of text it is left out and the percent is in the side panel list.
 - Three styles (Slime is the default). Your choice is saved (`chrome.storage.sync`) and applies to all tabs:
     1. Outline: 1.5 px purple (`#8B5CF6`) rounded box, pill label.
     2. Slime (default): slop-green box with a faint green tint, monospace stamp label `SLOP · 93%`.
@@ -39,9 +39,23 @@ Arc may not implement the Chrome side panel API, so the toolbar icon would do no
 
 - Only text blocks with 40 words or more that are in or near the viewport are scored (`IntersectionObserver`). A debounced `MutationObserver` picks up new content.
 - Scores are cached by text hash for the browser session.
+- The overlay host is a manual popover on `<html>`, so it sits in the browser's top layer: it is positioned against the viewport whatever transform the page puts on `<html>` or `<body>`. If the page removes the host, it is rebuilt in one pass.
+- The label is placed against the real text on the page, not against the DOM structure: for each candidate spot (bottom-right inside the box, an extra padding row, top-right, a compact badge in the right or left page gutter) the extension samples points under the label rectangle, asks the browser which text is there (`caretRangeFromPoint`) and checks the point against that text's line rects. If no spot is free, no label is drawn, the box stays, and the percent is shown in the side panel list (marked blocks with their percent). Placements are reused while only the scroll position changes.
+- At most 200 blocks wait to be scored. Beyond that the ones farthest from the viewport are dropped and queued again when the queue is empty.
 - Boxes are repositioned only on scroll, resize, load and DOM mutation, in one batched `requestAnimationFrame` pass that reads all rects first and writes once. There is no per-frame polling: an idle page does no render passes.
 - Inference runs in an offscreen document: ONNX Runtime Web (WASM, one thread), up to 2 blocks per request (the first box appears after the first paragraph), one text per forward pass, started from `requestIdleCallback`. The offscreen document closes after 60 s without work.
 - Text is cut to the first 256 tokens. One paragraph takes about 0.5 s of one CPU thread in WASM (about 0.25 s with the previous 34 MB model); the offscreen document closes when idle.
+
+## Performance
+
+Single WASM thread, one paragraph per forward pass. The cold scan is the time from navigation to every paragraph in view being scored, with the model loaded from disk for the first time.
+
+| Workload | What it is | Cold scan | Budget |
+| --- | --- | --- | --- |
+| `mixed.html` (the integration fixture) | 6 paragraphs, 3 human + 3 AI, at most 85 words each | about 3 s on a fast Mac, 3.9 to 4.7 s on GitHub runners | **5 s: this is the workload the budget covers and e2e asserts** |
+| `perf.html` (real-size workload) | 6 paragraphs, 3 human + 3 AI, 150 to 200 words each (about 256 tokens, the longest the model reads) | see below | not asserted, reported |
+
+The budget in `PLAN.md` is for `mixed.html`. A real article paragraph is closer to `perf.html`: that workload exceeds 5 s (about 5.9 s on a fast Mac; the CI number is in the e2e log and in `e2e/artifacts/perf.json`). The first box appears after about 2 s because 2 paragraphs go in each request. The cost is the 125M-parameter model: about 1 s per 256-token paragraph in WASM on one thread. Warm scans (scores cached) take well under 1 s. The previous 34 MB model was about twice as fast and could not find modern AI text at all.
 
 ## Privacy
 
@@ -57,7 +71,7 @@ The default threshold (0.99826) is the lowest threshold with at most 5% human fa
 
 | Set | Human | AI | Source |
 | --- | --- | --- | --- |
-| Calibration | 73: 13 Gutenberg passages, 60 MAGE | 112: 99 MAGE (9 older model families), 13 Claude (older model) | [`eval/README.md`](eval/README.md) |
+| Calibration | 73: 13 Gutenberg passages, 60 MAGE | 112: 99 MAGE (9 older model families), 13 Claude Sonnet 5.5 paragraphs written for this repo | [`eval/README.md`](eval/README.md) |
 | Validation | 98: 14 Gutenberg, 60 MAGE, 24 MAGE out-of-distribution | 144: 99 MAGE, 32 MAGE GPT-4, 13 Claude | same |
 | Modern | 60 MAGE (new rows) and 60 raw web paragraphs (Yelp, Reddit, student essays, CNN) | 180: Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.1 Sol, 60 each | `eval/modern.json`, `eval/web-human.json` |
 
@@ -83,7 +97,7 @@ The modern AI paragraphs were written by the models through `claude -p` and `cod
 | Human, MAGE out-of-distribution (news, reviews, abstracts, dialogues) | 1 of 24 marked (4.2%) |
 | AI, GPT-4 (out-of-distribution set) | 81.3% marked |
 | AI, OpenAI GPT-3.x | 81.5% |
-| AI, Claude (older model, written for this repo) | 76.9% |
+| AI, Claude Sonnet 5.5 (13 paragraphs written for this repo in a stock-phrase style) | 76.9% |
 | AI, GPT-J / GPT-NeoX / LLaMA / OPT / T0 / FLAN-T5 | 67% / 67% / 25% / 11% / 17% / 0% (3 to 27 samples each) |
 
 **Modern** (AI from current chat models). At the frozen 0.99826:
@@ -117,7 +131,7 @@ What this means:
 
 - Model: [`fakespot-ai/roberta-base-ai-text-detection-v1`](https://huggingface.co/fakespot-ai/roberta-base-ai-text-detection-v1), RoBERTa-base (125M parameters) fine-tuned by Fakespot to tell human from AI-generated English text. Licence: **Apache-2.0** (model card and repository metadata). This extension is MIT.
 - Output labels (`config.json`): `0` = Human, `1` = AI. The score is the softmax probability of label 1. `scripts/model.lock.json` records the index, `fetch-model` checks it against `config.json`, and a unit test checks that the code uses the same index.
-- Shipped file: `onnx/model_quantized.onnx`, int8, **125.4 MB**. The extension zip is about 120 MB.
+- Shipped file: `onnx/model_quantized.onnx`, int8, **125.4 MB**. The extension zip is about 95 MB (94.6 MB).
 - Where it comes from. The source weights are pinned to revision `f9cdb14d1f8b105f597d80fa7b56f20c6ea0e9db` and to the SHA-256 of `model.safetensors`. The int8 file is built, not downloaded: `scripts/export-model/export.py` checks the source hash, exports to ONNX with `optimum`, and quantizes the weights to int8 with `onnxruntime`. Tool versions are pinned in `scripts/export-model/requirements.txt` (Python 3.12). `pnpm fetch-model` runs it when the file is missing (it needs [`uv`](https://docs.astral.sh/uv/); about a minute) and compares the result with the SHA-256 in [`scripts/model.lock.json`](scripts/model.lock.json). The bytes are the same on macOS arm64 (the author's Mac) and Linux x64 (GitHub Actions), and on repeated runs. Weights are not committed.
 - A community int8 build of the same model exists, but its scores differ from this export (mean 0.5 logits), so it is not used.
 - Side panel font: Instrument Sans, SIL Open Font License 1.1 (`public/fonts/InstrumentSans-OFL.txt`). The side panel follows the Calendr design tokens (ink palette, hairlines, soft corners).

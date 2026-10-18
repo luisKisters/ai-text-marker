@@ -29,14 +29,18 @@ export function labelFor(style: SlopStyle, score: number): string {
 
 /**
  * Scoped to `[data-style]` ancestors. The box never covers text: it is a border (and a faint tint for Slime) around
- * the block. The label sits inside the box in its bottom-right corner (`data-pos='top'`: top-right, the fallback when the
- * bottom has no room). The overlay pads the box so the label never lands on text.
+ * the block. The label sits inside the box in its bottom-right corner. The fallbacks, picked by `lib/place.ts` against the
+ * real text on the page: top-right (`data-pos='top'`), a compact badge in the page gutter (`right`, `left`), or no label
+ * (`none`). The overlay pads the box so the label never lands on text.
  */
 export const SLOP_CSS = `
 .aitm-box { position: absolute; left: 0; top: 0; box-sizing: border-box; pointer-events: none; --p: 0.93; }
 .aitm-label { position: absolute; right: 8px; bottom: 5px; white-space: nowrap;
   font: 600 11px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; pointer-events: none; }
 .aitm-box[data-pos='top'] .aitm-label { top: 5px; bottom: auto; }
+.aitm-box[data-pos='right'] .aitm-label { left: calc(100% + 6px); right: auto; }
+.aitm-box[data-pos='left'] .aitm-label { right: calc(100% + 14px); left: auto; }
+.aitm-box[data-pos='none'] .aitm-label { display: none; }
 .aitm-corner, .aitm-gauge { display: none; }
 
 /* The ring is an inset shadow, not a border: Chrome rounds a 1.5px border down to 1px on 1x screens. */

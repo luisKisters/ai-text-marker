@@ -4,12 +4,28 @@ import { PANEL_PAGE, setupToolbarPanel } from '../lib/panel';
 const quiet = () => vi.spyOn(console, 'info').mockImplementation(() => undefined);
 
 describe('toolbar panel setup', () => {
-  it('opens the side panel from the icon when the API works, and sets no popup', async () => {
+  it('opens the side panel from the icon when the API works, and clears any popup', async () => {
     const setPanelBehavior = vi.fn().mockResolvedValue(undefined);
     const setPopup = vi.fn().mockResolvedValue(undefined);
     await expect(setupToolbarPanel({ sidePanel: { setPanelBehavior }, action: { setPopup } })).resolves.toBe('side-panel');
     expect(setPanelBehavior).toHaveBeenCalledWith({ openPanelOnActionClick: true });
-    expect(setPopup).not.toHaveBeenCalled();
+    expect(setPopup).toHaveBeenCalledTimes(1);
+    expect(setPopup).toHaveBeenCalledWith({ popup: '' });
+  });
+
+  it('a failed start followed by a successful one (worker restart) leaves no popup behind', async () => {
+    quiet();
+    // The popup the browser holds, as set by the actions below.
+    let popup = '';
+    const setPopup = vi.fn(async ({ popup: next }: { popup: string }) => {
+      popup = next;
+    });
+    const failing = vi.fn().mockRejectedValue(new Error('side panel not ready'));
+    await expect(setupToolbarPanel({ sidePanel: { setPanelBehavior: failing }, action: { setPopup } })).resolves.toBe('popup');
+    expect(popup).toBe('sidepanel.html');
+    const working = vi.fn().mockResolvedValue(undefined);
+    await expect(setupToolbarPanel({ sidePanel: { setPanelBehavior: working }, action: { setPopup } })).resolves.toBe('side-panel');
+    expect(popup).toBe('');
   });
 
   it('falls back to a popup with the same page when chrome.sidePanel is missing (Arc)', async () => {

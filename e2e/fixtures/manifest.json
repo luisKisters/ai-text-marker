@@ -17,6 +17,18 @@
   "dynamic": {
     "late": "claude_cybersecurity"
   },
+  "perf": {
+    "ai": [
+      "pa1",
+      "pa2",
+      "pa3"
+    ],
+    "human": [
+      "ph1",
+      "ph2",
+      "ph3"
+    ]
+  },
   "tight": {
     "t1": "claude_healthy_lifestyle",
     "t2": "claude_remote_work",

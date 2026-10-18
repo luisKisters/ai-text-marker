@@ -1,4 +1,4 @@
-// Writes mixed.html, mutations.html, dynamic.html, busy.html and tight.html (and manifest.json) from eval/calibration.json.
+// Writes mixed.html, mutations.html, dynamic.html, busy.html, tight.html, dense.html, nested.html, transform.html and perf.html (and manifest.json) from eval/calibration.json.
 // Fixture paragraphs come from the calibration set only (never validation, modern or web).
 //
 // Selection rule for AI paragraphs: calibration AI samples of at most 100 words that the detector scores at least 0.5 logit
@@ -83,7 +83,7 @@ const splitWords = (text, n) => {
 };
 const [m6head, m6tail] = splitWords(ai[5].text, 30); // hiding the tail leaves 30 words: below the 40-word minimum
 const [m7head, m7tail] = splitWords(ai[6].text, ai[6].text.split(' ').length - 12); // hiding 12 words keeps the paragraph eligible
-const mapping = { mixed: { a1: mixedAi[0].id, a2: mixedAi[1].id, a3: mixedAi[2].id, h3: hard.id }, mutations: { m1: ai[3].id, m2: ai[4].id, m3: ai[7].id, m4: ai[8].id, m5: ai[0].id, m6: ai[5].id, m7: ai[6].id }, dynamic: { late: ai[2].id }, tight: Object.fromEntries(ai.slice(0, 5).map((s, i) => [`t${i + 1}`, s.id])), busy: { base: ai[1].id, added: ai[0].id } };
+const mapping = { mixed: { a1: mixedAi[0].id, a2: mixedAi[1].id, a3: mixedAi[2].id, h3: hard.id }, mutations: { m1: ai[3].id, m2: ai[4].id, m3: ai[7].id, m4: ai[8].id, m5: ai[0].id, m6: ai[5].id, m7: ai[6].id }, dynamic: { late: ai[2].id }, perf: { ai: ['pa1','pa2','pa3'], human: ['ph1','ph2','ph3'] }, tight: Object.fromEntries(ai.slice(0, 5).map((s, i) => [`t${i + 1}`, s.id])), busy: { base: ai[1].id, added: ai[0].id } };
 writeFileSync(join(here, 'manifest.json'), `${JSON.stringify(mapping, null, 2)}\n`);
 let mut = '<!-- Every AI paragraph is a calibration sample. -->\n';
 mut += aiP('m1', ai[3]) + aiP('m2', ai[4]);
@@ -148,3 +148,75 @@ ${ai.slice(0, 5).map((s, i) => `<p id="t${i + 1}" data-kind="ai">${esc(s.text)}<
 </html>
 `;
 writeFileSync(join(here, 'tight.html'), tight);
+
+// dense.html: zero paragraph margins and justified text, so every paragraph touches the next one.
+// nested.html: the same, with every paragraph the last child of its own wrapper, so nothing below it is a sibling.
+const six = [
+  ['d1', 'ai', mixedAi[0]],
+  ['d2', 'human', sample('austen_pride_and_prejudice')],
+  ['d3', 'ai', mixedAi[1]],
+  ['d4', 'human', sample('bronte_jane_eyre')],
+  ['d5', 'ai', mixedAi[2]],
+  ['d6', 'human', hard],
+];
+const para = (id, kind, s) => `<p id="${id}" data-kind="${kind}">${esc(s.text)}</p>`;
+writeFileSync(
+  join(here, 'dense.html'),
+  `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dense fixture</title>
+<style>
+  body { width: 520px; margin: 8px; font: 15px/1.2 Georgia, serif; }
+  p { margin: 0; padding: 0; text-align: justify; }
+</style>
+</head>
+<body>
+${six.map(([id, kind, s]) => para(id, kind, s)).join('\n')}
+</body>
+</html>
+`,
+);
+writeFileSync(
+  join(here, 'nested.html'),
+  `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nested fixture</title>
+<style>
+  * { margin: 0; padding: 0; }
+  body { width: 520px; margin: 8px; font: 15px/1.2 Georgia, serif; }
+  p { text-align: justify; }
+</style>
+</head>
+<body>
+${six.map(([id, kind, s]) => `<section><div><div>${para(id.replace('d', 'n'), kind, s)}</div></div></section>`).join('\n')}
+</body>
+</html>
+`,
+);
+
+// transform.html: ordinary paragraphs; the tests put transforms on <html> and scroll.
+writeFileSync(
+  join(here, 'transform.html'),
+  page('Transform fixture', '  body { min-height: 2600px; }\n', mixedAi.map((s, i) => aiP(`x${i + 1}`, s)).join('\n') + `<div style="height: 1800px"></div>\n`),
+);
+
+// perf.html: the workload the cold-scan budget is measured against in real use: six paragraphs of 150 to 200 words
+// (about 256 tokens each, the longest the model reads). Rule: the three highest-scoring calibration AI samples of 150 to 200
+// words, and the first three calibration literary passages of 150 to 200 words by id. Fixed, not tuned.
+const longAi = calibration
+  .filter((x) => x.label === 'ai' && x.words >= 150 && x.words <= 200 && logit(score.get(x.id)) >= logit(threshold) + MARGIN)
+  .sort((a, b) => score.get(b.id) - score.get(a.id))
+  .slice(0, 3);
+const longHuman = calibration
+  .filter((x) => x.label === 'human' && x.group === 'literary' && x.words >= 150 && x.words <= 200)
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .slice(0, 3);
+if (longAi.length < 3 || longHuman.length < 3) throw new Error('need 3 AI and 3 human samples of 150 to 200 words for perf.html');
+const perfBody = longAi.map((a, i) => `${human(`ph${i + 1}`, longHuman[i])}\n${aiP(`pa${i + 1}`, a)}`).join('\n');
+writeFileSync(join(here, 'perf.html'), page('Perf fixture', '', perfBody));
+const perfWords = [...longHuman, ...longAi].map((x) => x.words);
+console.log('perf.html:', perfWords.join(' '), 'words;', longHuman.map((x) => x.id).join(', '), '|', longAi.map((x) => x.id).join(', '));

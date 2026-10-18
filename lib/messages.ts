@@ -55,6 +55,8 @@ export interface Stats {
   /** Number of batched render passes so far. Tests use it to check there is no polling. */
   renders: number;
   details?: BlockDetail[];
+  /** The marked blocks (at most 50) with their score and whether the label is drawn. The side panel lists them. */
+  list: { text: string; score: number; label: 'shown' | 'hidden' | 'offscreen' }[];
   /** Boxes drawn on the page. Only with `detail`. Used by tests. */
   marks?: BoxInfo[];
 }

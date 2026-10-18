@@ -1,6 +1,6 @@
 import type { Stats } from '@/lib/messages';
 import { formatThreshold, isSettingsChange, loadSettings, saveSettings, sliderToThreshold, thresholdToSlider } from '@/lib/settings';
-import { SLOP_CSS, SLOP_STYLES, createBox, setBoxScore, type SlopStyle } from '@/lib/slop-ui';
+import { SLOP_CSS, SLOP_STYLES, createBox, formatPercent, setBoxScore, type SlopStyle } from '@/lib/slop-ui';
 
 const enabled = document.querySelector<HTMLInputElement>('#enabled')!;
 const siteDisabled = document.querySelector<HTMLInputElement>('#site-disabled')!;
@@ -11,6 +11,7 @@ const thresholdValue = document.querySelector<HTMLOutputElement>('#threshold-val
 const count = document.querySelector<HTMLElement>('#count')!;
 const status = document.querySelector<HTMLElement>('#status')!;
 const stylesEl = document.querySelector<HTMLElement>('#styles')!;
+const listEl = document.querySelector<HTMLUListElement>('#list')!;
 
 const SAVE_DELAY_MS = 300;
 const SAMPLE = "In today's fast-paced digital landscape, remote work has fundamentally transformed the way teams collaborate and communicate.";
@@ -74,6 +75,7 @@ async function refreshCount(): Promise<void> {
     hostNote.textContent = '';
     siteDisabled.disabled = true;
     count.textContent = 'Not available on this page.';
+    listEl.replaceChildren();
     return;
   }
   host = stats.host;
@@ -86,6 +88,30 @@ async function refreshCount(): Promise<void> {
   } else {
     count.innerHTML = '<span class="off">Marking is off on this tab</span>';
   }
+  renderList(stats.active ? stats.list : []);
+}
+
+/** Every marked block with its percent. Where a label could not be drawn without covering text, this is the only place the percent shows. */
+function renderList(items: Stats['list']): void {
+  listEl.replaceChildren(
+    ...items.map((item) => {
+      const li = document.createElement('li');
+      const pct = document.createElement('span');
+      pct.className = 'pct';
+      pct.textContent = `${formatPercent(item.score)}%`;
+      const txt = document.createElement('span');
+      txt.className = 'txt';
+      txt.textContent = item.text;
+      li.append(pct, txt);
+      if (item.label === 'hidden') {
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = 'No room for the label on the page';
+        li.append(tag);
+      }
+      return li;
+    }),
+  );
 }
 
 function showError(error: unknown): void {
