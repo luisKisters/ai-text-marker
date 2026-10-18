@@ -57,17 +57,17 @@ Single WASM thread, one paragraph per forward pass. The cold scan is the time fr
 
 | Workload | What it is | Cold scan | Budget |
 | --- | --- | --- | --- |
-| `mixed.html` (the integration fixture) | 6 paragraphs, 3 human + 3 AI, at most 85 words each | median of three fresh-profile runs: 2.9 s on the author's Mac; single runs on GitHub runners took 3.9 to 5.5 s | **5 s: this is the workload the budget covers. e2e asserts the median of three fresh-profile runs** (one run on a shared runner is too noisy) |
-| `perf.html` (real-size workload) | 6 paragraphs, 3 human + 3 AI, 150 to 200 words each (about 256 tokens, the longest the model reads) | true cold (first page load in a fresh browser profile: empty caches, model not loaded): **6.3 and 6.5 s** (two runs) on the author's Mac. Earlier runs that reused a loaded model: 5.9 to 7.3 s (Mac), 2.9 and 4.4 s (two GitHub runs) | not asserted, reported (`e2e/artifacts/perf.json`) |
+| `mixed.html` (the integration fixture) | 6 paragraphs, 3 human + 3 AI, at most 85 words each | median of three fresh-profile runs: 2.9 s on the author's Mac, 3.9 s on GitHub runners (two runs); earlier single runs on runners took 3.9 to 5.5 s | **5 s: this is the workload the budget covers. e2e asserts the median of three fresh-profile runs** (one run on a shared runner is too noisy) |
+| `perf.html` (real-size workload) | 6 paragraphs, 3 human + 3 AI, 150 to 200 words each (about 256 tokens, the longest the model reads) | true cold (first page load in a fresh browser profile: empty caches, model not loaded): **6.3 and 6.5 s** (two runs) on the author's Mac and **6.4 and 6.6 s** on two GitHub runs. Earlier runs that reused a loaded model: 5.9 to 7.3 s (Mac), 2.9 and 4.4 s (two GitHub runs) | not asserted, reported (`e2e/artifacts/perf.json`) |
 
-The budget in `PLAN.md` is for `mixed.html`. A real article paragraph is closer to `perf.html`, and that workload exceeds 5 s on the author's Mac (a busy machine, load average about 6). Timing varies a lot between machines and runs. The first box appears after about 2 to 2.5 s because 2 paragraphs go in each request. The cost is the 125M-parameter model: about 1 s per 256-token paragraph in WASM on one thread. Warm scans (scores cached) take well under 1 s. The previous 34 MB model was about twice as fast and could not find modern AI text at all. Real-size performance is not a release blocker for v0.1.0, and it is disclosed here.
+The budget in `PLAN.md` is for `mixed.html`. A real article paragraph is closer to `perf.html`, and that workload exceeds 5 s in a true cold run on the author's Mac (a busy machine, load average about 6) and on GitHub runners. Timing varies a lot between machines and runs. The first box appears after about 2 to 2.5 s because 2 paragraphs go in each request. The cost is the 125M-parameter model: about 1 s per 256-token paragraph in WASM on one thread. Warm scans (scores cached) take well under 1 s. The previous 34 MB model was about twice as fast and could not find modern AI text at all. Real-size performance is not a release blocker for v0.1.0, and it is disclosed here.
 
 **Render cost** (`bench.html`: 1000 one-line paragraphs, three distinct texts, a 2800 x 3800 window, 214 boxes; `renderBench` in `perf.json`). Placing a label needs the text map, which is built in slices of at most 8 ms per frame.
 
 | Case | Per render pass (average, maximum) | Collision work per pass (maximum) |
 | --- | --- | --- |
-| 40 scroll passes | 2.0 ms, 2.6 ms | 0.1 ms |
-| 20 mutations far from every box (the page is mapped again after each) | 7.5 ms, 10.4 ms | 8.1 ms (the budget) |
+| 40 scroll passes | 2.0 ms, 2.6 ms (GitHub runner: 5.9 to 6.1 ms, 13.2 ms) | 0.1 ms |
+| 20 mutations far from every box (the page is mapped again after each) | 7.5 ms, 10.4 ms (GitHub runner: 11.0 ms, 19.8 to 23.4 ms) | 8.1 ms (runner: 8.3 to 11.7 ms) |
 
 After a mutation the labels of all boxes are pending until the map is rebuilt (about 7 ms of work per rebuild here, spread over a few frames; the labels were back 48 ms after the last mutation); the boxes stay. A reviewer measured 414 ms per pass for 200 boxes with the previous design.
 
