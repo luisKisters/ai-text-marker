@@ -28,6 +28,7 @@ This file describes what is built. Where an earlier version of the plan said som
     - global on/off switch
     - "disable on this site" switch (stored in `chrome.storage.local`)
     - count of marked blocks on the current tab
+- Where the browser has no working `chrome.sidePanel` (for example Arc), the background sets `chrome.action.setPopup({ popup: 'sidepanel.html' })` at start-up, so the toolbar icon opens the same page as a popup. The page works at about 360 px.
 - The side panel says "AI-likeness score", not a verdict. The box label says "SLOP" with the same score.
 ## Threshold
 - The default threshold is the lowest threshold with at most 5% human false positives on the calibration set, and nothing else. Validation, modern and web sets are held out and reported at the frozen threshold. `pnpm eval` writes `eval/results.json` and `eval/RESULTS.md`. A unit test checks that the default matches the eval.

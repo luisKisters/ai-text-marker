@@ -13,9 +13,17 @@ Chrome extension (Manifest V3). It scores the visible text on a page with a smal
 3. Open `chrome://extensions` and turn on Developer mode.
 4. Click "Load unpacked" and select the unzipped folder.
 
+### Install in Arc
+
+1. Download and unzip the release as above.
+2. Open `arc://extensions` and turn on Developer mode.
+3. Click "Load unpacked" and select the unzipped folder.
+
+Arc may not implement the Chrome side panel API, so the toolbar icon would do nothing there. The extension checks at start-up: if `chrome.sidePanel` is missing or throws, it sets the toolbar icon to open the same page as a popup (about 360 px wide). Arc may print a warning that the `sidePanel` permission is unknown. It can be ignored.
+
 ## Use
 
-- Click the toolbar icon to open the side panel (Chrome Side Panel). It has:
+- Click the toolbar icon to open the side panel (Chrome Side Panel; a popup with the same page in browsers without one, such as Arc). It has:
     - the marked count for the current tab
     - a style picker with three live preview cards
     - the threshold slider (default 0.99826, on a logit axis)

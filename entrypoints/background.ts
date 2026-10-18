@@ -1,5 +1,6 @@
 import { mark } from '@/lib/perf';
 import { OffscreenHost } from '@/lib/offscreen-host';
+import { setupToolbarPanel, type PanelApi } from '@/lib/panel';
 import type { ScoreRequest, ScoreResponse } from '@/lib/messages';
 
 const OFFSCREEN_PATH = 'offscreen.html';
@@ -46,8 +47,8 @@ async function handleScore({ items }: ScoreRequest): Promise<ScoreResponse> {
 }
 
 export default defineBackground(() => {
-  // The toolbar icon opens the side panel.
-  void chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+  // The toolbar icon opens the side panel, or a popup with the same page where there is no side panel (Arc).
+  void setupToolbarPanel({ sidePanel: (chrome as { sidePanel?: PanelApi['sidePanel'] }).sidePanel, action: chrome.action });
   void chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' });
   chrome.runtime.onMessage.addListener((message: { type?: string; target?: string }, _sender, sendResponse) => {
     if (message.target === 'offscreen') return false;

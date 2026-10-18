@@ -24,6 +24,9 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: var(--ink-800); color: var(--paper); }
+/* Side panel: fluid, up to 480 px. Popup (browsers without a side panel, for example Arc): 360 px. */
+body { max-width: 480px; margin: 0 auto; }
+html.popup body { width: 360px; }
 .panel { display: flex; flex-direction: column; min-height: 100vh; }
 
 .brand { display: flex; align-items: center; gap: 9px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--hair); }
@@ -51,9 +54,10 @@ html, body { margin: 0; min-height: 100%; background: var(--ink-800); color: var
 .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .card-name { font-weight: 600; font-size: 13px; }
 .card-blurb { color: var(--haze); font-size: 11.5px; text-align: right; }
-.preview { position: relative; border-radius: 8px; background: var(--ink-900); padding: 17px 18px 24px; }
+/* The bottom padding is a row for the label, so it never lands on the sample text at any width. */
+.preview { position: relative; border-radius: 8px; background: var(--ink-900); padding: 17px 18px 36px; }
 .preview .sample { position: relative; margin: 0; font: 400 13px/1.5 'Instrument Sans', system-ui, sans-serif; color: var(--paper); }
-.preview .aitm-box { left: 7px; top: 7px; right: 7px; bottom: 11px; width: auto; height: auto; }
+.preview .aitm-box { left: 7px; top: 7px; right: 7px; bottom: 7px; width: auto; height: auto; }
 
 .threshold-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
 .threshold-row label { color: var(--paper); }

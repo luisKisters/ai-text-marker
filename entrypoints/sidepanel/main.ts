@@ -38,6 +38,14 @@ for (const style of SLOP_STYLES) {
 }
 const radios = [...stylesEl.querySelectorAll<HTMLInputElement>('input[name="style"]')];
 
+// With no side panel API the background opens this page as a popup. A popup has no width of its own, so give it one.
+void chrome.runtime
+  .getContexts({ contextTypes: ['POPUP'] })
+  .then((contexts) => {
+    if (contexts.some((c) => c.documentUrl === location.href)) document.documentElement.classList.add('popup');
+  })
+  .catch(() => undefined);
+
 // `?tabId=` lets tests open this page in a normal tab and still target another tab.
 async function targetTabId(): Promise<number | undefined> {
   const param = new URLSearchParams(location.search).get('tabId');

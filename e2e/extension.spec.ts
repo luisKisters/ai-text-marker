@@ -844,6 +844,34 @@ test('20. the toolbar icon opens a side panel, not a popup', async () => {
   expect(manifest.action?.default_popup).toBeUndefined();
   expect(existsSync(join(dist, 'sidepanel.html'))).toBe(true);
   expect(await helper.evaluate(() => chrome.sidePanel.getPanelBehavior())).toEqual({ openPanelOnActionClick: true });
+  // With a working side panel API the fallback popup is not set.
+  expect(await helper.evaluate(() => chrome.action.getPopup({}))).toBe('');
+});
+
+test('20b. the same page works at popup width (the Arc fallback)', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBeGreaterThanOrEqual(1);
+  const panel = await context.newPage();
+  await panel.setViewportSize({ width: 360, height: 700 });
+  await panel.goto(`chrome-extension://${extensionId}/sidepanel.html?tabId=${await tabIdOf(page)}`);
+  await expect(panel.locator('#count')).toContainText('blocks marked');
+  const overflow = () => panel.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth, body: document.body.getBoundingClientRect().width }));
+  // As a side panel at 360 px: no horizontal scroll.
+  const narrow = await overflow();
+  expect(narrow.scroll).toBeLessThanOrEqual(narrow.client);
+  // As a popup (class set by the page when it runs in a popup context): 360 px wide, no horizontal scroll.
+  await panel.evaluate(() => document.documentElement.classList.add('popup'));
+  const popup = await overflow();
+  expect(popup.body).toBe(360);
+  expect(popup.scroll).toBeLessThanOrEqual(popup.client);
+  // Every control is visible and usable at that width.
+  for (const selector of ['#threshold', '#enabled', '#site-disabled', '.card[data-style="slime"]']) {
+    const box = (await panel.locator(selector).boundingBox())!;
+    expect(box.x + box.width, selector).toBeLessThanOrEqual(360);
+  }
+  await shot(panel, 'sidepanel-popup-width.png', true);
+  await panel.close();
+  await page.close();
 });
 
 test('21. no network request leaves localhost or the extension', async () => {
