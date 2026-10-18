@@ -1512,12 +1512,18 @@ test('32. too many rects (not only too many nodes) also releases the map', async
   const page = await openFixture('mixed.html');
   await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
   await waitLabels(page);
-  // 18,000 text nodes of 9 lines each: 162,000 rects, over the cap of 150,000, with fewer than 30,000 nodes.
+  // 17,000 text nodes of exactly 10 lines each (newlines in pre text, so it does not depend on fonts): 170,000 rects, over the
+  // cap of 150,000, with fewer than 30,000 nodes.
   await page.evaluate(() => {
     const bulk = document.createElement('div');
     bulk.id = 'bulk';
-    bulk.style.cssText = 'width:1px;font-size:1px;line-height:1px;word-break:break-all;';
-    for (let i = 0; i < 18_000; i++) bulk.appendChild(document.createElement('i')).textContent = 'a b c d e f g h i j';
+    bulk.style.cssText = 'font-size:1px;line-height:1px;white-space:pre;';
+    for (let i = 0; i < 17_000; i++) {
+      const block = document.createElement('i');
+      block.style.display = 'block';
+      block.textContent = 'a\nb\nc\nd\ne\nf\ng\nh\ni\nj';
+      bulk.appendChild(block);
+    }
     document.body.appendChild(bulk);
   });
   await expect.poll(async () => (await getStats(page, true))!.perf.map.tooLarge, { timeout: 60_000 }).toBe(true);
