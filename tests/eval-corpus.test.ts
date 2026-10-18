@@ -24,12 +24,16 @@ interface Results {
   targetHumanFpr: number;
   calibration: { samples: Scored[] };
   validation: { samples: Scored[] };
+  modern: { aiCount: number; samples: Scored[] };
+  web: { samples: Scored[] };
 }
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8')) as T;
 const calibration = read<Sample[]>('../eval/calibration.json');
 const validation = read<Sample[]>('../eval/validation.json');
 const results = read<Results>('../eval/results.json');
+const modern = read<Sample[]>('../eval/modern.json');
+const web = read<Sample[]>('../eval/web-human.json');
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex');
 
 describe.each([
@@ -65,6 +69,42 @@ describe.each([
         expect(s.source.kind, s.id).toBe('authored');
       }
     }
+  });
+});
+
+describe('modern and web sets (report only)', () => {
+  it('have 180 AI paragraphs from three current chat models, 60 MAGE humans and 60 web humans', () => {
+    const ai = modern.filter((x) => x.label === 'ai');
+    expect(ai).toHaveLength(180);
+    expect(modern.filter((x) => x.label === 'human')).toHaveLength(60);
+    expect(web).toHaveLength(60);
+    const families = new Map<string, number>();
+    for (const x of ai) families.set(String((x as unknown as { family: string }).family), (families.get(String((x as unknown as { family: string }).family)) ?? 0) + 1);
+    expect([...families.entries()].sort()).toEqual([['Claude Haiku 5.5', 60], ['Claude Sonnet 5.5', 60], ['GPT-6.1 Sol', 60]]);
+  });
+
+  it('have text that matches its recorded SHA-256 and at least 40 words', () => {
+    for (const x of [...modern, ...web]) {
+      expect(sha256(x.text), x.id).toBe(x.textSha256);
+      expect(countWords(normalizeText(x.text)), x.id).toBeGreaterThanOrEqual(40);
+    }
+  });
+
+  it('share no text with the calibration or validation sets', () => {
+    const used = new Set([...calibration, ...validation].map((x) => x.text));
+    for (const x of [...modern.filter((m) => m.label === 'human'), ...web]) expect(used.has(x.text), x.id).toBe(false);
+  });
+
+  it('keep the raw model output next to the paragraphs, with matching hashes', () => {
+    const manifest = read<{ rawJsonlSha256: string; modernJsonSha256: string }>('../eval/modern/manifest.json');
+    const raw = readFileSync(new URL('../eval/modern/raw.jsonl', import.meta.url));
+    expect(createHash('sha256').update(raw).digest('hex')).toBe(manifest.rawJsonlSha256);
+    expect(raw.toString('utf8').trim().split('\n')).toHaveLength(180);
+  });
+
+  it('are scored in the results, but never used to choose the threshold', () => {
+    expect(results.modern.samples).toHaveLength(240);
+    expect(results.web.samples).toHaveLength(60);
   });
 });
 

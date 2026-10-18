@@ -1,6 +1,6 @@
 # Eval data
 
-Used by `pnpm eval` (`scripts/eval.mjs`) to choose the default threshold and to check it on held-out data. Results: [`RESULTS.md`](RESULTS.md) and `results.json` (full-precision score for every sample).
+Used by `pnpm eval` (`scripts/eval.mjs`) to choose the default threshold (calibration only) and to check it on held-out data (validation, modern, web). Results: [`RESULTS.md`](RESULTS.md) and `results.json` (full-precision score for every sample).
 
 ## Sets
 
@@ -31,4 +31,13 @@ Every sample has `text`, `textSha256` and a `source` record.
 - MAGE human texts are normalised and short for some sources (stories, reviews, abstracts). Pre-1930 literary prose is the only literary human text.
 - The Claude texts come from one model and one session.
 - 73 / 98 human samples: one false positive is 1.4% / 1.0%. The intervals are wide.
-- Scores come from Node (onnxruntime-node, same int8 weights, same 256-token cut, one text per forward pass). The extension runs the same model on WASM and scores differ in the third decimal.
+- Scores come from Node (onnxruntime-node, same int8 weights, same 256-token cut, one text per forward pass). The extension runs the same model on WASM; the logits differ by a few hundredths.
+
+## Modern and web sets (report only)
+
+Added from the detector benchmark (branch `bench/detectors`). They never choose the threshold.
+
+- `modern.json`: 180 AI paragraphs from current chat models, 60 each from Claude Sonnet 5.5, Claude Haiku 5.5 and GPT-6.1 Sol, written through `claude -p` and `codex exec` (one independent call per paragraph, the same 60 seeds, 7 genres and 80 to 200 word targets for each model, a prompt that asks for natural writing), plus 60 human MAGE paragraphs that are not in calibration or validation. `modern/raw.jsonl` keeps the prompt, the raw output and the SHA-256 of both for every paragraph. `modern/manifest.json` has the CLI versions and the file hashes. Built by `scripts/bench/gen-modern.mjs`; it depends on the CLIs, so use the stored `raw.jsonl` instead of regenerating.
+- `web-human.json`: 60 raw human paragraphs (Yelp reviews, Reddit post bodies, student essays, CNN articles) from the Hugging Face datasets-server, first rows that pass the length filter, no detector score looked at. Built by `scripts/bench/build-web-human.mjs`. It is a second human pool without MAGE's normalisation.
+- Confound: GPT-6.1 Sol writes curly quotes in most paragraphs, and MAGE human text has none. `pnpm eval` also scores the AI text with typographic punctuation folded to ASCII and reports both.
+- Limit: the modern AI text is short, clean and was asked to read naturally. It is not the stock-phrase style of the older Claude samples. This is the hard case for any detector.
