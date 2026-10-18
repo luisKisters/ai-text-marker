@@ -47,7 +47,7 @@ export class Marker {
   private renderFallback = 0;
   private overlay: Overlay;
   private renders = 0;
-  private map = new TextMap();
+  private map = new TextMap(() => this.scheduleRender());
   private retryTimer = 0;
   private suppressed = false;
   private perf = { renderMsTotal: 0, renderMsMax: 0, mapMsTotal: 0, mapMsMax: 0 };
@@ -91,6 +91,7 @@ export class Marker {
     this.resizeObserver.observe(document.body);
     document.addEventListener('fullscreenchange', this.onModalChange);
     this.refreshSuppressed();
+    this.map.invalidate(true);
     // The overlay host lives on <html>, outside the body observer. If the page removes it, rebuild it in one pass.
     // Our own additions of the host are ignored.
     this.hostWatch = new MutationObserver((list) => {
@@ -132,6 +133,7 @@ export class Marker {
     window.removeEventListener('load', this.onLayoutChange, true);
     this.resizeObserver?.disconnect();
     this.hostWatch?.disconnect();
+    this.map.destroy();
     document.removeEventListener('fullscreenchange', this.onModalChange);
     this.capped = false;
     this.cancelRender();
@@ -140,6 +142,13 @@ export class Marker {
 
   setThreshold(threshold: number): void {
     this.threshold = threshold;
+    this.scheduleRender();
+  }
+
+  /** Test hook: behave as if `chrome.dom.openOrClosedShadowRoot` were missing (a browser without it). */
+  setShadowApiMissing(missing: boolean): void {
+    this.map.shadowApiMissing = missing;
+    this.map.invalidate(true);
     this.scheduleRender();
   }
 

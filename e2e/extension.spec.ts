@@ -1533,6 +1533,209 @@ test('32. too many rects (not only too many nodes) also releases the map', async
   await page.close();
 });
 
+test('33. text added later inside an existing shadow root is seen: open, closed and nested, in every style', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  await waitLabels(page);
+  const label = async () => (await boxes(page)).find((b) => b.id === 'a1')!;
+
+  for (const mode of ['open', 'closed', 'nested'] as const) {
+    for (const style of STYLES) {
+      if ((await boxes(page))[0]?.style !== style) await setStyle(page, style);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await waitLabels(page);
+
+      // 1 to 3: an empty fixed host that covers the whole window, with an (empty) shadow root; wait for the text map.
+      await page.evaluate((mode) => {
+        const host = document.createElement('div');
+        host.id = 'shadow-host';
+        host.style.cssText = 'position:fixed;inset:0;width:1100px;height:2200px;pointer-events:none;';
+        document.body.appendChild(host);
+        let target: ShadowRoot;
+        if (mode === 'open') target = host.attachShadow({ mode: 'open' });
+        else if (mode === 'closed') target = host.attachShadow({ mode: 'closed' });
+        else {
+          const outer = host.attachShadow({ mode: 'closed' });
+          const inner = document.createElement('div');
+          outer.appendChild(inner);
+          target = inner.attachShadow({ mode: 'closed' });
+        }
+        (window as unknown as { __root: ShadowRoot }).__root = target;
+      }, mode);
+      await waitLabels(page);
+      const before = await label();
+      expect(before.pos, `${mode} ${style}: a1 has a label before the text arrives`).not.toBe('none');
+      const L = before.labelRect;
+
+      // 4: shadow text appended at the label's position.
+      await page.evaluate((L) => {
+        const root = (window as unknown as { __root: ShadowRoot }).__root;
+        const nodes: Node[] = [];
+        for (let i = 0; i < 3; i++) {
+          const line = document.createElement('div');
+          line.style.cssText = `position:absolute;left:${L.x}px;top:${L.y + i * 18}px;width:${Math.ceil(L.width) + 40}px;white-space:nowrap;font:12px/18px sans-serif;`;
+          line.textContent = 'READ THIS TEXT';
+          root.appendChild(line);
+          nodes.push(line.firstChild!);
+        }
+        (window as unknown as { __trap: Node[] }).__trap = nodes;
+      }, L);
+
+      // 5: wait, then fire a scroll event.
+      await waitLabels(page);
+      await afterNextPass(page, () => page.evaluate(() => window.dispatchEvent(new Event('scroll'))));
+      const rects = await page.evaluate(() =>
+        (window as unknown as { __trap: Node[] }).__trap.map((n) => {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          const r = range.getBoundingClientRect();
+          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+        }),
+      );
+      const note = `${mode} ${style}`;
+      expect(rects.some((r) => intersectsRect(L, r)), `${note}: the new text covers the old label spot`).toBe(true);
+      const now = await label();
+      expect(now.pos, `${note}: label state`).not.toBe('pending');
+      if (now.pos !== 'none') {
+        for (const r of rects) expect(intersectsRect(now.labelRect, r), `${note}: label ${JSON.stringify(now.labelRect)} covers the new shadow text ${JSON.stringify(r)}`).toBe(false);
+      }
+      await page.evaluate(() => document.getElementById('shadow-host')!.remove());
+    }
+  }
+  await page.close();
+});
+
+test('34. a root that cannot be read: a band of the viewport around its host counts as occupied', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  await waitLabels(page);
+  const tab = await tabIdOf(page);
+  const hook = (missing: boolean) =>
+    helper.evaluate(({ tab, missing }) => chrome.tabs.sendMessage(tab, { type: 'test-hook', shadowApiMissing: missing }), { tab, missing });
+  // A custom element with a closed root, and one with an open root, both small and in a corner.
+  await page.evaluate(() => {
+    for (const mode of ['closed', 'open'] as const) {
+      const host = document.createElement(`x-${mode}`);
+      host.id = `x-${mode}`;
+      host.style.cssText = `position:fixed;left:${mode === 'closed' ? 4 : 120}px;top:2px;width:100px;height:20px;`;
+      document.body.appendChild(host);
+      const root = host.attachShadow({ mode });
+      root.innerHTML = `<span style="font:11px/20px sans-serif">${mode} root</span>`;
+    }
+  });
+  await waitLabels(page);
+  let stats = (await getStats(page, true))!;
+  expect(stats.marks!.map((m) => m.pos), 'the API works: both roots are read, the corner roots do not block labels').not.toContain('none');
+
+  // Without chrome.dom.openOrClosedShadowRoot the closed root of a custom element cannot be read.
+  await hook(true);
+  await expect
+    .poll(async () => {
+      const st = await getStats(page, true);
+      return st?.perf.map.state === 'ready' && st.marks!.every((m) => m.pos !== 'pending') ? st.marks!.map((m) => m.pos) : undefined;
+    }, { timeout: 15_000 })
+    .toEqual(['none', 'none', 'none']);
+  stats = (await getStats(page, true))!;
+  expect(stats.list.filter((l) => l.label === 'hidden')).toHaveLength(3);
+  expect(stats.marks!.length, 'the boxes stay').toBe(3);
+
+  // Back to normal: the labels return.
+  await hook(false);
+  await expect
+    .poll(async () => {
+      const st = await getStats(page, true);
+      return st?.perf.map.state === 'ready' && st.marks!.every((m) => m.pos !== 'pending') ? st.marks!.map((m) => m.pos !== 'none') : undefined;
+    }, { timeout: 15_000 })
+    .toEqual([true, true, true]);
+
+  // An open root is still readable without the API: only its text counts, no band.
+  await page.evaluate(() => document.getElementById('x-closed')!.remove());
+  await hook(true);
+  await waitLabels(page);
+  expect((await getStats(page, true))!.marks!.map((m) => m.pos)).not.toContain('none');
+  await hook(false);
+  await page.close();
+});
+
+test('35. 2,000 closed shadow roots: every root is watched, the map slice stays within its budget', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  await waitLabels(page);
+  await getStats(page, false, true); // zero the perf counters
+  await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.id = 'roots';
+    box.style.cssText = 'position:absolute;left:0;top:2000px;width:600px;font:10px/12px sans-serif;';
+    const roots: ShadowRoot[] = [];
+    for (let i = 0; i < 2000; i++) {
+      const host = document.createElement('span');
+      box.appendChild(host);
+      const root = host.attachShadow({ mode: 'closed' });
+      root.innerHTML = `<b>shadow ${i}</b> `;
+      roots.push(root);
+    }
+    (window as unknown as { __roots: ShadowRoot[] }).__roots = roots;
+    document.body.appendChild(box);
+  });
+  await waitLabels(page);
+  await expect.poll(async () => (await getStats(page, true))!.perf.map.observedRoots, { timeout: 30_000 }).toBe(2000);
+  const stats = (await getStats(page, true))!;
+  const report = {
+    roots: 2000,
+    observedRoots: stats.perf.map.observedRoots,
+    mapItems: stats.perf.map.items,
+    maxCollisionWorkMs: Math.round(stats.perf.mapMsMax * 100) / 100,
+    mapBuildMsTotal: stats.perf.map.buildMsTotal,
+    walks: stats.perf.map.walks,
+    budgetMsPerPass: 8,
+  };
+  const file = join(artifacts, 'perf.json');
+  const existing = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>) : {};
+  writeFileSync(file, `${JSON.stringify({ ...existing, shadowRoots2000: report }, null, 2)}\n`);
+  console.log(`SHADOW 2000 roots: ${JSON.stringify(report)}`);
+  expect(report.maxCollisionWorkMs).toBeLessThan(15);
+  expect(stats.marks!.every((m) => m.pos !== 'toolarge')).toBe(true);
+  // A change inside one of them maps the page again.
+  const walksBefore = stats.perf.map.walks;
+  await page.evaluate(() => (window as unknown as { __roots: ShadowRoot[] }).__roots[1000]!.appendChild(document.createTextNode(' changed later')));
+  await expect.poll(async () => (await getStats(page, true))!.perf.map.walks, { timeout: 10_000 }).toBeGreaterThan(walksBefore);
+  await waitLabels(page);
+  await page.close();
+});
+
+test('36. past the cap of observed roots, the hosts of the further roots count as occupied', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  await waitLabels(page);
+  await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.id = 'roots';
+    box.style.cssText = 'position:absolute;left:0;top:4px;width:60px;height:10px;overflow:visible;font:1px/1px sans-serif;';
+    for (let i = 0; i < 5100; i++) {
+      const host = document.createElement('span');
+      box.appendChild(host);
+      host.attachShadow({ mode: 'closed' }).innerHTML = '<i>x</i>';
+    }
+    document.body.appendChild(box);
+  });
+  await expect.poll(async () => (await getStats(page, true))!.perf.map.observedRoots, { timeout: 60_000 }).toBe(5000);
+  await waitLabels(page);
+  const stats = (await getStats(page, true))!;
+  expect(stats.perf.map.observedRoots).toBe(5000);
+  // The 100 hosts past the cap are not watched, so their band blocks every label near them.
+  expect(stats.marks!.map((m) => m.pos)).toEqual(['none', 'none', 'none']);
+  expect(stats.list.filter((l) => l.label === 'hidden')).toHaveLength(3);
+  // Under the cap again: the labels return.
+  await page.evaluate(() => document.getElementById('roots')!.remove());
+  await expect
+    .poll(async () => {
+      const st = await getStats(page, true);
+      return st?.perf.map.state === 'ready' && st.marks!.every((m) => m.pos !== 'pending') ? st.marks!.map((m) => m.pos !== 'none') : undefined;
+    }, { timeout: 30_000 })
+    .toEqual([true, true, true]);
+  await page.close();
+});
+
 test('21. no network request leaves localhost or the extension', async () => {
   // Positive control: a request from an extension page must show up in the log with the extension as initiator.
   await helper.evaluate((url) => fetch(url, { mode: 'no-cors' }).catch(() => undefined), `${origin}/control.html`);

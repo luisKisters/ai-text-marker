@@ -30,6 +30,16 @@ interface Item {
   band?: boolean;
 }
 
+/** Shadow roots watched for changes. Beyond this, the hosts of further roots count as occupied over their whole extent. */
+export const MAX_OBSERVED_ROOTS = 5000;
+const SHADOW_OBSERVER_OPTIONS: MutationObserverInit = {
+  childList: true,
+  subtree: true,
+  characterData: true,
+  attributes: true,
+  attributeFilter: ['class', 'style', 'hidden', 'open'],
+};
+
 export interface MapInfo {
   state: 'walking' | 'measuring' | 'ready';
   items: number;
@@ -38,19 +48,10 @@ export interface MapInfo {
   walks: number;
   measures: number;
   buildMsTotal: number;
+  observedRoots: number;
 }
 
 const intersects = (a: Rect, b: Rect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-
-/**
- * The shadow root of an element, open or closed (`chrome.dom.openOrClosedShadowRoot` works in content scripts). Without that
- * API only open roots are readable, and any custom element could hide a closed one: `unreadable`.
- */
-function shadowOf(el: Element): { root: ShadowRoot | null; unreadable: boolean } {
-  const dom = (globalThis as unknown as { chrome?: { dom?: { openOrClosedShadowRoot?: (e: Element) => ShadowRoot | null } } }).chrome?.dom;
-  if (dom?.openOrClosedShadowRoot) return { root: dom.openOrClosedShadowRoot(el), unreadable: false };
-  return { root: el.shadowRoot, unreadable: !el.shadowRoot && el.tagName.includes('-') };
-}
 
 /** Generated text (::before, ::after) is not in the DOM. Treat any element that has some as unreadable. */
 function hasGeneratedContent(el: Element): boolean {
@@ -68,6 +69,17 @@ function isScroller(el: Element, cs: CSSStyleDeclaration): boolean {
 }
 
 export class TextMap {
+  /**
+   * Watches shadow roots, which the page-level observer cannot see into. `onChange` runs when one of them changes (the
+   * marker draws again; the map is already marked dirty).
+   */
+  constructor(private readonly onChange: () => void = () => undefined) {}
+
+  /** Test hook: pretend `chrome.dom.openOrClosedShadowRoot` does not exist, as in a browser that lacks it. */
+  shadowApiMissing = false;
+  private observers = new Map<ShadowRoot, MutationObserver>();
+  private seenRoots = new Set<ShadowRoot>();
+
   private items: Item[] = [];
   private staticItems: Item[] = [];
   private dynamicItems: Item[] = [];
@@ -148,6 +160,8 @@ export class TextMap {
     this.stack = null;
     this.flags = new WeakMap();
     this.rectCount = 0;
+    this.disconnectAll();
+    this.seenRoots.clear();
     this.state = 'ready';
     this.retryAfter = performance.now() + TOO_LARGE_COOLDOWN_MS;
     this.epoch++;
@@ -162,6 +176,7 @@ export class TextMap {
       walks: this.walks,
       measures: this.measures,
       buildMsTotal: Math.round(this.buildMsTotal * 10) / 10,
+      observedRoots: this.observers.size,
     };
   }
 
@@ -211,6 +226,53 @@ export class TextMap {
 
   // --- walking ---------------------------------------------------------------
 
+  /**
+   * The shadow root of an element, open or closed (`chrome.dom.openOrClosedShadowRoot` works in content scripts). Without that
+   * API only open roots are readable, and any custom element could hide a closed one: `unreadable`.
+   */
+  private shadowOf(el: Element): { root: ShadowRoot | null; unreadable: boolean } {
+    const dom = this.shadowApiMissing
+      ? undefined
+      : (globalThis as unknown as { chrome?: { dom?: { openOrClosedShadowRoot?: (e: Element) => ShadowRoot | null } } }).chrome?.dom;
+    if (dom?.openOrClosedShadowRoot) return { root: dom.openOrClosedShadowRoot(el), unreadable: false };
+    return { root: el.shadowRoot, unreadable: !el.shadowRoot && el.tagName.includes('-') };
+  }
+
+  /** Starts watching a shadow root. False when the cap is reached: the caller must then treat the host as occupied. */
+  private observe(root: ShadowRoot): boolean {
+    this.seenRoots.add(root);
+    if (this.observers.has(root)) return true;
+    if (this.observers.size >= MAX_OBSERVED_ROOTS) return false;
+    const observer = new MutationObserver(() => {
+      this.invalidate(true);
+      this.onChange();
+    });
+    observer.observe(root, SHADOW_OBSERVER_OPTIONS);
+    this.observers.set(root, observer);
+    return true;
+  }
+
+  /** After a full walk: stop watching roots that are gone (their host was removed). */
+  private pruneObservers(): void {
+    for (const [root, observer] of this.observers) {
+      if (!this.seenRoots.has(root)) {
+        observer.disconnect();
+        this.observers.delete(root);
+      }
+    }
+  }
+
+  private disconnectAll(): void {
+    for (const observer of this.observers.values()) observer.disconnect();
+    this.observers.clear();
+  }
+
+  /** The marker stopped: release every observer. */
+  destroy(): void {
+    this.disconnectAll();
+    this.seenRoots.clear();
+  }
+
   private makeWalker(root: Node): TreeWalker {
     return document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode: (node) => {
@@ -226,6 +288,7 @@ export class TextMap {
     this.walks++;
     this.items = [];
     this.tooLarge = false;
+    this.seenRoots = new Set();
     this.flags = new WeakMap();
     this.rootTransformed = [document.documentElement, document.body].some((el) => getComputedStyle(el).transform !== 'none');
     this.stack = [{ walker: this.makeWalker(document.body), rootDynamic: false }];
@@ -253,10 +316,12 @@ export class TextMap {
         const dynamic = parentDynamic || cs.position === 'fixed' || cs.position === 'sticky' || isScroller(el, cs);
         this.flags.set(el, dynamic);
         if (OPAQUE_TAGS.has(el.tagName) || hasGeneratedContent(el)) this.items.push({ node: el, opaque: true, dynamic });
-        const { root, unreadable } = shadowOf(el);
-        // Walk into the shadow tree: its text can overflow the host (a 1 px host, absolutely positioned lines).
-        if (root) stack.push({ walker: this.makeWalker(root), rootDynamic: dynamic });
-        else if (unreadable) this.items.push({ node: el, opaque: true, dynamic: true, band: true });
+        const { root, unreadable } = this.shadowOf(el);
+        // Walk into the shadow tree: its text can overflow the host (a 1 px host, absolutely positioned lines). The root is
+        // watched too: the page-level observer does not see text added to it later. Past the cap, or if the root cannot
+        // be read, a band of the viewport around the host counts as occupied.
+        if (root && this.observe(root)) stack.push({ walker: this.makeWalker(root), rootDynamic: dynamic });
+        else if (root || unreadable) this.items.push({ node: el, opaque: true, dynamic: true, band: true });
       }
       if (this.items.length > MAX_ITEMS) {
         // Too large to map within a sensible budget: every spot counts as occupied, and the storage is released.
@@ -266,6 +331,7 @@ export class TextMap {
       if ((++n & 31) === 0 && performance.now() > deadline) return;
     }
     this.stack = null;
+    this.pruneObservers();
     this.dynamicItems = this.rootTransformed ? this.items : this.items.filter((i) => i.dynamic);
     this.staticItems = this.rootTransformed ? [] : this.items.filter((i) => !i.dynamic);
     this.state = 'measuring';

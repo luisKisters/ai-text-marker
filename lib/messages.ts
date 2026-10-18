@@ -63,12 +63,18 @@ export interface Stats {
     renderMsMax: number;
     mapMsTotal: number;
     mapMsMax: number;
-    map: { state: string; items: number; dynamicItems: number; tooLarge: boolean; walks: number; measures: number; buildMsTotal: number };
+    map: { state: string; items: number; dynamicItems: number; tooLarge: boolean; walks: number; measures: number; buildMsTotal: number; observedRoots: number };
   };
   /** The marked blocks (at most 50) with their score and whether the label is drawn. The side panel lists them. */
   list: { text: string; score: number; label: 'shown' | 'hidden' | 'pending' | 'toolarge' | 'offscreen' }[];
   /** Boxes drawn on the page. Only with `detail`. Used by tests. */
   marks?: BoxInfo[];
+}
+
+/** test hook -> content script */
+export interface TestHookRequest {
+  type: 'test-hook';
+  shadowApiMissing?: boolean;
 }
 
 /** test hook -> background */
