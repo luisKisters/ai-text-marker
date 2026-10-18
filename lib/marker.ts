@@ -24,6 +24,8 @@ interface Entry {
   score?: number;
   visible: boolean;
   queued: boolean;
+  /** In a scoring request right now: do not queue it again. */
+  sending?: boolean;
   attempts: number;
 }
 
@@ -291,7 +293,7 @@ export class Marker {
   // --- scoring -------------------------------------------------------------
 
   private enqueue(record: Entry): void {
-    if (record.queued) return;
+    if (record.queued || record.sending) return;
     record.queued = true;
     this.pending.push(record);
     this.scheduleDrain();
@@ -317,9 +319,11 @@ export class Marker {
       else batch.push(record);
     }
     if (batch.length === 0) {
+      this.markIfDrained();
       this.scheduleDrain();
       return;
     }
+    for (const record of batch) record.sending = true;
     const items: ScoreItem[] = [];
     const seen = new Set<string>();
     for (const record of batch) {
@@ -349,9 +353,15 @@ export class Marker {
       }
     } finally {
       this.inFlight = false;
-      if (this.pending.length === 0) mark('content-scan-complete');
+      for (const record of batch) record.sending = false;
+      this.markIfDrained();
       this.scheduleDrain();
     }
+  }
+
+  /** Perf mark for tests and timing: the scoring queue is empty and nothing is in flight. */
+  private markIfDrained(): void {
+    if (!this.inFlight && this.pending.length === 0 && this.scoredCount > 0) mark('content-scan-complete');
   }
 
   private apply(record: Entry, score: number): void {
