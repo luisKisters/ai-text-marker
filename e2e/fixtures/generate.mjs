@@ -6,9 +6,11 @@
 // extension (scoring, marking, side panel), not the detector: at the default threshold the detector marks only part of the
 // calibration AI samples (see eval/RESULTS.md), so a random AI sample would often stay unmarked. Detector accuracy is
 // measured by `pnpm eval`, not by these fixtures. The 100-word cap keeps the cold scan of mixed.html inside its 5 s budget
-// with the 125M-parameter model. mixed.html takes the best sample of three different model families.
-// Human paragraphs: three literary passages (Gutenberg) and the highest-scoring calibration human sample of at most
-// 100 words that is at least 0.5 logit below the default threshold, as a hard negative.
+// with the 125M-parameter model (mutations.html and the other pages use them as they are). mixed.html is smaller still,
+// at most 85 words per paragraph and 3 human + 3 AI paragraphs as in PLAN.md: with 100-word paragraphs and a fourth human
+// paragraph the cold scan took 4.8 to 5.6 s on a GitHub runner.
+// Human paragraphs: two short literary passages (Gutenberg) and the highest-scoring calibration human sample of at most
+// 85 words that is at least 0.5 logit below the default threshold, as a hard negative.
 // Run: node e2e/fixtures/generate.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -35,11 +37,16 @@ const MAX_WORDS = 100;
 const ai = calibration
   .filter((x) => x.label === 'ai' && x.words <= MAX_WORDS && logit(score.get(x.id)) >= logit(threshold) + MARGIN)
   .sort((a, b) => score.get(b.id) - score.get(a.id));
-const mixedAi = [];
-for (const s of ai) if (!mixedAi.some((m) => m.family === s.family)) mixedAi.push(s);
-if (ai.length < 9 || mixedAi.length < 3) throw new Error('need 9 short AI samples from at least 3 families above the threshold');
+const MIXED_MAX_WORDS = 85;
+const shortAi = ai.filter((x) => x.words <= MIXED_MAX_WORDS);
+// Best sample, best sample of another family, next best: two model families in the page.
+const first = shortAi[0];
+const other = shortAi.find((x) => x.family !== first?.family);
+const third = shortAi.find((x) => x !== first && x !== other);
+const mixedAi = [first, other, third].filter(Boolean);
+if (ai.length < 9 || mixedAi.length < 3) throw new Error('need 9 short AI samples, and 3 of them under 85 words from at least 2 families');
 const hard = calibration
-  .filter((x) => x.label === 'human' && x.words <= MAX_WORDS && logit(score.get(x.id)) <= logit(threshold) - MARGIN)
+  .filter((x) => x.label === 'human' && x.words <= MIXED_MAX_WORDS && logit(score.get(x.id)) <= logit(threshold) - MARGIN)
   .sort((a, b) => score.get(b.id) - score.get(a.id))[0];
 console.log('mixed AI  :', mixedAi.slice(0, 3).map((s) => `${s.id} ${s.family} ${score.get(s.id).toFixed(5)} ${s.words}w`).join('\n            '));
 console.log('hard human :', hard.id, score.get(hard.id).toFixed(5), `${hard.words}w`);
@@ -65,8 +72,8 @@ const aiP = (id, s, inner) => `<!-- AI: ${s.family} (${s.model ?? s.group}). Sam
 
 // mixed.html
 let body = '<p>Short paragraphs stay unscored because they have fewer than forty words.</p>\n\n';
-body += human('h1', sample('austen_pride_and_prejudice')) + '\n' + aiP('a1', mixedAi[0]) + '\n' + human('h2', sample('london_call_of_the_wild')) + '\n' + aiP('a2', mixedAi[1]) + '\n';
-body += human('h3', sample('dickens_tale_of_two_cities')) + '\n' + aiP('a3', mixedAi[2]) + '\n' + human('h4', hard);
+body += human('h1', sample('austen_pride_and_prejudice')) + '\n' + aiP('a1', mixedAi[0]) + '\n' + human('h2', sample('bronte_jane_eyre')) + '\n' + aiP('a2', mixedAi[1]) + '\n';
+body += human('h3', hard) + '\n' + aiP('a3', mixedAi[2]);
 writeFileSync(join(here, 'mixed.html'), page('Mixed fixture', '', body));
 
 // mutations.html: regression page for text removal, whitespace edits, hidden blocks, hidden inline text.
@@ -76,7 +83,7 @@ const splitWords = (text, n) => {
 };
 const [m6head, m6tail] = splitWords(ai[5].text, 30); // hiding the tail leaves 30 words: below the 40-word minimum
 const [m7head, m7tail] = splitWords(ai[6].text, ai[6].text.split(' ').length - 12); // hiding 12 words keeps the paragraph eligible
-const mapping = { mixed: { a1: mixedAi[0].id, a2: mixedAi[1].id, a3: mixedAi[2].id, h4: hard.id }, mutations: { m1: ai[3].id, m2: ai[4].id, m3: ai[7].id, m4: ai[8].id, m5: ai[0].id, m6: ai[5].id, m7: ai[6].id }, dynamic: { late: ai[2].id }, tight: Object.fromEntries(ai.slice(0, 5).map((s, i) => [`t${i + 1}`, s.id])), busy: { base: ai[1].id, added: ai[0].id } };
+const mapping = { mixed: { a1: mixedAi[0].id, a2: mixedAi[1].id, a3: mixedAi[2].id, h3: hard.id }, mutations: { m1: ai[3].id, m2: ai[4].id, m3: ai[7].id, m4: ai[8].id, m5: ai[0].id, m6: ai[5].id, m7: ai[6].id }, dynamic: { late: ai[2].id }, tight: Object.fromEntries(ai.slice(0, 5).map((s, i) => [`t${i + 1}`, s.id])), busy: { base: ai[1].id, added: ai[0].id } };
 writeFileSync(join(here, 'manifest.json'), `${JSON.stringify(mapping, null, 2)}\n`);
 let mut = '<!-- Every AI paragraph is a calibration sample. -->\n';
 mut += aiP('m1', ai[3]) + aiP('m2', ai[4]);

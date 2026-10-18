@@ -5,7 +5,8 @@ import { Overlay, type BoxRequest } from './overlay';
 import type { SlopStyle } from './slop-ui';
 import { countWords, hashText } from './text';
 
-const BATCH = 4;
+/** Blocks per scoring request. Small, so the first box appears after the first paragraph, not after the fourth. */
+const BATCH = 2;
 const VIEWPORT_MARGIN = 100;
 const MUTATION_DEBOUNCE_MS = 500;
 /** Longest a pending change waits, however often the page keeps mutating (animations, tickers). */

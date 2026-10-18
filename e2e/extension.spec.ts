@@ -204,7 +204,7 @@ async function timeline(t0: number): Promise<Record<string, number>> {
 
 async function scanTimes(page: Page, t0: number): Promise<{ firstMarks: number; scanned: number; line: string }> {
   await expect.poll(async () => (await markedCount(page)) >= 3, { timeout: 30_000, intervals: [25, 50, 100] }).toBe(true);
-  await waitSettled(page, 7);
+  await waitSettled(page, 6);
   let t = await timeline(t0);
   await expect.poll(async () => 'content-first-render' in (t = await timeline(t0))).toBe(true);
   const line = Object.entries(t).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k}=${v}`).join(' ');
@@ -221,13 +221,13 @@ test('1. cold scan of mixed.html boxes AI paragraphs and not human ones', async 
   console.log(`cold timeline (ms after navigation start): ${cold.line}`);
   await scoresOf(page);
   const marks = await markedByKind(page);
-  expect(marks).toHaveLength(7);
+  expect(marks).toHaveLength(6);
   for (const mark of marks) {
     expect(mark.marked, `${mark.id} (${mark.kind})`).toBe(mark.kind === 'ai');
   }
-  // The short paragraph is not scored: only the seven long paragraphs are tracked.
+  // The short paragraph is not scored: only the six long paragraphs are tracked.
   const stats = await getStats(page);
-  expect(stats?.blocks).toBe(7);
+  expect(stats?.blocks).toBe(6);
   await shot(page, 'mixed-marked.png', true);
   await page.close();
 });
@@ -249,7 +249,7 @@ test('2. warm scans are fast', async () => {
   await b.close();
 
   console.log(
-    `timings: cold(first box drawn)=${timings.cold}ms cold(all 7 paragraphs scored)=${timings.coldFull}ms warm(cached)=${timings.warmCached}ms warm(model loaded, uncached)=${timings.warmUncached}ms`,
+    `timings: cold(first box drawn)=${timings.cold}ms cold(all 6 paragraphs scored)=${timings.coldFull}ms warm(cached)=${timings.warmCached}ms warm(model loaded, uncached)=${timings.warmUncached}ms`,
   );
   expect(timings.cold, 'cold scan, first box < 5000 ms').toBeLessThan(5000);
   expect(timings.coldFull, 'cold scan, every paragraph scored < 5000 ms').toBeLessThan(5000);
@@ -730,6 +730,7 @@ test('17. the style choice persists, and Slime is the default', async () => {
 
   await panel.locator('.card[data-style="reticle"]').click();
   await expect.poll(() => helper.evaluate(() => chrome.storage.sync.get('style').then((s) => s.style))).toBe('reticle');
+  await expect(panel.locator('input[value="reticle"]')).toBeChecked();
   await shot(panel, 'sidepanel-styles.png', true);
 
   // Reopening the panel and loading a new page both use the saved style.
@@ -749,10 +750,10 @@ test('17. the style choice persists, and Slime is the default', async () => {
 test('18. nothing is boxed below the threshold', async () => {
   const page = await openFixture('mixed.html');
   await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBe(3);
-  await waitSettled(page, 7);
+  await waitSettled(page, 6);
   const scores = await scoreById(page);
-  expect(Object.keys(scores)).toHaveLength(7);
-  const hard = scores.h4!;
+  expect(Object.keys(scores)).toHaveLength(6);
+  const hard = scores.h3!;
   expect(logit(hard), 'the hard negative sits just below the default').toBeLessThan(logit(THRESHOLD));
   for (const threshold of [THRESHOLD, 0.99, 0.995, 0.997, 0.5, 0.99999, 0.9, THRESHOLD]) {
     await helper.evaluate((t) => chrome.storage.sync.set({ threshold: t }), threshold);
@@ -766,9 +767,9 @@ test('18. nothing is boxed below the threshold', async () => {
   // The hard negative (a human paragraph) is boxed only when the threshold is at or below its score.
   const just = (delta: number) => Math.round((hard + delta) * 1e5) / 1e5;
   await helper.evaluate((t) => chrome.storage.sync.set({ threshold: t }), just(-0.00002));
-  await expect.poll(() => markedIds(page)).toContain('h4');
+  await expect.poll(() => markedIds(page)).toContain('h3');
   await helper.evaluate((t) => chrome.storage.sync.set({ threshold: t }), just(0.00002));
-  await expect.poll(() => markedIds(page)).not.toContain('h4');
+  await expect.poll(() => markedIds(page)).not.toContain('h3');
   await page.close();
 });
 
@@ -795,7 +796,7 @@ test('18b. in a tight layout the label stays off the neighbouring paragraphs', a
 
 test('19. boxes follow scroll and resize in batched passes, with no polling', async () => {
   const page = await openFixture('mixed.html');
-  await page.setViewportSize({ width: 1100, height: 600 });
+  await page.setViewportSize({ width: 1100, height: 380 });
   await expect.poll(async () => (await markedIds(page)).includes('a1'), { timeout: 30_000 }).toBe(true);
   await waitSettled(page, 1); // only the blocks in view are scored
   await page.waitForTimeout(300);

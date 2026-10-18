@@ -32,7 +32,7 @@ Chrome extension (Manifest V3). It scores the visible text on a page with a smal
 - Only text blocks with 40 words or more that are in or near the viewport are scored (`IntersectionObserver`). A debounced `MutationObserver` picks up new content.
 - Scores are cached by text hash for the browser session.
 - Boxes are repositioned only on scroll, resize, load and DOM mutation, in one batched `requestAnimationFrame` pass that reads all rects first and writes once. There is no per-frame polling: an idle page does no render passes.
-- Inference runs in an offscreen document: ONNX Runtime Web (WASM, one thread), up to 4 blocks per request, one text per forward pass, started from `requestIdleCallback`. The offscreen document closes after 60 s without work.
+- Inference runs in an offscreen document: ONNX Runtime Web (WASM, one thread), up to 2 blocks per request (the first box appears after the first paragraph), one text per forward pass, started from `requestIdleCallback`. The offscreen document closes after 60 s without work.
 - Text is cut to the first 256 tokens. One paragraph takes about 0.5 s of one CPU thread in WASM (about 0.25 s with the previous 34 MB model); the offscreen document closes when idle.
 
 ## Privacy
