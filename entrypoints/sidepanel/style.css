@@ -26,7 +26,7 @@
 html, body { margin: 0; min-height: 100%; background: var(--ink-800); color: var(--paper); }
 /* Side panel: fluid, up to 480 px. Popup (browsers without a side panel, for example Arc): 360 px. */
 body { max-width: 480px; margin: 0 auto; }
-html.popup body { width: 360px; }
+html.popup { max-width: 360px; }
 .panel { display: flex; flex-direction: column; min-height: 100vh; }
 
 .brand { display: flex; align-items: center; gap: 9px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--hair); }

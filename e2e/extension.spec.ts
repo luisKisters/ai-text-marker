@@ -858,12 +858,16 @@ test('20b. the same page works at popup width (the Arc fallback)', async () => {
   const overflow = () => panel.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth, body: document.body.getBoundingClientRect().width }));
   // As a side panel at 360 px: no horizontal scroll.
   const narrow = await overflow();
-  expect(narrow.scroll).toBeLessThanOrEqual(narrow.client);
+  expect(narrow.scroll).toBeLessThanOrEqual(narrow.client); // client is smaller than 360 where scrollbars take space
   // As a popup (class set by the page when it runs in a popup context): 360 px wide, no horizontal scroll.
   await panel.evaluate(() => document.documentElement.classList.add('popup'));
   const popup = await overflow();
-  expect(popup.body).toBe(360);
+  expect(popup.body).toBeLessThanOrEqual(360);
   expect(popup.scroll).toBeLessThanOrEqual(popup.client);
+  // In a wider window (a popup has no width of its own) the page takes exactly 360 px.
+  await panel.setViewportSize({ width: 700, height: 700 });
+  expect(await panel.evaluate(() => document.documentElement.getBoundingClientRect().width)).toBe(360);
+  await panel.setViewportSize({ width: 360, height: 700 });
   // Every control is visible and usable at that width.
   for (const selector of ['#threshold', '#enabled', '#site-disabled', '.card[data-style="slime"]']) {
     const box = (await panel.locator(selector).boundingBox())!;
