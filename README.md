@@ -52,10 +52,10 @@ Single WASM thread, one paragraph per forward pass. The cold scan is the time fr
 
 | Workload | What it is | Cold scan | Budget |
 | --- | --- | --- | --- |
-| `mixed.html` (the integration fixture) | 6 paragraphs, 3 human + 3 AI, at most 85 words each | about 3 s on a fast Mac, 3.9 to 4.7 s on GitHub runners | **5 s: this is the workload the budget covers and e2e asserts** |
-| `perf.html` (real-size workload) | 6 paragraphs, 3 human + 3 AI, 150 to 200 words each (about 256 tokens, the longest the model reads) | see below | not asserted, reported |
+| `mixed.html` (the integration fixture) | 6 paragraphs, 3 human + 3 AI, at most 85 words each | 2.9 to 3.0 s on the author's Mac, 3.9 to 4.7 s on GitHub runners | **5 s: this is the workload the budget covers and e2e asserts** |
+| `perf.html` (real-size workload) | 6 paragraphs, 3 human + 3 AI, 150 to 200 words each (about 256 tokens, the longest the model reads) | 5.9 to 7.3 s on the author's Mac (five runs, system load average about 6), 2.9 and 4.4 s on two GitHub runs | not asserted, reported |
 
-The budget in `PLAN.md` is for `mixed.html`. A real article paragraph is closer to `perf.html`: that workload exceeds 5 s (about 5.9 s on a fast Mac; the CI number is in the e2e log and in `e2e/artifacts/perf.json`). The first box appears after about 2 s because 2 paragraphs go in each request. The cost is the 125M-parameter model: about 1 s per 256-token paragraph in WASM on one thread. Warm scans (scores cached) take well under 1 s. The previous 34 MB model was about twice as fast and could not find modern AI text at all.
+The budget in `PLAN.md` is for `mixed.html`. A real article paragraph is closer to `perf.html`: that workload exceeded 5 s in every run on the author's (busy) Mac and was under 5 s on two CI runs. Timing varies a lot between machines and runs, so treat 5 s as a coin flip for real-size paragraphs. The numbers of each run are printed by the e2e test and stored in `e2e/artifacts/perf.json`. The first box appears after about 2 s because 2 paragraphs go in each request. The cost is the 125M-parameter model: about 1 s per 256-token paragraph in WASM on one thread. Warm scans (scores cached) take well under 1 s. The previous 34 MB model was about twice as fast and could not find modern AI text at all.
 
 ## Privacy
 
