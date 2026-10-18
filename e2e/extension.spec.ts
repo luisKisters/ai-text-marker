@@ -206,7 +206,8 @@ async function scanTimes(page: Page, t0: number): Promise<{ firstMarks: number; 
   await expect.poll(async () => (await markedCount(page)) >= 3, { timeout: 30_000, intervals: [25, 50, 100] }).toBe(true);
   await waitSettled(page, 6);
   let t = await timeline(t0);
-  await expect.poll(async () => 'content-first-render' in (t = await timeline(t0))).toBe(true);
+  // The marks are written to storage asynchronously: wait for both.
+  await expect.poll(async () => 'content-first-render' in (t = await timeline(t0)) && 'content-scan-complete' in t).toBe(true);
   const line = Object.entries(t).sort((a, b) => a[1] - b[1]).map(([k, v]) => `${k}=${v}`).join(' ');
   return { firstMarks: t['content-first-render']!, scanned: t['content-scan-complete']!, line };
 }
