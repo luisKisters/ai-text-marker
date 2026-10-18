@@ -1,0 +1,1022 @@
+[
+  {
+    "id": "web-yelp-r0",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 93,
+    "text": "dr. goldberg offers everything i look for in a general practitioner. he's nice and easy to talk to without being patronizing; he's always on time in seeing his patients; he's affiliated with a top-notch hospital (nyu) which my parents have explained to me is very important in case something happens and you need surgery; and you can get referrals to see specialists without having to see him first. really, what more do you need? i'm sitting here trying to think of any complaints i have about him, but i'm really drawing a blank.",
+    "textSha256": "e936927c32c5eea96fdbc1bb211a15dce4063e0289fc410ca526306d5ac94b07",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 0
+    }
+  },
+  {
+    "id": "web-yelp-r1",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 115,
+    "text": "Unfortunately, the frustration of being Dr. Goldberg's patient is a repeat of the experience I've had with so many other doctors in NYC -- good doctor, terrible staff. It seems that his staff simply never answers the phone. It usually takes 2 hours of repeated calling to get an answer. Who has time for that or wants to deal with it? I have run into this problem with many other doctors and I just don't get it. You have office workers, you have patients with medical needs, why isn't anyone answering the phone? It's incomprehensible and not work the aggravation. It's with regret that I feel that I have to give Dr. Goldberg 2 stars.",
+    "textSha256": "364fd56502ad8f236d8c7a56ad283ae5d1b5cebaf3f9a0d0d626b59152b36884",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 1
+    }
+  },
+  {
+    "id": "web-yelp-r2",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 97,
+    "text": "Been going to Dr. Goldberg for over 10 years. I think I was one of his 1st patients when he started at MHMG. He's been great over the years and is really all about the big picture. It is because of him, not my now former gyn Dr. Markoff, that I found out I have fibroids. He explores all options with you and is very patient and understanding. He doesn't judge and asks all the right questions. Very thorough and wants to be kept in the loop on every aspect of your medical health and your life.",
+    "textSha256": "bfb6ce5e895f977743250222bfa79c169487b30cc7169d8428d28844f2d0616e",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 2
+    }
+  },
+  {
+    "id": "web-yelp-r4",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 184,
+    "text": "I don't know what Dr. Goldberg was like before moving to Arizona, but let me tell you, STAY AWAY from this doctor and this office. I was going to Dr. Johnson before he left and Goldberg took over when Johnson left. He is not a caring doctor. He is only interested in the co-pay and having you come in for medication refills every month. He will not give refills and could less about patients's financial situations. Trying to get your 90 days mail away pharmacy prescriptions through this guy is a joke. And to make matters even worse, his office staff is incompetent. 90% of the time when you call the office, they'll put you through to a voice mail, that NO ONE ever answers or returns your call. Both my adult children and husband have decided to leave this practice after experiencing such frustration. The entire office has an attitude like they are doing you a favor. Give me a break! Stay away from this doc and the practice. You deserve better and they will not be there when you really need them.",
+    "textSha256": "bbc48505992c7d72dd77349481c2a432d2d4dea0232c0aebedcc4937efb9d889",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 4
+    }
+  },
+  {
+    "id": "web-yelp-r5",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 62,
+    "text": "Top notch doctor in a top notch practice. Can't say I am surprised when I was referred to him by another doctor who I think is wonderful and because he went to one of the best medical schools in the country. It is really easy to get an appointment. There is minimal wait to be seen and his bedside manner is great.",
+    "textSha256": "f0e890d57fcfef3dcdc79aa858d21a6c48b6d987fafba3653e66f997e2d6fe95",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 5
+    }
+  },
+  {
+    "id": "web-yelp-r6",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 67,
+    "text": "Dr. Eric Goldberg is a fantastic doctor who has correctly diagnosed every issue that my wife and I have had. Unlike many of my past doctors, Dr. Goldberg is very accessible and we have been able to schedule appointments with him and his staff very quickly. We are happy to have him in the neighborhood and look forward to being his patients for many years to come.",
+    "textSha256": "ae4468f1e429756dae61789ba979318a8fe173794a107a0daf6c2be6ead2eb6c",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 6
+    }
+  },
+  {
+    "id": "web-yelp-r7",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 193,
+    "text": "I'm writing this review to give you a heads up before you see this Doctor. The office staff and administration are very unprofessional. I left a message with multiple people regarding my bill, and no one ever called me back. I had to hound them to get an answer about my bill. Second, and most important, make sure your insurance is going to cover Dr. Goldberg's visits and blood work. He recommended to me that I get a physical, and he knew I was a student because I told him. I got the physical done. Later, I found out my health insurance doesn't pay for preventative visits. I received an $800.00 bill for the blood work. I can't pay for my bill because I'm a student and don't have any cash flow at this current time. I can't believe the Doctor wouldn't give me a heads up to make sure my insurance would cover work that wasn't necessary and was strictly preventative. The office can't do anything to help me cover the bill. In addition, the office staff said the onus is on me to make sure my insurance covers visits. Frustrating situation!",
+    "textSha256": "5eeffd5a21031d540a1527ca9649e822e3a9b9ec91cb5c6073124f143170754f",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 7
+    }
+  },
+  {
+    "id": "web-yelp-r8",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 60,
+    "text": "Wing sauce is like water. Pretty much a lot of butter and some hot sauce (franks red hot maybe). The whole wings are good size and crispy, but for $1 a wing the sauce could be better. The hot and extra hot are about the same flavor/heat. The fish sandwich is good and is a large portion, sides are decent.",
+    "textSha256": "4b7ff7955003397356a932222af91e0b77d714266934d439b3ad68fa7c6e7b75",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 8
+    }
+  },
+  {
+    "id": "web-yelp-r9",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 84,
+    "text": "Decent range somewhat close to the city. The mats are pretty solid; however, the grass range needs to be tended too. It's like hitting out of US Open type rough...not very amenable to practicing. Which kind of defeats the purpose of going to a golf range...Still gets 3 stars because the range is lit up at night which is excellent for those of us who are addicted to this amazing game, but are somewhat short on time (having a job kinda sucks sometimes, no?).",
+    "textSha256": "5df9b4f9234f747ec80bcb1e35bf9bf58ba61eb6e4f6028eaf2b9e03b583e412",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 9
+    }
+  },
+  {
+    "id": "web-yelp-r10",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 196,
+    "text": "Owning a driving range inside the city limits is like a license to print money. I don't think I ask much out of a driving range. Decent mats, clean balls and accessible hours. Hell you need even less people now with the advent of the machine that doles out the balls. This place has none of them. It is april and there are no grass tees yet. BTW they opened for the season this week although it has been golfing weather for a month. The mats look like the carpet at my 107 year old aunt Irene's house. Worn and thread bare. Let's talk about the hours. This place is equipped with lights yet they only sell buckets of balls until 730. It is still light out. Finally lets you have the pit to hit into. When I arrived I wasn't sure if this was a driving range or an excavation site for a mastodon or a strip mining operation. There is no grass on the range. Just mud. Makes it a good tool to figure out how far you actually are hitting the ball. Oh, they are cash only also. Bottom line, this place sucks.",
+    "textSha256": "4aa756530315806bdecaf0734420a066c80026a2db1ddb0b0c45aec76909940f",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 10
+    }
+  },
+  {
+    "id": "web-yelp-r11",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 108,
+    "text": "This place is absolute garbage... Half of the tees are not available, including all the grass tees. It is cash only, and they sell the last bucket at 8, despite having lights. And if you finish even a minute after 8, don't plan on getting a drink. The vending machines are sold out (of course) and they sell drinks inside, but close the drawers at 8 on the dot. There are weeds grown all over the place. I noticed some sort of batting cage, but it looks like those are out of order as well. Someone should buy this place and turn it into what it should be.",
+    "textSha256": "29361ba2025f397ce172b4f54715e6ac57924b78916df53dfa93a3334c54f2ea",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 11
+    }
+  },
+  {
+    "id": "web-yelp-r12",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 73,
+    "text": "I drove by yesterday to get a sneak peak. It re-opens on July 14th and I can't wait to take my kids. The new range looks amazing. The entire range appears to be turf, which may or many not help your game, but it looks really nice. The tee boxes look state of the art and the club house looks like something you'll see on a newer course. Can't wait to experience it!",
+    "textSha256": "c3902d8b7361d9a37ba173bb1fd652c0be9133a0b99f96f6b58e2a9bf63d4a2a",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 12
+    }
+  },
+  {
+    "id": "web-yelp-r14",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 186,
+    "text": "This place was DELICIOUS!! My parents saw a recommendation to visit this place from Rick Sebak's \\\"25 Things I Like About Pittsburgh\\\" and he's usually pretty accurate. His recommendations were to try the Reuben, Fish Sandwich and Open-Faced Steak Sandwich. We went early afternoon for a late lunch today (a Saturday) and were seated right away. The staff is extremely friendly. My Mom & I each had the fish sandwich, while my Dad & Brother had a Reuben sandwich. The fish was very good, but the Reuben was to die for! Both dishes were massive, and could very easily be shared between two people. On top of being extremely large portions, it was incredibly affordable. The giant fish sandwich was $8 and the giant Reuben was $7.50. Our drinks were always filled and we were checked on several times during the meal. We will definitely be back!!! Oh and a bit of advice ahead of time - they take CASH ONLY. So come prepared, but I'm pretty sure I saw an ATM there as well. And I do believe they are closed on Sundays & Mondays.",
+    "textSha256": "9f9aa09920782a812e1ab3ef5a327ad7f3c48eaf606904aeb0205f08c25a9697",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 14
+    }
+  },
+  {
+    "id": "web-yelp-r16",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 196,
+    "text": "This place should have a lot more reviews - but I'm glad it doesn't, they don't need to get any busier. Its been there ages, and looks it. If you're all about ambiance, don't bother. If you pretend you're in a movie set in Pittsburgh 30 years ago it works pretty well. The service is sometimes hit or miss. Most of girls are good, one is very slow, one is amazing. They are all friendly and usually a few different people will check in to make sure that you're happy. Everything is made fresh so be prepared that nothing comes flying out of that kitchen - busy times it can take a good while to get food. The food is AWESOME! Worth any little complaints I might think up before it gets there. Once its on the table, I forget them all. -Fish Sandwiich -Salmon (huge and delicious) -Flounder -Shrimp a few ways (\\\"Norfolk\\\" style is oily for my taste, and I never had it growing up in Norfolk.) -Hawkins St Special -Prime Rib (sized for two, watch it) The prices are low, the portions are large, and just about everything on the menu is delicious.",
+    "textSha256": "42a2f18dc366e6f06e83e1b3cdb7cb3222f5824cb96eebb0a4abf88f97626a7e",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 16
+    }
+  },
+  {
+    "id": "web-yelp-r19",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "review",
+    "words": 188,
+    "text": "After a morning of Thrift Store hunting, a friend and I were thinking of lunch, and he suggested Emil's after he'd seen Chris Sebak do a bit on it and had tried it a time or two before, and I had not. He said they had a decent Reuben, but to be prepared to step back in time. Well, seeing as how I'm kind of addicted to late 40's and early 50's, and the whole Rat Pack scene, stepping back in time is a welcomed change in da burgh...as long as it doesn't involve 1979, which I can see all around me every day. And yet another shot at finding a decent Reuben in da burgh...well, that's like hunting the Holy Grail. So looking under one more bush certainly wouldn't hurt. So off we go right at lunchtime in the middle of...where exactly were we? At first I thought we were lost, driving around a handful of very rather dismal looking blocks in what looked like a neighborhood that had been blighted by the building of a highway. And then...AHA! Here it is! And yep, there it was.",
+    "textSha256": "367a5f3deac88252e7ee992f5d9e2ae30128ccfaa23c05ee30230c0193928711",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "Yelp/yelp_review_full",
+      "config": "yelp_review_full",
+      "split": "train",
+      "row": 19
+    }
+  },
+  {
+    "id": "web-reddit-r0",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 106,
+    "text": "I don't care about the lack of camera. I never use the one on my MacBook, and even if I did the angle would be terrible on the iPad. I don't care if third party apps can't run in the background. I don't listen to streaming music. I don't care that the App Store is a closed system. I can jailbreak for myself and I think the closed system works better for most users. The one feature I want is User Accounts and a Guest Account. If this device is meant to be a coffee table computer, it needs to be able to accomadate multiple users.",
+    "textSha256": "c9710700a92ca1c309f6616817ccd598ce26dc201397c87f87326b1a36f16d6d",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 0
+    }
+  },
+  {
+    "id": "web-reddit-r2",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 194,
+    "text": "Long/short story, I went to work in the United States in the last 90s and was busted in a major drug raid. I risked up to lifetime in jail if caught since I was associated with so many crimes; at the bare minimum, said my attorney, I was looking at 7 years in jail, and much more likely more than this. My attorney said I was in a lot of trouble. He was the first to bring it up. I did not want to lose 10, 15 or 25 years of my life in jail, especially at my age. Since I was not a United States citizen, I should simply skip bail and run away. And never come back. My bail was initially supposed to be $300,000 but my attorney managed to get the judge to set a final bail of $100,000. He explained I was a trustworthy person, lawfully employed, who never did anything wrong and never committed any crime. He portrayed me as someone trustworthy and intelligent who could take care of his responsibilities. The judge agreed and decided on a very low bail, especially for the crimes I was accused of.",
+    "textSha256": "21f67bf430c8916ec929e8b64950e3df3c168c2255f5dbf92c70e5b919e01cca",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 2
+    }
+  },
+  {
+    "id": "web-reddit-r4",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 61,
+    "text": "I am a huge music fan, i really am open to anything under the sun. But if i am being totally honest my hands down favorite bands are Phish, String Cheese Incident, and so forth and so on. I was just trying to get some insight as to why (generally speaking) people don't give bands/music of this type a fair shake.",
+    "textSha256": "07066b2ed568400d67309fc99b473c72e482d505c2be9e68a7b054a706d7ae6e",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 4
+    }
+  },
+  {
+    "id": "web-reddit-r5",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 82,
+    "text": "Inspired by: In the several years I've been writing code, I have never seen someone write comments after code until that comment. The thought of doing that had never occurred to me either. On reading the comment's code snippet, it seemed to make more sense to me having the comment after the code. Ie, \"here's the code, now we'll explain\" instead of \"here's what's going on, now here's the code\". Do you put your comments before or after your lines/blocks of code?",
+    "textSha256": "f42c8bb08fd5b8dec59948bacfc669e897878c07ed9951d89c33287d63cddc54",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 5
+    }
+  },
+  {
+    "id": "web-reddit-r7",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 60,
+    "text": "I was curious, can you cast a \"non-ballot\" here? And if you can, does it result in a forced reform/ dissolve of current political parties? Edit: \"Casting your vote\" was wrong, (shame), apparently I was looking for \"Donkey vote\", and in finding that, my first question was ultimately answered. Edit: The term I was looking for was \"casting a non-vote\".",
+    "textSha256": "b4eb7d92d9988da793b362dfc9051e850a8246f019579e3a27820ce84a6188ec",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 7
+    }
+  },
+  {
+    "id": "web-reddit-r9",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 194,
+    "text": "I'm posting this under a throwaway account so my friends don't learn how retarded I am by posing this question. I was thinking the other day about how humans are responsible (either directly through hunting or indirectly through climate change/deforestation) for the extinction of a whole lot of species. If we keep growing at this rate, we'll have issues of overpopulation and maybe even a mass extinction, no? And intelligent humans have only been around for far less than a million years. Secondly, 65 million years is a really, really long time. How long will it take for all remnants of human civilization to be erased from the earth? Thousands of years? Maybe a few million, at most? The World Without Us says that \"After 500 years all that would be left would be aluminum dishwasher parts, stainless steel cookware, and plastic handles.\" How long until these legacies are also destroyed? Third, we're still discovering new species of dinosaur on a pretty regular basis, aren't we? And if an \"intelligent\" dinosaur only existed for a short period of time before reaching overpopulation and going extinct, there would be pretty slim odds of fossilization, no?",
+    "textSha256": "7db1d4617a532fb5c94add6ec436cebc69d7a0d631645636b742b7177df408b1",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 9
+    }
+  },
+  {
+    "id": "web-reddit-r10",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 97,
+    "text": "It seemed during his SOTU address he was for offshore drilling but repeatedly during his campaign he bashed Bush and McCain for their pro-offshore drilling stance...I've done a little of my own research and found his clip where he was saying no to offshore drilling and I've got this quote from his SOTU address: &gt;It means making tough decisions about opening new offshore areas for oil and gas development. It means continued investment in advanced biofuels and clean coal technologies. But I was hoping some people more knowledgeable than myself could help me find some answers. Thanks!",
+    "textSha256": "0deddcd9d51936ff547d6d8ffb7f6b213b933741bcd0e5a7aace1a286a31e34b",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 10
+    }
+  },
+  {
+    "id": "web-reddit-r14",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 60,
+    "text": "It may seem like a silly question but given that most of us Westerners spend a significant amount of our days staring at glowing rectangles, it would be much more comfortable on the eyes and seem less mentally fatiguing in the long run. My email is set this way and I wish I had done this a long time ago...",
+    "textSha256": "9823999949b461667dbe37426a2ba75327cd210e088f418e2011d0d433d319cb",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 14
+    }
+  },
+  {
+    "id": "web-reddit-r18",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 101,
+    "text": "I have an account here. I enjoy the laughs, arguments, being corrected when wrong. The past years have been devastating to me. I am fairly isolated for numerous reasons. It includes mental health, though for me this has only enhanced questioning. I have to question myself too. I don't need no friends. It's a good idea for me and for others. But reddit has given me something real till a time I may join the world again. If it doesn't, this place has been something outside my bubble. I have learned and felt a real touch to my thoughts. Thank you.",
+    "textSha256": "aeeb90de0140cdd6d4834bb75901e8c2945ceb8f7cbfa7db463a714d409bf40d",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 18
+    }
+  },
+  {
+    "id": "web-reddit-r21",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 89,
+    "text": "I've been willed some firearms by a family member that passed away. I was given a list of the various items in the lot but there's a Mauser in there and I know nothing about them. This is the description as given to me by the executor of the estate. Manufacturer: DWM Model: M95A Serial#: K5XXX Caliber: 7x57 Place of manufacture: Berlin Year of manufacture: Not known Value: Not appraised Condition: Excellent Notes: Star of David imprinted in wooden stock directly below serial number. Chilean crest imprint on barrel.",
+    "textSha256": "9cb849bd03e4f27fc8d9dbc3391acb3b60e00c7967eb576ecbf443a37e6d3408",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 21
+    }
+  },
+  {
+    "id": "web-reddit-r22",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 161,
+    "text": "I love my boyfriend because he's a good person deep down, very sweet sometimes and cute as a button. However, we've been together 6 months and counting, and he's never really taken me out on a date. We went out a couple weeks ago for our 6 month anniversary, which was the first time we'd ever been out to dinner alone together where he did pay. Other than that, we're usually holed up in my apartment, watching TV and having sex and fighting about nothing. Help me. I love him, I take care of him when I can, and I'm just as broke as he is. I'm not asking for diamonds and fancy dinners, just a date once a week or once in a while. I'm bored. I mean screw dinner if you're broke but you'd think he'd \"plan\" a night together just once that didn't involve my futon? I feel as if he thinks I don't deserve it or something...",
+    "textSha256": "88556e3a5093cbd29f09438ec614045ad85bdfe660477920eb371eee622d3d0a",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 22
+    }
+  },
+  {
+    "id": "web-reddit-r24",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 169,
+    "text": "My co-worker recently found out that her husband has been cheating on her regularly for over a year with a woman he works with. Works CLOSELY with. And refuses to stop working closely with her. This is the second time my co-worker found out about their affair. The first time was about two years ago and he promised it was over, it was with the same woman. So now he says that they will stop the affair but that they (her husband and his fling) need to keep working together and he's not willing to stop working together. My co-worker says they're going to try to work on their relationship and she accepts this. Am I the only one who thinks she's COMPLETELY FUCKED UP??? This is a second marriage for both of them and they have no kids together. EDIT: Is this one of those train-wrecks you just have to stand by and watch, or is there something appropriate to do or say for a friend and co-worker?",
+    "textSha256": "26b93e2da234993dd57e01337fabfc1221beb1575c5c42285371302fa755bd83",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 24
+    }
+  },
+  {
+    "id": "web-reddit-r25",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 64,
+    "text": "Now lemme preface: I dont do this EVERY time I shower, but probably 3/5 times. So heres the practice: Instead of wasting an extra 2-3 minutes scrubbing my body with a bar of soap, I simply let the soap from my shampooed hair \"trickle down\". I then use the trickle down as a soap substitute. Edit: I had no idea redditors were so cleanly.",
+    "textSha256": "2044e08b2cb7b6e9d4fedbc91020cbc2fa1b63c09e9e4f5d114fd2d9992b0cdc",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 25
+    }
+  },
+  {
+    "id": "web-reddit-r27",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 66,
+    "text": "Ill be there for a Federal Railroad Administration class on Tuesday; I will be arriving Monday night around 6pm and staying at the Holiday Inn (I am guessing it is ghetto, since the company tends to find the cheapest rooms). What is there to see and do that is cheap? Just need to entertain myself monday night and I have no clue what is down there.",
+    "textSha256": "f256f2623ae4b04f435bcb67c026efdf19b618b50d522e3914984572a871f3e3",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 27
+    }
+  },
+  {
+    "id": "web-reddit-r28",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "forum",
+    "words": 95,
+    "text": "I'll be teaching two men's classes in the morning and afternoon. On Monday evenings, I'll also be teaching the women. I've observed all of the classes with their normal teacher. The students are some tough mofo's, but they were respectful and engaged for the most part. I'm still a bit apprehensive as I've only taught ESL up to this point. Does anyone have experience teaching in jails or prisons? Do you work in a jail? Have you been a prisoner who's had a good teacher while you were locked up? Any advice would be great.",
+    "textSha256": "5a9e2240674af16cb1e381a643f85f706e8ba6533d6ab64c9cb16d4316338d1d",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "sentence-transformers/reddit-title-body",
+      "config": "default",
+      "split": "train",
+      "row": 28
+    }
+  },
+  {
+    "id": "web-ivypanda-r0",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 163,
+    "text": "The two main ethnic groups presented in this film are White and African Americans, and the three social groups are affluent slaveholders, working for middle class, and enslaved people. The movie starts with the story of a free African American violinist Solomon Northup, living with his family in Saratoga, New York (McQueen, 2013). However, he was abducted by two white men, who tortured the man and sold him into slavery, changing his name to Plat. Before they met, Solomon and these two slave traders belonged to the same middle class. However, the fact that Northup was an African American made these individuals believe that they had the right to withdraw their freedom. The two masters that Solomon had were William Ford and Edwin Epps (McQueen, 2013). The former was kind and religious, while the latter was cruel and sadistic. Since the movie was based on a real story, it indicated that slaveholders had different characters, but all had the wrong perception of race.",
+    "textSha256": "af21eef891a624422d1fb68d994f6baef2ce50d28f1da7b59b245e4806f730e2",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 0
+    }
+  },
+  {
+    "id": "web-ivypanda-r1",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 93,
+    "text": "Effective change leadership is important when an organization wants to adopt social media initiatives. A good leader is associated with effective communication, for example, written content on social media. For example, a leader may encourage customers to generate content by creating a hashtag, like #MyInstagramLogo, and inquiring them to share their views on the logo or any other product or service the company offers (They Ask, You Answer, 2018). Leaders should clarify their vision and ensure that everyone understands them. They should lead their employees in the right direction, inspiring them to change.",
+    "textSha256": "2c985b100674af3b043444a5190c84cddc2db0fcc779bd77cba5e59842a41358",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 1
+    }
+  },
+  {
+    "id": "web-ivypanda-r2",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 198,
+    "text": "Various newspapers have reported the news differently, with the difference seen in headlines, videos and images posted. The two newspapers covering the events in Ukraine are the New York Times and Le Monde, a French newspaper. While New York Times and Le Monde report the same event, the two use very different terms to describe similar activities. In the recent takeover of the city of Kharkiv by the Russian forces, for example, the NYT headline read “Russian Troops Take Over Kharkiv,” Le Monde , on the other hand, read “La Russie A Envahi Kharkiv” to mean “Russia Has Invaded Kharkiv.” Recently a video of Ukrainian citizens making Molotov cocktail Petrol bombs was shared. The headline in NYT read, “Ukraine Prepare Molotov Cocktail In Kyiv.” Le Monde ‘s headline read “Ukrainian Resistance Using Molotov Bombs.” Because headlines are the deciding factor for people to read an article, newspapers make them enticing. The New York Times uses headlines that suggest this is another world war, while Le Monde downplays the illegality of what Russia is doing. The differences seen in the headlines of the two newspapers are all for the attraction of their audiences; each magazine writes eye-catching unique topics.",
+    "textSha256": "d3340aacf3766eec18680f6af2351ce7b250a3f06e488b59ceb0cc303a776699",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 2
+    }
+  },
+  {
+    "id": "web-ivypanda-r3",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 115,
+    "text": "The final outcome was on the side of the Supreme Court, which reversed the appellation, and further proceedings concluded that scanning the house and retrieving the information about its internal parts was a search. The technology of the thermal imaging device is not used publicly and considered unreasonable; therefore, the agent was not allowed to perform it without a warrant (Kyllo v. United States, 2001). The court of the first instance was incorrect regarding the evidence approval, and the case’s reasoning forced the regulators to revise the use of technology during investigations in terms of individuals’ privacy protection. The Supreme Court had passed no significant law enforcement related to the use of technology and surveillance.",
+    "textSha256": "ef8d1f67d53235030718e01c89ac1955c56767c0363037addaf119b1e8187836",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 3
+    }
+  },
+  {
+    "id": "web-ivypanda-r4",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 98,
+    "text": "Charles Schwab is a corporation, which is a form of business with some distinctive features. Firstly, its officers are agents, unlike its directors and shareholders, which means that the latter are not involved in the company’s current strategic, managerial and other business decisions (“Corporation,” 2022). Secondly, the corporation is managed by the board of directors who have the right to appoint the officers. This approach creates a balance of managerial forces, since CEOs and CFOs are directly involved in the work processes, and the board of directors, in extreme cases, has the right to dismiss them by voting.",
+    "textSha256": "476855a1366b03955d3441a1de975a27e26ecbe27d6d588d4f7a676c9eca69b4",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 4
+    }
+  },
+  {
+    "id": "web-ivypanda-r5",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 153,
+    "text": "Work clothes, theoretically, may require additional investments and purchases. All healthcare workers, including office workers, must wear a special uniform called scrubs, consisting of a short-sleeved shirt and trousers. This uniform is relatively cheap, and a single set of scrubs can be found on Amazon for about $20-$40 (“Medical assistant’s uniform,” 2019). Most of all, in this context, one needs to take care of shoes since these specialists sometimes have to stand or walk a lot. A good pair of closed-toe shoes can cost around $100, but I have tennis shoes that fit the dress code (“Medical assistant’s uniform,” 2019). However, it must be taken into account that many medical institutions issue uniforms on their own, considering them as consumables, so the choice of purchasing a uniform will depend on the rules of a particular hospital. In any case, it is simple and easy to wear, so it will not entail high costs.",
+    "textSha256": "d0d2b7c2dac2caf80b3c142479ef07d670b11cf7b4aad945528e9cf3656663b8",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 5
+    }
+  },
+  {
+    "id": "web-ivypanda-r6",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 103,
+    "text": "Developing a meaningful story is an essential factor in making movies, and Back to the Future does just that. A critical element that made the movie an accomplishment is the plot development. In addition to the fact that the plot is exciting and adventurous throughout the whole film, the film’s creators raise acute societal problems. Finding roots in Barthe’s theorization of myth, Kerrigan indicates the importance of modern films as a tool to understand society and “resolve tensions in our lives” (2). Back to the Future makes people realize the integral value of their decisions and acts on the fate of further generations.",
+    "textSha256": "dda57490d5d52d3a1ee2e915856a5b57e204224f9b030cf6637a920a9eaeb38a",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 6
+    }
+  },
+  {
+    "id": "web-ivypanda-r7",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 101,
+    "text": "The range and diversity of the items that our numerous neighbours and community members offered as sales items could easily make one feel surprised. Though being admittedly cheap and often worn-out, these items told exciting stories about the lives of their owners (Hassan 68). For instance, some of the kitchenware sold during the event was quite old, with the style thereof allowing tracking down its origin to quite far back in the past. Though these items were certainly not of high price, they still led to rather fascinating revelations about the cultural legacy of their owners and their fascinating life stories.",
+    "textSha256": "90a3b273e22aa24ae3c37afc4361fc08ac61dc3b06d8df7aa5e129b9128b8919",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 7
+    }
+  },
+  {
+    "id": "web-ivypanda-r8",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 165,
+    "text": "The complex relationship between Alice and her mother places Alice at the center of the kidnapping. Hellen is disgusted by Alice to the point of considering Ronnie her child of choice, a position that makes Alice deeply insecure. Moreover, the tension in interracial affairs is associated with the second kidnapping and having born a biracial child while in prison, and given it up for adoption, Alice becomes the primary suspect in the case (Berg). Alice’s mother, the mastermind behind the kidnap, in the first and second cases, and murder, in the first case, plants evidence to ensure Alice stands out as the main suspect. Hellen, through betrayal and deception, purposely Alice ends up in prison (Berg). Further, compared to the indifference in Ronnie’s parents, there is no emotional attachment between the parents and their daughters. As the film comes to an end, the audience learns that not only were Alice and Ronnie falsely imprisoned, the justice system failed to prove that Helen is the killer.",
+    "textSha256": "c1827e63c4711ffd1bbc290491bbb2d280c2ba68f7def8086eff34b0eb19c51c",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 8
+    }
+  },
+  {
+    "id": "web-ivypanda-r9",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 147,
+    "text": "A utilitarian point of view would consider this incident wrong by examining the consequences of the offender’s actions. The seeming reason behind the offender’s behavior is the employee’s request to wear a mask, which is the state’s mandate. Utilitarianism would view the restaurant visitor’s decision to commit an offense against the employee and the restaurant’s property, starting with the consequences of these actions. Since the result is a broken glass door and an innocent employee that suffered, the consequences are harmful. As such, from the utilitarian point of view, the actions can be considered wrong. The Kantian moral theory views an issue as irrational since following the moral law and duty is rational behavior. Offering an innocent individual and damaging the restaurant’s property can be immoral. As such, dismissing the moral law renders the offender irrational in the eyes of a follower of a Kantian moral theory.",
+    "textSha256": "2fffc2c1a94437687c8a4f74b5935fc9f8adca9ca590183ea60399ba6ca28b7b",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 9
+    }
+  },
+  {
+    "id": "web-ivypanda-r10",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 119,
+    "text": "Moreover, the reality of the use of public transport service is the issue of private space. Evans and Wener (2006) argue that public transportation lies more with density and its inability to capture commuters’ experience in any given space. The issue of social contact increases with density, resulting in unpredictable and undesired interactions. With a lack of appreciation for the private commuter and how to move between suburbs, public transportation makes it less convenient to use when commuting in the suburbs. An insurmountable level of stress is associated with public transportation resulting in a lack of privacy (Evans & Wener, 2006). The experience is made worse, particularly during rushing hours, where body contact increases with the movement among passengers.",
+    "textSha256": "8fac3121e505cb740109529379ca9953dd6e16886c05e051e87839e0935e7667",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 10
+    }
+  },
+  {
+    "id": "web-ivypanda-r11",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 142,
+    "text": "Based on the study, it can be concluded that the subjects who received the money in both groups showed a significant reduction in the spread of the virus. However, test subjects with no money were forced to look for a sugar daddy. Therefore, in this group of issues, the statistics of the spread of HIV were preserved. Thus, the drug called money is adequate and affects the spread of STDs. The implication is that the global community needs funding to stop the spread of HIV. However, research and further assistance to young girls have several limitations. Firstly, it is hard to understand how much money each person needs to stop looking for sugar daddies and move on with their lives. Moreover, the study was conducted over 18 months, so it is impossible to assess how it will work in the long term",
+    "textSha256": "2cd2dda471e410f183d753b24f49b7edb4a4c0f4611bbbb2415fd5cc68b605da",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 11
+    }
+  },
+  {
+    "id": "web-ivypanda-r12",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 84,
+    "text": "Seeing the world through the eyes of liberated women driving merrily into the unknown was an innovation that boldly granted a woman the right to be human. Cooper notes that this is a movie about women who defy eternity and openly neglect social conditions. It has a philosophical background in the immortality of the soul and the lofty value of freedom, which despises even death. The film’s finale proves that suicide is preferable to prison, just as lethal injection is better than life imprisonment.",
+    "textSha256": "0669af554a5361139f09d8f42711b19cbc3a20345ad578a04b76679e65131f47",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 12
+    }
+  },
+  {
+    "id": "web-ivypanda-r13",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 181,
+    "text": "With these factors in mind, it should not come as a big surprise that Mayreder became a feminist – and one of the first ones in Austria at that. The key point of her feminist views was that society reduced women to performing very few roles – most notably, those of mothers and wives (Leng 148). She argued that, in order to develop their potential, women had to break free from such limitations and, by assuming the roles traditionally reserved for men, escape the “teleological fate of their sex” (Leng 149). In order to promote her feminist views, she wrote a number of influential papers over the years, engaging deeply with contemporary philosophy as well as the German literary tradition (Looft 73). Her intellectual contribution did not remain unnoticed, and, in 1907, she became the only woman among the founding members of the Sociological Association on Vienna. In recognition of her work and influence, in 1928, the Vienna city council made her an honorary citizen. Mayreder passed away in early 1938, mere months before the German Anschluss of her home country.",
+    "textSha256": "11eda1a98080021f6b854d62bfc09addc42730305b3e9182e2576931886c48ba",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 13
+    }
+  },
+  {
+    "id": "web-ivypanda-r14",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "essay",
+    "words": 114,
+    "text": "Fear is a primary human emotion, which manifests itself as an instinct for self-preservation, namely a reaction to a potential threat. It may seem strange for one that people pay money to feel such an unpleasant emotion while watching horror films. However, in the essay Why We Crave Horror Movies , Stephen King argued that people aim to re-establish their feelings of essential normality (King, 1). In other words, one tries to reset their ordinary feelings for many reasons. Some are distracting from problems in this way, others get a dose of adrenaline, and sometimes horror films become a way to throw out their emotions in a movie theater and not on other people.",
+    "textSha256": "21e78e3f0b3f6cd31e6f8e84530ac14047b469bb8ff65a240c22923c1f85e9d4",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "qwedsacf/ivypanda-essays",
+      "config": "default",
+      "split": "train",
+      "row": 14
+    }
+  },
+  {
+    "id": "web-cnn-r0",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 199,
+    "text": "LONDON, England (Reuters) -- Harry Potter star Daniel Radcliffe gains access to a reported £20 million ($41.1 million) fortune as he turns 18 on Monday, but he insists the money won't cast a spell on him. Daniel Radcliffe as Harry Potter in \"Harry Potter and the Order of the Phoenix\" To the disappointment of gossip columnists around the world, the young actor says he has no plans to fritter his cash away on fast cars, drink and celebrity parties. \"I don't plan to be one of those people who, as soon as they turn 18, suddenly buy themselves a massive sports car collection or something similar,\" he told an Australian interviewer earlier this month. \"I don't think I'll be particularly extravagant. \"The things I like buying are things that cost about 10 pounds -- books and CDs and DVDs.\" At 18, Radcliffe will be able to gamble in a casino, buy a drink in a pub or see the horror film \"Hostel: Part II,\" currently six places below his number one movie on the UK box office chart. Details of how he'll mark his landmark birthday are under wraps. His agent and publicist had no comment on his plans.",
+    "textSha256": "1fb29b62771ea7b7ce723c7ee262b85a35ba1925281de6324c5c837a31c75b25",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 0
+    }
+  },
+  {
+    "id": "web-cnn-r1",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 188,
+    "text": "Editor's note: In our Behind the Scenes series, CNN correspondents share their experiences in covering news and analyze the stories behind the events. Here, Soledad O'Brien takes users inside a jail where many of the inmates are mentally ill. An inmate housed on the \"forgotten floor,\" where many mentally ill inmates are housed in Miami before trial. MIAMI, Florida (CNN) -- The ninth floor of the Miami-Dade pretrial detention facility is dubbed the \"forgotten floor.\" Here, inmates with the most severe mental illnesses are incarcerated until they're ready to appear in court. Most often, they face drug charges or charges of assaulting an officer --charges that Judge Steven Leifman says are usually \"avoidable felonies.\" He says the arrests often result from confrontations with police. Mentally ill people often won't do what they're told when police arrive on the scene -- confrontation seems to exacerbate their illness and they become more paranoid, delusional, and less likely to follow directions, according to Leifman. So, they end up on the ninth floor severely mentally disturbed, but not getting any real help because they're in jail. We toured the jail with Leifman.",
+    "textSha256": "5acd36cff4f11b6c1d738fcfc1af313e4fc0b28fe7540367a86666a7c2c87cde",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 1
+    }
+  },
+  {
+    "id": "web-cnn-r2",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 182,
+    "text": "MINNEAPOLIS, Minnesota (CNN) -- Drivers who were on the Minneapolis bridge when it collapsed told harrowing tales of survival. \"The whole bridge from one side of the Mississippi to the other just completely gave way, fell all the way down,\" survivor Gary Babineau told CNN. \"I probably had a 30-, 35-foot free fall. And there's cars in the water, there's cars on fire. The whole bridge is down.\" He said his back was injured but he determined he could move around. \"I realized there was a school bus right next to me, and me and a couple of other guys went over and started lifting the kids off the bridge. They were yelling, screaming, bleeding. I think there were some broken bones.\" Watch a driver describe his narrow escape » . At home when he heard about the disaster, Dr. John Hink, an emergency room physician, jumped into his car and rushed to the scene in 15 minutes. He arrived at the south side of the bridge, stood on the riverbank and saw dozens of people lying dazed on an expansive deck.",
+    "textSha256": "cdad7da9dc0d4a22b3d4fc873e04e2ac315f57b36daa5205ac4722047b02ca34",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 2
+    }
+  },
+  {
+    "id": "web-cnn-r3",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 200,
+    "text": "WASHINGTON (CNN) -- Doctors removed five small polyps from President Bush's colon on Saturday, and \"none appeared worrisome,\" a White House spokesman said. The polyps were removed and sent to the National Naval Medical Center in Bethesda, Maryland, for routine microscopic examination, spokesman Scott Stanzel said. Results are expected in two to three days. All were small, less than a centimeter [half an inch] in diameter, he said. Bush is in good humor, Stanzel said, and will resume his activities at Camp David. During the procedure Vice President Dick Cheney assumed presidential power. Bush reclaimed presidential power at 9:21 a.m. after about two hours. Doctors used \"monitored anesthesia care,\" Stanzel said, so the president was asleep, but not as deeply unconscious as with a true general anesthetic. He spoke to first lady Laura Bush -- who is in Midland, Texas, celebrating her mother's birthday -- before and after the procedure, Stanzel said. Afterward, the president played with his Scottish terriers, Barney and Miss Beazley, Stanzel said. He planned to have lunch at Camp David and have briefings with National Security Adviser Stephen Hadley and White House Chief of Staff Josh Bolten, and planned to take a bicycle ride Saturday afternoon.",
+    "textSha256": "ec05ff86f7aac537951b6aa8191d2d6c5394afc5aaef8d9b501b9993b84af68d",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 3
+    }
+  },
+  {
+    "id": "web-cnn-r4",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 188,
+    "text": "(CNN) -- The National Football League has indefinitely suspended Atlanta Falcons quarterback Michael Vick without pay, officials with the league said Friday. NFL star Michael Vick is set to appear in court Monday. A judge will have the final say on a plea deal. Earlier, Vick admitted to participating in a dogfighting ring as part of a plea agreement with federal prosecutors in Virginia. \"Your admitted conduct was not only illegal, but also cruel and reprehensible. Your team, the NFL, and NFL fans have all been hurt by your actions,\" NFL Commissioner Roger Goodell said in a letter to Vick. Goodell said he would review the status of the suspension after the legal proceedings are over. In papers filed Friday with a federal court in Virginia, Vick also admitted that he and two co-conspirators killed dogs that did not fight well. Falcons owner Arthur Blank said Vick's admissions describe actions that are \"incomprehensible and unacceptable.\" The suspension makes \"a strong statement that conduct which tarnishes the good reputation of the NFL will not be tolerated,\" he said in a statement. Watch what led to Vick's suspension » .",
+    "textSha256": "0bbb2c28ced638c37560dad63f0288534e21ed9cdb3555171e90df0f036df920",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 4
+    }
+  },
+  {
+    "id": "web-cnn-r5",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 177,
+    "text": "BAGHDAD, Iraq (CNN) -- Dressed in a Superman shirt, 5-year-old Youssif held his sister's hand Friday, seemingly unaware that millions of people across the world have been touched by his story. Nearby, his parents talked about the new future and hope they have for their boy -- and the potential for recovery from his severe burns. Youssif holds his sister's hand Friday. He's wearing a facial mask often used to help burn victims. It's the best birthday present the Iraqi family could ever have imagined for their boy: Youssif turns 6 next Friday. \"I was so happy I didn't know what to do with myself,\" his mother, Zainab, told CNN, a broad smile across her face. \"I didn't think the reaction would be this big.\" His father said he was on the roof of his house when CNN called him with the news about the outpouring of support for his son. \"We just want to thank everyone who has come forward,\" he said. \"We knew there was kindness out there.\" Like his wife, he couldn't stop smiling.",
+    "textSha256": "f70bea794b104813fd50c9fdf61d4e923385d6a3a0a7e6521569b46130a4f9a4",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 5
+    }
+  },
+  {
+    "id": "web-cnn-r6",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 185,
+    "text": "BAGHDAD, Iraq (CNN) -- The women are too afraid and ashamed to show their faces or have their real names used. They have been driven to sell their bodies to put food on the table for their children -- for as little as $8 a day. Suha, 37, is a mother of three. She says her husband thinks she is cleaning houses when she leaves home. \"People shouldn't criticize women, or talk badly about them,\" says 37-year-old Suha as she adjusts the light colored scarf she wears these days to avoid extremists who insist women cover themselves. \"They all say we have lost our way, but they never ask why we had to take this path.\" A mother of three, she wears light makeup, a gold pendant of Iraq around her neck, and an unexpected air of elegance about her. \"I don't have money to take my kid to the doctor. I have to do anything that I can to preserve my child, because I am a mother,\" she says, explaining why she prostitutes herself. Anger and frustration rise in her voice as she speaks.",
+    "textSha256": "90f2e1c623cc1fa70ebe0f57a0edd4ae3d849518e7d557fa26d80f68716462a0",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 6
+    }
+  },
+  {
+    "id": "web-cnn-r7",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 198,
+    "text": "BOGOTA, Colombia (CNN) -- A key rebel commander and fugitive from a U.S. drug trafficking indictment was killed over the weekend in an air attack on a guerrilla encampment, the Colombian military said Monday. Alleged cocaine trafficker and FARC rebel Tomas Medina Caracas in an Interpol photo. Tomas Medina Caracas, known popularly as \"El Negro Acacio,\" was a member of the high command of the Fuerzas Armadas Revolucionarias de Colombia and, according to Colombian and U.S. officials, helped manage the group's extensive cocaine trafficking network. He had been in the cross-hairs of the U.S. Justice Department since 2002. He was charged with conspiracy to import cocaine into the United States and manufacturing and distributing cocaine within Colombia to fund the FARC's 42-year insurgency against the government. U.S. officials alleged Medina Caracas managed the rebel group's sales of cocaine to international drug traffickers, who in turn smuggled it into the United States. He was also indicted in the United States along with two other FARC commanders in November 2002 on charges of conspiring to kidnap two U.S. oil workers from neighboring Venezuela in 1997 and holding one of them for nine months until a $1 million ransom was paid.",
+    "textSha256": "5552d69c8951b5de7a422a64c1c5684b1a5c81e2e0a43c98259a3aefc91ad6d9",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 7
+    }
+  },
+  {
+    "id": "web-cnn-r8",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 193,
+    "text": "WASHINGTON (CNN) -- White House press secretary Tony Snow, who is undergoing treatment for cancer, will step down from his post September 14 and be replaced by deputy press secretary Dana Perino, the White House announced Friday. White House press secretary Tony Snow will step down from his post on September 14. President Bush told reporters Friday that he will \"sadly accept\" Snow's resignation. Flanked by Snow and Perino in the White House press room, the president spoke warmly of his departing press secretary. \"It's been a joy to watch him spar with you,\" Bush told reporters. Watch the announcement about Snow leaving » . Bush said he was certain of two things in regard to Snow. \"He'll battle cancer and win,\" Bush said, \"and he'll be a solid contributor to society.\" Turning to Snow, the president then said: \"I love you, and I wish you all the best.\" Snow, speaking after Bush at the start of the daily White House news conference, said he was leaving to earn more money. He took a big pay cut, he said, when he left his previous jobs as anchor and political analyst for Fox News.",
+    "textSha256": "320e3ef4ee9aba0a64bdb0c0a4ade5599c1f45cab55e3410d2707406486cc937",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 8
+    }
+  },
+  {
+    "id": "web-cnn-r9",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 182,
+    "text": "(CNN) -- Police and FBI agents are investigating the discovery of an empty rocket launcher tube on the front lawn of a Jersey City, New Jersey, home, FBI spokesman Sean Quinn said. Niranjan Desai discovered the 20-year-old AT4 anti-tank rocket launcher tube, a one-time-use device, lying on her lawn Friday morning, police said. The launcher has been turned over to U.S. Army officials at the 754th Ordnance Company, an explosive ordnance disposal unit, at Fort Monmouth, New Jersey, Army officials said. The launcher \"is no longer operable and not considered to be a hazard to public safety,\" police said, adding there was no indication the launcher had been fired recently. Army officials said they could not determine if the launcher had been fired, but indicated they should know once they find out where it came from. The nearest military base, Fort Dix, is more than 70 miles from Jersey City. The Joint Terrorism Task Force division of the FBI and Jersey City police are investigating the origin of the rocket launcher and the circumstance that led to its appearance on residential property.",
+    "textSha256": "0627b163079f639417f72de92e9df715503528eff317a91d08c3c0bee2346a35",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 9
+    }
+  },
+  {
+    "id": "web-cnn-r10",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 193,
+    "text": "WASHINGTON (CNN) -- As he awaits a crucial progress report on Iraq, President Bush will try to put a twist on comparisons of the war to Vietnam by invoking the historical lessons of that conflict to argue against pulling out. President Bush pauses Tuesday during a news conference at the North American Leaders summit in Canada. On Wednesday in Kansas City, Missouri, Bush will tell members of the Veterans of Foreign Wars that \"then, as now, people argued that the real problem was America's presence and that if we would just withdraw, the killing would end,\" according to speech excerpts released Tuesday by the White House. \"Three decades later, there is a legitimate debate about how we got into the Vietnam War and how we left,\" Bush will say. \"Whatever your position in that debate, one unmistakable legacy of Vietnam is that the price of America's withdrawal was paid by millions of innocent citizens, whose agonies would add to our vocabulary new terms like 'boat people,' 're-education camps' and 'killing fields,' \" the president will say. The president will also make the argument that withdrawing from Vietnam emboldened today's terrorists by compromising U.S.",
+    "textSha256": "3eac41d8dfda50e3959c3a1245bc11af01ca53b129a38298a967365f11f0dc0e",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 10
+    }
+  },
+  {
+    "id": "web-cnn-r11",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 191,
+    "text": "LONDON, England (CNN) -- A chronology of bombings and attempted bomb attacks in the mainland UK since the 1970s: . Police close off streets around Haymarket, in London's busy theater district. June 29, 2007: Police defuse a bomb consisting of 200 liters of fuel, gas cylinders and nails found in an abandoned car in Haymarket, central London. A second car packed with gas and nails was later found to have been parked just a few hundred yards from the first, before it was towed away by traffic wardens in the early hours of Friday for violating parking restrictions. Police say two vehicles clearly linked. July 21, 2005: Two weeks after the deadly 7/7 bombings, four men are alleged to have attempted to carry out a second wave of attacks against London's transport network at three London underground stations and aboard a bus. But their alleged rucksack bombs fail to explode. July 7, 2005: Four suicide bombers detonate themselves aboard three underground trains and a bus in a morning rush hour attack against London's transport network, killing 52 people and injuring around 700 more. Al Qaeda claims responsibility in a video statement.",
+    "textSha256": "fb3a5e764356b5f9db0795b7b80d220ae2e205d346b401a41ad674e55f2c85b9",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 11
+    }
+  },
+  {
+    "id": "web-cnn-r12",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 200,
+    "text": "BREMEN, Germany -- Carlos Alberto, who scored in FC Porto's Champions League final victory against Monaco in 2004, has joined Bundesliga club Werder Bremen for a club record fee of 7.8 million euros ($10.7 million). Carlos Alberto enjoyed success at FC Porto under Jose Mourinho. \"I'm here to win titles with Werder,\" the 22-year-old said after his first training session with his new club. \"I like Bremen and would only have wanted to come here.\" Carlos Alberto started his career with Fluminense, and helped them to lift the Campeonato Carioca in 2002. In January 2004 he moved on to FC Porto, who were coached by José Mourinho, and the club won the Portuguese title as well as the Champions League. Early in 2005, he moved to Corinthians, where he impressed as they won the Brasileirão,but in 2006 Corinthians had a poor season and Carlos Alberto found himself at odds with manager, Emerson Leão. Their poor relationship came to a climax at a Copa Sul-Americana game against Club Atlético Lanús, and Carlos Alberto declared that he would not play for Corinthians again while Leão remained as manager. Since January this year he has been on loan with his first club Fluminense.",
+    "textSha256": "085264373d4ae488f85af43c082ffca20fc489a549f0da028b9228023a3cad12",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 12
+    }
+  },
+  {
+    "id": "web-cnn-r13",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 196,
+    "text": "WASHINGTON (CNN) -- Vice President Dick Cheney will serve as acting president briefly Saturday while President Bush is anesthetized for a routine colonoscopy, White House spokesman Tony Snow said Friday. Bush is scheduled to have the medical procedure, expected to take about 2 1/2 hours, at the presidential retreat at Camp David, Maryland, Snow said. Bush's last colonoscopy was in June 2002, and no abnormalities were found, Snow said. The president's doctor had recommended a repeat procedure in about five years. The procedure will be supervised by Dr. Richard Tubb and conducted by a multidisciplinary team from the National Naval Medical Center in Bethesda, Maryland, Snow said. A colonoscopy is the most sensitive test for colon cancer, rectal cancer and polyps, small clumps of cells that can become cancerous, according to the Mayo Clinic. Small polyps may be removed during the procedure. Snow said that was the case when Bush had colonoscopies before becoming president. Snow himself is undergoing chemotherapy for cancer that began in his colon and spread to his liver. Snow told reporters he had a chemo session scheduled later Friday. Watch Snow talk about Bush's procedure and his own colon cancer » .",
+    "textSha256": "9af8b10e52daf2afe11bfe5d6b3f16716e044436dc670a0dda6226659615aebf",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 13
+    }
+  },
+  {
+    "id": "web-cnn-r14",
+    "split": "web",
+    "label": "human",
+    "group": "web-human",
+    "genre": "news",
+    "words": 193,
+    "text": "SAN FRANCISCO, California (CNN) -- A magnitude 4.2 earthquake shook the San Francisco area Friday at 4:42 a.m. PT (7:42 a.m. ET), the U.S. Geological Survey reported. The quake left about 2,000 customers without power, said David Eisenhower, a spokesman for Pacific Gas and Light. Under the USGS classification, a magnitude 4.2 earthquake is considered \"light,\" which it says usually causes minimal damage. \"We had quite a spike in calls, mostly calls of inquiry, none of any injury, none of any damage that was reported,\" said Capt. Al Casciato of the San Francisco police. \"It was fairly mild.\" Watch police describe concerned calls immediately after the quake » . The quake was centered about two miles east-northeast of Oakland, at a depth of 3.6 miles, the USGS said. Oakland is just east of San Francisco, across San Francisco Bay. An Oakland police dispatcher told CNN the quake set off alarms at people's homes. The shaking lasted about 50 seconds, said CNN meteorologist Chad Myers. According to the USGS, magnitude 4.2 quakes are felt indoors and may break dishes and windows and overturn unstable objects. Pendulum clocks may stop. E-mail to a friend .",
+    "textSha256": "316e0a7abd8861c86d7a9ef35afe197ef82210078f59046b39a7faffb350102a",
+    "source": {
+      "kind": "datasets-server",
+      "dataset": "abisee/cnn_dailymail",
+      "config": "3.0.0",
+      "split": "train",
+      "row": 14
+    }
+  }
+]

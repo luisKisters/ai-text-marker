@@ -1,0 +1,61 @@
+{
+  "mixed": {
+    "a1": "claude_healthy_lifestyle",
+    "a2": "mage-valid-r2918",
+    "a3": "claude_remote_work",
+    "h3": "mage-valid-r409"
+  },
+  "mutations": {
+    "m1": "claude_opinion_social_media",
+    "m2": "mage-valid-r2607",
+    "m3": "claude_motivational",
+    "m4": "claude_travel_amalfi",
+    "m5": "claude_healthy_lifestyle",
+    "m6": "mage-valid-r2918",
+    "m7": "claude_career_interview"
+  },
+  "dynamic": {
+    "late": "claude_cybersecurity"
+  },
+  "perf": {
+    "ai": [
+      "pa1",
+      "pa2",
+      "pa3"
+    ],
+    "human": [
+      "ph1",
+      "ph2",
+      "ph3"
+    ]
+  },
+  "tight": {
+    "t1": "claude_healthy_lifestyle",
+    "t2": "claude_remote_work",
+    "t3": "claude_cybersecurity",
+    "t4": "claude_opinion_social_media",
+    "t5": "mage-valid-r2607"
+  },
+  "busy": {
+    "base": "claude_remote_work",
+    "added": "claude_healthy_lifestyle"
+  },
+  "hazards": {
+    "z1": "iframe",
+    "z2": "shadow-open",
+    "z3": "shadow-closed",
+    "z4": "pointer-events-none",
+    "z5": "tiny-text",
+    "z6": "canvas",
+    "z7": "video",
+    "z8": "embed",
+    "z9": "generated"
+  },
+  "bench": {
+    "texts": [
+      "claude_healthy_lifestyle",
+      "claude_remote_work",
+      "claude_cybersecurity"
+    ]
+  }
+}

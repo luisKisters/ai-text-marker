@@ -1,0 +1,83 @@
+{
+  "model": "fakespot-ai/roberta-base-ai-text-detection-v1, int8 ONNX export",
+  "localName": "fakespot-roberta-ai-detector",
+  "license": "Apache-2.0",
+  "source": {
+    "repo": "fakespot-ai/roberta-base-ai-text-detection-v1",
+    "revision": "f9cdb14d1f8b105f597d80fa7b56f20c6ea0e9db",
+    "weightsSha256": "adc87ded15a8fbea26dec51a747adfd59ad1e9021073287e7e5e29209564e56c",
+    "parameters": "125M",
+    "labels": {
+      "0": "Human",
+      "1": "AI"
+    },
+    "aiIndex": 1
+  },
+  "export": {
+    "script": "scripts/export-model/export.py",
+    "requirements": "scripts/export-model/requirements.txt",
+    "python": "3.12",
+    "method": "optimum ONNX export (fp32), then onnxruntime dynamic quantization with int8 weights",
+    "note": "The exported file has the same SHA-256 on macOS arm64 and Linux x64 (GitHub Actions)."
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "from": "source",
+      "sha256": "cfc0f1a55ef60f93db504a9a9d97fc392330d819e21772f55f50b74b7f7d8a25",
+      "size": 848
+    },
+    {
+      "path": "tokenizer.json",
+      "from": "source",
+      "sha256": "ebea7a057f31d0c355148f865d22538337d0209d3abf1b21a0336879bf927308",
+      "size": 3558896
+    },
+    {
+      "path": "tokenizer_config.json",
+      "from": "source",
+      "sha256": "5e85dfe5b51f948c55c01f0bc3847f1ee85d57f895fef04536e52d7730eab660",
+      "size": 1216
+    },
+    {
+      "path": "special_tokens_map.json",
+      "from": "source",
+      "sha256": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f",
+      "size": 280
+    },
+    {
+      "path": "vocab.json",
+      "from": "source",
+      "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e",
+      "size": 798293
+    },
+    {
+      "path": "merges.txt",
+      "from": "source",
+      "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "size": 456318
+    },
+    {
+      "path": "onnx/model_quantized.onnx",
+      "from": "export",
+      "sha256": "d9d501025527340f3515a6b0d120dfb6e71d18955fa47fa53b57e672f5caea38",
+      "size": 125424327
+    }
+  ],
+  "runtime": {
+    "package": "onnxruntime-web",
+    "files": [
+      {
+        "path": "ort-wasm-simd-threaded.mjs",
+        "sha256": "c57ca56328877353a575e51bbca6f18450027d6c9bf2307a2cb2c41363b4de9f",
+        "size": 24381
+      },
+      {
+        "path": "ort-wasm-simd-threaded.wasm",
+        "sha256": "06ba057753da3847e4c24f02d91ab133455b0817c69a44993a9a53a2146df9e3",
+        "size": 14264838
+      }
+    ],
+    "version": "1.31.0-dev.20260914-8d85527a0"
+  }
+}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mutations fixture</title>
+<style>
+  body { font: 14px/1.5 Georgia, serif; max-width: 62rem; margin: 1rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.2rem; margin: 0 0 0.6rem; }
+  p { margin: 0 0 1.5em; }
+  .later { visibility: hidden; }
+  .later.show { visibility: visible; }
+</style>
+</head>
+<body>
+<h1>Mutations fixture</h1>
+<!-- Every AI paragraph is a calibration sample. -->
+<!-- AI: Claude (claude). Sample claude_opinion_social_media, score 1.000. -->
+<p id="m1" data-kind="ai">It is tempting to view social media as a purely negative force in modern life, but the reality is far more nuanced. While platforms can amplify misinformation and contribute to feelings of isolation, they have also given marginalized communities a voice, helped families stay connected across continents, and enabled new forms of creativity and commerce. The challenge, therefore, is not to abandon these tools but to use them thoughtfully, demanding greater transparency from companies and cultivating healthier habits as individuals.</p>
+<!-- AI: OpenAI GPT-3.x (specified_text-davinci-003). Sample mage-valid-r2607, score 1.000. -->
+<p id="m2" data-kind="ai">Counterargument: Legalizing, taxing, and regulating dog fighting at animal shelters would not only be morally wrong, but would also significantly increase the risk of animal abuse. Animal shelters are intended to protect animals from abuse and mistreatment, not to facilitate it. Furthermore, even if dog fighting were to be regulated, there is no guarantee that all participants would abide by the rules and regulations, which may lead to further animal abuse. Finally, legalizing and taxing dog fighting could create a dangerous precedent in which other forms of animal cruelty may become legalized and regulated in the future.</p>
+<!-- AI, hidden at first. -->
+<p id="m3" class="later" data-kind="ai">Success is not a destination but a journey, and every step you take, no matter how small, brings you closer to your goals. Embrace challenges as opportunities to grow, and remember that setbacks are simply setups for comebacks. Surround yourself with people who uplift and inspire you, and never be afraid to step outside your comfort zone. With persistence, determination, and a positive mindset, there is no limit to what you can achieve. Believe in yourself, and the world will follow.</p>
+<!-- AI paragraph with a hidden inline span in front. The hidden literary text must not reach the model. -->
+<p id="m4" data-kind="ai"><span id="hidden-span" style="display:none">Call me Ishmael. Some years ago—never mind how long precisely—having little or no money in my purse, and nothing particular to interest me on shore, I thought I would sail about a little and see the watery part of the world. It is a way I have of driving off the spleen and regulating the circulation. Whenever I find myself growing grim about the mouth; whenever it is a damp, drizzly November in my soul; whenever I find myself involuntarily pausing before coffin warehouses, and bringing up the rear of every funeral I meet; and especially whenever my hypos get such an upper hand of me, that it requires a strong moral principle to prevent me from deliberately stepping into the street, and methodically knocking people’s hats off—then, I account it high time to get to sea as soon as I can. This is my substitute for pistol and ball. With a philosophical flourish Cato throws himself upon his sword; I quietly take to the ship. There is nothing surprising in this. If they but knew it, almost all men in their degree, some time or other, cherish very nearly the same feelings towards the ocean with me.</span>Nestled along the sun-kissed coastline of southern Italy, the Amalfi Coast is a breathtaking destination that captures the hearts of travelers from around the world. Colorful villages cling to dramatic cliffs, while crystal-clear waters invite visitors to swim, sail, and soak up the sun. Be sure to indulge in the region's world-famous lemons, fresh seafood, and handmade pasta. Whether you're strolling the charming streets of Positano or exploring the ancient ruins of Pompeii nearby, an unforgettable experience awaits.</p>
+<!-- AI: Claude (claude). Sample claude_healthy_lifestyle, score 1.000. -->
+<p id="m5" data-kind="ai">Maintaining a healthy lifestyle involves more than just eating well and exercising regularly; it requires a holistic approach that encompasses physical, mental, and emotional well-being. Prioritizing quality sleep, managing stress through mindfulness practices, and nurturing meaningful relationships are all essential components of long-term health. It is also crucial to listen to your body and seek professional guidance when needed. By making small, sustainable changes and celebrating your progress along the way, you can cultivate habits that support a vibrant and fulfilling life.</p>
+<!-- AI: OpenAI GPT-3.x (topical_text-davinci-003). Sample mage-valid-r2918, score 1.000. -->
+<p id="m6" data-kind="ai">Counter Argument: Legalizing, taxing, and regulating dog fighting would sanction an unethical and cruel practice. Furthermore, it could provide incentive for people to engage in illegal activities such as breeding <span id="inline-6">and training dogs for the purpose of fighting. Dog fighting is a form of animal abuse and should remain illegal. Moreover, the resources needed to properly regulate and monitor the activity would be better spent on providing care and rehabilitation for mistreated animals.</span></p>
+<!-- AI: Claude (claude). Sample claude_career_interview, score 1.000. -->
+<p id="m7" data-kind="ai">When preparing for a job interview, research is your most powerful tool. Learn about the company's mission, recent projects, and culture, and think about how your experience aligns with their goals. Practice answering common questions out loud, using the STAR method to structure your responses with clear examples. Prepare a few thoughtful questions to ask the interviewer, as this demonstrates genuine interest. Finally, <span id="inline-7">get a good night's sleep, arrive early, and remember to be yourself.</span></p>
+</body>
+</html>

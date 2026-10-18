@@ -1,0 +1,280 @@
+{
+  "gutenberg": {
+    "minWords": 60,
+    "passages": [
+      {
+        "id": "austen_pride_and_prejudice",
+        "split": "calibration",
+        "genre": "novel",
+        "work": "Jane Austen, Pride and Prejudice (1813)",
+        "pg": 1342,
+        "start": "It is a truth universally acknowledged"
+      },
+      {
+        "id": "thoreau_walden",
+        "split": "calibration",
+        "genre": "essay",
+        "work": "Henry David Thoreau, Walden (1854)",
+        "pg": 205,
+        "start": "I went to the woods because I wished to live deliberately"
+      },
+      {
+        "id": "melville_moby_dick",
+        "split": "calibration",
+        "genre": "novel",
+        "work": "Herman Melville, Moby-Dick (1851)",
+        "pg": 2701,
+        "start": "Call me Ishmael"
+      },
+      {
+        "id": "darwin_origin_of_species",
+        "split": "calibration",
+        "genre": "science",
+        "work": "Charles Darwin, On the Origin of Species, 6th ed. (1872)",
+        "pg": 1228,
+        "start": "It is interesting to contemplate an entangled bank"
+      },
+      {
+        "id": "dickens_tale_of_two_cities",
+        "split": "calibration",
+        "genre": "novel",
+        "work": "Charles Dickens, A Tale of Two Cities (1859)",
+        "pg": 98,
+        "start": "It was the best of times"
+      },
+      {
+        "id": "doyle_scandal_in_bohemia",
+        "split": "calibration",
+        "genre": "fiction",
+        "work": "Arthur Conan Doyle, The Adventures of Sherlock Holmes (1892)",
+        "pg": 1661,
+        "start": "To Sherlock Holmes she is always"
+      },
+      {
+        "id": "twain_huckleberry_finn",
+        "split": "calibration",
+        "genre": "novel",
+        "work": "Mark Twain, Adventures of Huckleberry Finn (1884)",
+        "pg": 76,
+        "start": "You don't know about me without you have read a book"
+      },
+      {
+        "id": "london_call_of_the_wild",
+        "split": "calibration",
+        "genre": "novel",
+        "work": "Jack London, The Call of the Wild (1903)",
+        "pg": 215,
+        "start": "Buck did not read the newspapers"
+      },
+      {
+        "id": "bronte_jane_eyre",
+        "split": "calibration",
+        "genre": "novel",
+        "work": "Charlotte Bronte, Jane Eyre (1847)",
+        "pg": 1260,
+        "start": "There was no possibility of taking a walk that day"
+      },
+      {
+        "id": "conrad_heart_of_darkness",
+        "split": "calibration",
+        "genre": "novel",
+        "work": "Joseph Conrad, Heart of Darkness (1899)",
+        "pg": 219,
+        "start": "The Nellie, a cruising yawl"
+      },
+      {
+        "id": "douglass_narrative",
+        "split": "calibration",
+        "genre": "memoir",
+        "work": "Frederick Douglass, Narrative of the Life of Frederick Douglass (1845)",
+        "pg": 23,
+        "start": "I was born in Tuckahoe"
+      },
+      {
+        "id": "dickens_great_expectations",
+        "split": "calibration",
+        "genre": "novel",
+        "work": "Charles Dickens, Great Expectations (1861)",
+        "pg": 1400,
+        "start": "My father's family name being Pirrip"
+      },
+      {
+        "id": "shelley_frankenstein",
+        "split": "calibration",
+        "genre": "novel",
+        "work": "Mary Shelley, Frankenstein (1818)",
+        "pg": 84,
+        "start": "It was on a dreary night of November"
+      },
+      {
+        "id": "poe_fall_of_the_house_of_usher",
+        "split": "validation",
+        "genre": "fiction",
+        "work": "Edgar Allan Poe, The Fall of the House of Usher (1839)",
+        "pg": 2148,
+        "start": "During the whole of a dull, dark, and soundless day"
+      },
+      {
+        "id": "wilde_dorian_gray",
+        "split": "validation",
+        "genre": "novel",
+        "work": "Oscar Wilde, The Picture of Dorian Gray (1890)",
+        "pg": 174,
+        "start": "The studio was filled with the rich odour of roses"
+      },
+      {
+        "id": "mill_on_liberty",
+        "split": "validation",
+        "genre": "philosophy",
+        "work": "John Stuart Mill, On Liberty (1859)",
+        "pg": 34901,
+        "start": "The object of this Essay is to assert one very simple principle"
+      },
+      {
+        "id": "smith_wealth_of_nations",
+        "split": "validation",
+        "genre": "economics",
+        "work": "Adam Smith, The Wealth of Nations (1776)",
+        "pg": 3300,
+        "start": "The greatest improvements in the productive powers of labour"
+      },
+      {
+        "id": "madison_federalist_10",
+        "split": "validation",
+        "genre": "political",
+        "work": "James Madison, Federalist No. 10 (1787)",
+        "pg": 1404,
+        "start": "Among the numerous advantages promised by a well constructed Union"
+      },
+      {
+        "id": "gibbon_decline_and_fall",
+        "split": "validation",
+        "genre": "history",
+        "work": "Edward Gibbon, The Decline and Fall of the Roman Empire, vol. 1 (1776)",
+        "pg": 731,
+        "start": "In the second century of the Christian"
+      },
+      {
+        "id": "marx_engels_manifesto",
+        "split": "validation",
+        "genre": "political",
+        "work": "Karl Marx and Friedrich Engels, The Communist Manifesto (1848)",
+        "pg": 61,
+        "start": "The history of all hitherto existing societ"
+      },
+      {
+        "id": "james_principles_of_psychology",
+        "split": "validation",
+        "genre": "psychology",
+        "work": "William James, The Principles of Psychology, vol. 1 (1890)",
+        "pg": 57628,
+        "start": "Habit is thus the enormous fly-wheel of society"
+      },
+      {
+        "id": "emerson_self_reliance",
+        "split": "validation",
+        "genre": "essay",
+        "work": "Ralph Waldo Emerson, Self-Reliance (1841)",
+        "pg": 2944,
+        "start": "To believe your own thought"
+      },
+      {
+        "id": "hume_human_understanding",
+        "split": "validation",
+        "genre": "philosophy",
+        "work": "David Hume, An Enquiry Concerning Human Understanding (1748)",
+        "pg": 9662,
+        "start": "All the objects of human reason or enquiry"
+      },
+      {
+        "id": "newton_opticks",
+        "split": "validation",
+        "genre": "science",
+        "work": "Isaac Newton, Opticks (1704)",
+        "pg": 33504,
+        "start": "My Design in this Book is not to explain the Properties of Light"
+      },
+      {
+        "id": "thucydides_funeral_oration",
+        "split": "validation",
+        "genre": "history",
+        "work": "Thucydides, History of the Peloponnesian War, Crawley translation",
+        "pg": 7142,
+        "start": "Our constitution does not copy the laws of neighbouring states"
+      },
+      {
+        "id": "woolf_mrs_dalloway_in_bond_street",
+        "split": "validation",
+        "genre": "novel",
+        "work": "Virginia Woolf, Mrs Dalloway in Bond Street (1923)",
+        "pg": 63107,
+        "start": "Mrs Dalloway said she would buy the gloves herself"
+      },
+      {
+        "id": "declaration_of_independence",
+        "split": "validation",
+        "genre": "political",
+        "work": "Declaration of Independence (1776)",
+        "pg": 1,
+        "start": "We hold these truths to be self-evident"
+      }
+    ],
+    "maxWords": 200,
+    "sha256": {
+      "1": "8fc7483413518ecf182d982a2e61289894e7fa3ccb1fa3d1db4c1be55debb1f0",
+      "23": "234c15348a66919bad1d534cdd48ee8ddf91f50115a706cbefaa8edd049672fd",
+      "61": "ba4623f09e411351ad4f34488289c70eceda8fb9d7977c1db64f0f01ed80cb59",
+      "76": "d617a37aa7ae1e1a93dcde2634db2bccb86824e31e29a55230bdbf77d6872d59",
+      "84": "7810cd483cffcf2cc8a1d8f0d5807931e69d4f48cd14149b8c76f88af82fead3",
+      "98": "d54c2b80d40a40b982cd88852c6180bb944d95acdb028af3d0e01a1750681784",
+      "174": "38f36b510417177aa87a6a24c968e3ec63a447b7df36a9c1a7c5a3f2d9e51547",
+      "205": "2d9a76a2e3e8195c69430516ebd33c4d0757a53ad432ff6186b7b794e6fe99f9",
+      "215": "30f569c5671bba7bbc4a92ab6d8ee01a0d3be00f994819c77da62c28041eb8a2",
+      "219": "1bcdf0a1ac611dd6b70a20d100a07085754da4e90a949d6031717b86cd6d020a",
+      "731": "7568212cddf0780c66d46444eefb8f46e9dfe3be9328d90452c7b006ff975ca3",
+      "1228": "362142cb7c6f90850477520cfe2a62fe423ae92ea8eb6d9cd8b30ddb39de60b9",
+      "1260": "13414dee2951c3ee731d76d2ffd822016b2479c892162760c5d0eb2aa5fa7631",
+      "1342": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
+      "1400": "9a637118af8e953e9764ec603d9b0a032883384d465acac2e27966a80cf1c6f8",
+      "1404": "0b92fadc9d7afd767eefd27805a20e44417ff26d1fb2f964229f39dcc7b2a65d",
+      "1661": "922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0",
+      "2148": "159989d413c3240447627d0964a15ad10e4535ba1d25e0468c02f9ecdab9e12e",
+      "2701": "b5e88b71a1cda068e9ab1d94344c9d932338ba6da1a66def97a1aecd9cfcc87d",
+      "2944": "5d9d28c12da8bd9aaf3043e9a2d08fbd46116efd5a3736490a393599aef6d278",
+      "3300": "e91d52dca43fd0fd69baf7776b00a5d8e74b69675b6b608ca8a0378aaf3ae58d",
+      "7142": "b7df28eabde17b252e38e808c5d9c287ac69d9503e2958ba74bd316922963b14",
+      "9662": "024eb4c26ddd09931cd72dd82096fcfa4a04e67d2f48d16249634f47a091d71d",
+      "33504": "1e25ec2c54fc6e9fa05d7f0a663e05cf2ee671231c65731f4845df2539dfb217",
+      "34901": "9ecc51191d7ba36f99b0f17b2f60ed54c3929577856f47f0616d8f198422b657",
+      "57628": "fb845d8bb07487d4cc6d14acd03104bf98cc22dcff8a877400b1534f36af37ae",
+      "63107": "11c0b70c907230d8da74a4b644e4aea057790133d3287d8e2a0b0dca320a9339"
+    }
+  },
+  "mage": {
+    "repo": "yaful/MAGE",
+    "revision": "342663f0a2b775455c023f5d36a1341ff0ec5402",
+    "license": "apache-2.0",
+    "minWords": 40,
+    "maxWords": 300,
+    "humanPerSource": 6,
+    "machinePerModel": 3,
+    "oodPerSource": 8,
+    "files": {
+      "valid": {
+        "path": "valid.csv",
+        "split": "calibration",
+        "sha256": "005e200957a4da551c8ac37079f43811db9c32f5141e3bdabb1caa257588691f"
+      },
+      "test": {
+        "path": "test.csv",
+        "split": "validation",
+        "sha256": "dcb8a8a8de1459d382ac2da5e0f1c39452e8bc47d186d7393f3ed4308f762ac7"
+      },
+      "ood": {
+        "path": "test_ood_set_gpt.csv",
+        "split": "validation",
+        "sha256": "b9fe1faaa45fbbad446f527da12d42e3e9e3bbd207f7ea054e81ec8e922016d2"
+      }
+    }
+  }
+}

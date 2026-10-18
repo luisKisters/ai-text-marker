@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hazards fixture</title>
+<style>
+  body { width: 1060px; margin: 8px 20px; font: 15px/1.3 Georgia, serif; }
+  p { margin: 0; text-align: justify; text-align-last: justify; }
+  /* Text in the top-right and bottom-right corners of every paragraph, outside the paragraph, so the corner spots are never free. */
+  .wrap { position: relative; }
+  .wrap span { position: absolute; right: 0; width: 170px; text-align: right; font: 12px/16px sans-serif; background: #fff; }
+  .wrap .tl { top: 0; }
+  .wrap .br { bottom: 0; }
+  .gen::before { content: "generated text lives in the stylesheet, not in the DOM"; }
+</style>
+</head>
+<body>
+<div class="wrap"><!-- AI: Claude (claude). Sample claude_healthy_lifestyle, score 1.000. -->
+<p id="z1" data-kind="ai">Maintaining a healthy lifestyle involves more than just eating well and exercising regularly; it requires a holistic approach that encompasses physical, mental, and emotional well-being. Prioritizing quality sleep, managing stress through mindfulness practices, and nurturing meaningful relationships are all essential components of long-term health. It is also crucial to listen to your body and seek professional guidance when needed. By making small, sustainable changes and celebrating your progress along the way, you can cultivate habits that support a vibrant and fulfilling life.</p>
+<span class="tl">top-right text</span><span class="br">bottom-right text</span></div><div id="hz1" data-hazard="iframe" style="height:46px"><iframe srcdoc="<p>text inside an iframe</p>" style="display:block;width:100%;height:46px;border:0"></iframe></div>
+<div class="wrap"><!-- AI: Claude (claude). Sample claude_remote_work, score 1.000. -->
+<p id="z2" data-kind="ai">In today's fast-paced digital landscape, remote work has fundamentally transformed the way organizations operate and collaborate. By leveraging cutting-edge communication tools and fostering a culture of trust, companies can unlock new levels of productivity while promoting a healthy work-life balance. However, it is important to note that successful remote work requires clear expectations, consistent feedback, and intentional efforts to build team cohesion. Ultimately, organizations that embrace flexibility and prioritize employee well-being are better positioned to attract top talent and thrive in an ever-evolving global marketplace.</p>
+<span class="tl">top-right text</span><span class="br">bottom-right text</span></div><div id="hz2" data-hazard="shadow-open" style="height:46px"><div class="host" data-mode="open" style="display:block;height:46px"></div></div>
+<div class="wrap"><!-- AI: Claude (claude). Sample claude_cybersecurity, score 1.000. -->
+<p id="z3" data-kind="ai">Cybersecurity is no longer just an IT concern; it is a critical business priority that affects every level of an organization. To effectively protect sensitive data, organizations should adopt a multi-layered approach that includes strong authentication, regular software updates, and comprehensive employee training. Additionally, developing a robust incident response plan can help minimize the impact of potential breaches. By taking proactive steps and staying informed about emerging threats, businesses can build resilience, maintain customer trust, and safeguard their reputation in an increasingly interconnected world.</p>
+<span class="tl">top-right text</span><span class="br">bottom-right text</span></div><div id="hz3" data-hazard="shadow-closed" style="height:46px"><div class="host" data-mode="closed" style="display:block;height:46px"></div></div>
+<div class="wrap"><!-- AI: Claude (claude). Sample claude_opinion_social_media, score 1.000. -->
+<p id="z4" data-kind="ai">It is tempting to view social media as a purely negative force in modern life, but the reality is far more nuanced. While platforms can amplify misinformation and contribute to feelings of isolation, they have also given marginalized communities a voice, helped families stay connected across continents, and enabled new forms of creativity and commerce. The challenge, therefore, is not to abandon these tools but to use them thoughtfully, demanding greater transparency from companies and cultivating healthier habits as individuals.</p>
+<span class="tl">top-right text</span><span class="br">bottom-right text</span></div><div id="hz4" data-hazard="pointer-events-none" style="height:46px"><div style="pointer-events:none;height:46px;font:15px/20px Georgia,serif;text-align:justify;text-align-last:justify">text that ignores the pointer, so a hit test never sees it, but it still fills the whole line</div></div>
+<div class="wrap"><!-- AI: OpenAI GPT-3.x (specified_text-davinci-003). Sample mage-valid-r2607, score 1.000. -->
+<p id="z5" data-kind="ai">Counterargument: Legalizing, taxing, and regulating dog fighting at animal shelters would not only be morally wrong, but would also significantly increase the risk of animal abuse. Animal shelters are intended to protect animals from abuse and mistreatment, not to facilitate it. Furthermore, even if dog fighting were to be regulated, there is no guarantee that all participants would abide by the rules and regulations, which may lead to further animal abuse. Finally, legalizing and taxing dog fighting could create a dangerous precedent in which other forms of animal cruelty may become legalized and regulated in the future.</p>
+<span class="tl">top-right text</span><span class="br">bottom-right text</span></div><div id="hz5" data-hazard="tiny-text" style="height:46px"><div style="height:46px;font:3px/3px Georgia,serif;overflow:hidden;text-align:justify;text-align-last:justify">tiny text between any two sample points of a coarse probe, tiny text between any two sample points of a coarse probe, tiny text, tiny text, tiny text, tiny text, tiny</div></div>
+<div class="wrap"><!-- AI: OpenAI GPT-3.x (topical_text-davinci-003). Sample mage-valid-r2918, score 1.000. -->
+<p id="z6" data-kind="ai">Counter Argument: Legalizing, taxing, and regulating dog fighting would sanction an unethical and cruel practice. Furthermore, it could provide incentive for people to engage in illegal activities such as breeding and training dogs for the purpose of fighting. Dog fighting is a form of animal abuse and should remain illegal. Moreover, the resources needed to properly regulate and monitor the activity would be better spent on providing care and rehabilitation for mistreated animals.</p>
+<span class="tl">top-right text</span><span class="br">bottom-right text</span></div><div id="hz6" data-hazard="canvas" style="height:46px"><canvas width="300" height="46" style="display:block;width:100%;height:46px"></canvas></div>
+<div class="wrap"><!-- AI: Claude (claude). Sample claude_career_interview, score 1.000. -->
+<p id="z7" data-kind="ai">When preparing for a job interview, research is your most powerful tool. Learn about the company's mission, recent projects, and culture, and think about how your experience aligns with their goals. Practice answering common questions out loud, using the STAR method to structure your responses with clear examples. Prepare a few thoughtful questions to ask the interviewer, as this demonstrates genuine interest. Finally, get a good night's sleep, arrive early, and remember to be yourself.</p>
+<span class="tl">top-right text</span><span class="br">bottom-right text</span></div><div id="hz7" data-hazard="video" style="height:46px"><video style="display:block;width:100%;height:46px"></video></div>
+<div class="wrap"><!-- AI: Claude (claude). Sample claude_motivational, score 1.000. -->
+<p id="z8" data-kind="ai">Success is not a destination but a journey, and every step you take, no matter how small, brings you closer to your goals. Embrace challenges as opportunities to grow, and remember that setbacks are simply setups for comebacks. Surround yourself with people who uplift and inspire you, and never be afraid to step outside your comfort zone. With persistence, determination, and a positive mindset, there is no limit to what you can achieve. Believe in yourself, and the world will follow.</p>
+<span class="tl">top-right text</span><span class="br">bottom-right text</span></div><div id="hz8" data-hazard="embed" style="height:46px"><embed type="text/plain" style="display:block;width:100%;height:46px"></div>
+<div class="wrap"><!-- AI: Claude (claude). Sample claude_travel_amalfi, score 1.000. -->
+<p id="z9" data-kind="ai">Nestled along the sun-kissed coastline of southern Italy, the Amalfi Coast is a breathtaking destination that captures the hearts of travelers from around the world. Colorful villages cling to dramatic cliffs, while crystal-clear waters invite visitors to swim, sail, and soak up the sun. Be sure to indulge in the region's world-famous lemons, fresh seafood, and handmade pasta. Whether you're strolling the charming streets of Positano or exploring the ancient ruins of Pompeii nearby, an unforgettable experience awaits.</p>
+<span class="tl">top-right text</span><span class="br">bottom-right text</span></div><div id="hz9" data-hazard="generated" style="height:46px"><div class="gen" style="height:46px;font:15px/20px Georgia,serif"></div></div>
+<script>
+  for (const host of document.querySelectorAll('.host')) {
+    const root = host.attachShadow({ mode: host.dataset.mode });
+    root.innerHTML = '<p style="margin:0;font:15px/20px Georgia,serif;text-align:justify;text-align-last:justify">text inside a ' + host.dataset.mode + ' shadow root, spread over the whole line so that it reaches the corner</p>';
+  }
+</script>
+</body>
+</html>

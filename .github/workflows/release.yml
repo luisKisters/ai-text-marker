@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Tag matches package.json version
+        run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: pnpm install --frozen-lockfile
+      - name: Install uv (the detector is exported at build time)
+        uses: astral-sh/setup-uv@v5
+      - name: Cache model files
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/models
+            public/ort
+          key: model-${{ hashFiles('scripts/model.lock.json', 'scripts/export-model/**', 'pnpm-lock.yaml') }}
+      - run: pnpm fetch-model
+        timeout-minutes: 20
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: xvfb-run -a pnpm e2e
+        env:
+          E2E_HEADED: '1'
+      - name: Upload e2e artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: |
+            e2e/artifacts
+            test-results
+          if-no-files-found: warn
+      - run: pnpm zip
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" .output/ai-text-marker-*.zip --title "$GITHUB_REF_NAME" --notes-file .github/release-notes.md --generate-notes

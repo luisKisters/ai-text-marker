@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Text Marker</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="panel">
+      <header class="brand">
+        <svg class="glyph" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="12" r="7.5" fill="none" stroke="#8b5cf6" stroke-width="3" />
+          <circle cx="17.6" cy="6.6" r="2.4" fill="#a78bfa" />
+        </svg>
+        <span class="wordmark">AI Text Marker</span>
+      </header>
+
+      <section class="block">
+        <div class="eyebrow">This tab</div>
+        <p id="count" class="count" aria-live="polite">–</p>
+        <p id="host-note" class="note"></p>
+        <ul id="list" class="list" aria-label="Marked blocks"></ul>
+      </section>
+
+      <section class="block">
+        <div class="eyebrow">Style</div>
+        <div class="styles" role="radiogroup" aria-label="Marking style" id="styles"></div>
+      </section>
+
+      <section class="block">
+        <div class="eyebrow">Threshold</div>
+        <div class="threshold-row">
+          <label for="threshold">AI-likeness score</label>
+          <output id="threshold-value" class="mono">0.99826</output>
+        </div>
+        <input id="threshold" type="range" min="0" max="11.5" step="0.05" value="6.35" aria-describedby="threshold-note" />
+        <p id="threshold-note" class="note">Marks blocks that score at or above this value. The scale is stretched near 1, where this detector's scores crowd together. Lower finds more AI text and more human text.</p>
+      </section>
+
+      <footer class="foot">
+        <p id="status" class="status" role="alert"></p>
+        <label class="row">
+          <span>Mark text on pages</span>
+          <input id="enabled" class="switch" type="checkbox" role="switch" />
+        </label>
+        <label class="row">
+          <span>Disable on <b id="host">this site</b></span>
+          <input id="site-disabled" class="switch" type="checkbox" role="switch" />
+        </label>
+        <p class="note small">The AI-likeness score is a statistical estimate from a local model. It is not proof of who wrote a text.</p>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
