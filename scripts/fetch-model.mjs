@@ -1,7 +1,7 @@
 // Prepares public/models/<localName>/ and public/ort/ from scripts/model.lock.json.
 //   from "source": downloaded from the pinned Hugging Face revision and checked against its SHA-256
 //   from "export": built by scripts/export-model/export.py (pinned tool versions, needs `uv` and Python 3.12),
-//                  then checked against the SHA-256 recorded for this platform
+//                  then checked against its SHA-256 (the same bytes on macOS arm64 and Linux x64)
 // Weights are not committed. Run with --update to rewrite the hashes in the lock (maintainers only).
 import { createHash } from 'node:crypto';
 import { copyFile, mkdir, mkdtemp, readFile, stat, writeFile } from 'node:fs/promises';
@@ -29,7 +29,7 @@ const lock = JSON.parse(await readFile(lockPath, 'utf8'));
 const modelDir = join(root, 'public', 'models', lock.localName);
 const ortDir = join(root, 'public', 'ort');
 
-/** A file hash is one string, or an object keyed by platform for build outputs. */
+/** A file hash is one string. An object keyed by platform is also accepted, for a build output that differs per platform. */
 const expectedHash = (file) => (typeof file.sha256 === 'string' ? file.sha256 : file.sha256?.[platform]);
 
 async function download(url, to) {

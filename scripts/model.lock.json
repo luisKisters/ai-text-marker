@@ -18,7 +18,7 @@
     "requirements": "scripts/export-model/requirements.txt",
     "python": "3.12",
     "method": "optimum ONNX export (fp32), then onnxruntime dynamic quantization with int8 weights",
-    "note": "The output hash is per platform. Add a platform key when a new one is verified."
+    "note": "The exported file has the same SHA-256 on macOS arm64 and Linux x64 (GitHub Actions)."
   },
   "files": [
     {
@@ -60,9 +60,7 @@
     {
       "path": "onnx/model_quantized.onnx",
       "from": "export",
-      "sha256": {
-        "darwin-arm64": "d9d501025527340f3515a6b0d120dfb6e71d18955fa47fa53b57e672f5caea38"
-      },
+      "sha256": "d9d501025527340f3515a6b0d120dfb6e71d18955fa47fa53b57e672f5caea38",
       "size": 125424327
     }
   ],

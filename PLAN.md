@@ -7,8 +7,8 @@ This file describes what is built. Where an earlier version of the plan said som
 - 100% local inference. The model files ship inside the extension zip. No fetch to any host at runtime.
 - Detector: `fakespot-ai/roberta-base-ai-text-detection-v1` (RoBERTa-base, 125M parameters, Apache-2.0), int8 ONNX, run with Transformers.js (WASM backend, q8, 256 tokens, one text per forward pass).
     - Label `0` is Human, label `1` is AI. The score is the softmax probability of label `1`. The lock records the index, `fetch-model` checks it against `config.json`, and a unit test checks the code.
-    - The int8 file (125.4 MB) is built by `scripts/export-model/export.py` from the pinned source revision: it checks the SHA-256 of the source weights, exports with `optimum`, and quantizes with `onnxruntime`. Tool versions are pinned in `scripts/export-model/requirements.txt`. The export is deterministic on one machine.
-    - Record the source repo and revision, the SHA-256 of the source weights, and the SHA-256 and size of every shipped file (per platform for the exported file) in `scripts/model.lock.json`.
+    - The int8 file (125.4 MB) is built by `scripts/export-model/export.py` from the pinned source revision: it checks the SHA-256 of the source weights, exports with `optimum`, and quantizes with `onnxruntime`. Tool versions are pinned in `scripts/export-model/requirements.txt`. The export gives the same bytes on repeated runs, on macOS arm64 and on Linux x64.
+    - Record the source repo and revision, the SHA-256 of the source weights, and the SHA-256 and size of every shipped file in `scripts/model.lock.json`.
     - Why this model: it was the model the owner chose after `bench/detectors` compared 11 candidates. It is not the most accurate one on current chat-model text. The README reports its numbers.
 - `scripts/fetch-model.mjs` prepares `public/models/` (source files downloaded and hash-checked, the int8 file exported and hash-checked) and copies the ONNX Runtime WASM files to `public/ort/`. The build runs it. Needs `uv`. Do not commit model weights.
 - CPU budget:

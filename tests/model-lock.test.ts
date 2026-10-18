@@ -47,11 +47,10 @@ describe('model.lock.json', () => {
     }
   });
 
-  it('records the exported int8 file per platform', () => {
+  it('records the exported int8 file by SHA-256 (the same bytes on macOS arm64 and Linux x64)', () => {
     const onnx = lock.files.find((f) => f.path === 'onnx/model_quantized.onnx')!;
     expect(onnx.from).toBe('export');
-    expect(typeof onnx.sha256).toBe('object');
-    expect(Object.keys(onnx.sha256)).toContain('darwin-arm64');
+    expect(typeof onnx.sha256).toBe('string');
     expect(onnx.size).toBeGreaterThan(100e6);
     expect(onnx.size).toBeLessThan(140e6);
   });
