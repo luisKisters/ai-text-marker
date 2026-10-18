@@ -103,10 +103,10 @@ function renderList(items: Stats['list']): void {
       txt.className = 'txt';
       txt.textContent = item.text;
       li.append(pct, txt);
-      if (item.label === 'hidden') {
+      if (item.label === 'hidden' || item.label === 'toolarge') {
         const tag = document.createElement('span');
         tag.className = 'tag';
-        tag.textContent = 'No room for the label on the page';
+        tag.textContent = item.label === 'toolarge' ? 'Page too large to place labels safely' : 'No room for the label on the page';
         li.append(tag);
       }
       return li;

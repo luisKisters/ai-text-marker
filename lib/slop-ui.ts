@@ -40,7 +40,9 @@ export const SLOP_CSS = `
 .aitm-box[data-pos='top'] .aitm-label { top: 5px; bottom: auto; }
 .aitm-box[data-pos='right'] .aitm-label { left: calc(100% + 6px); right: auto; }
 .aitm-box[data-pos='left'] .aitm-label { right: calc(100% + 14px); left: auto; }
-.aitm-box[data-pos='none'] .aitm-label { display: none; }
+.aitm-box[data-pos='none'] .aitm-label,
+.aitm-box[data-pos='toolarge'] .aitm-label,
+.aitm-box[data-pos='pending'] .aitm-label { display: none; }
 .aitm-corner, .aitm-gauge { display: none; }
 
 /* The ring is an inset shadow, not a border: Chrome rounds a 1.5px border down to 1px on 1x screens. */

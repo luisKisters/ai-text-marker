@@ -1,8 +1,9 @@
 import type { Rect } from './place';
 
 /**
- * A map of everything on the page that is, or may be, text: the line rects of every text node, and the rects of elements
- * whose content we cannot read (iframes, embeds, video, canvas, form controls, shadow hosts, generated content).
+ * A map of everything on the page that is, or may be, text: the line rects of every text node (inside open and closed shadow
+ * roots too, nested ones included), and the rects of elements whose content we cannot read (iframes, embeds, video, canvas,
+ * form controls, generated content, and a shadow host whose root cannot be read).
  * It answers one question, conservatively: is this rectangle proven free? Anything the map cannot establish counts as occupied:
  * a map that is still being built, a page too large to map, an unreadable element.
  *
@@ -15,12 +16,18 @@ import type { Rect } from './place';
 const OPAQUE_TAGS = new Set(['IFRAME', 'FRAME', 'EMBED', 'OBJECT', 'VIDEO', 'AUDIO', 'CANVAS', 'INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'METER', 'PROGRESS']);
 const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE', 'HEAD', 'TITLE', 'META', 'LINK']);
 export const MAX_ITEMS = 30_000;
+/** Cap on stored rects: past it the page counts as too large and everything is released. */
+export const MAX_RECTS = 150_000;
+/** After giving up on a page, do not try to map it again for this long, whatever changes. */
+const TOO_LARGE_COOLDOWN_MS = 3000;
 const BUCKET = 256;
 
 interface Item {
   node: Node;
   opaque: boolean;
   dynamic: boolean;
+  /** A shadow host whose root cannot be read: its extent is unknown, so a band of the viewport around it counts as occupied. */
+  band?: boolean;
 }
 
 export interface MapInfo {
@@ -35,9 +42,14 @@ export interface MapInfo {
 
 const intersects = (a: Rect, b: Rect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
-function shadowRootOf(el: Element): ShadowRoot | null {
+/**
+ * The shadow root of an element, open or closed (`chrome.dom.openOrClosedShadowRoot` works in content scripts). Without that
+ * API only open roots are readable, and any custom element could hide a closed one: `unreadable`.
+ */
+function shadowOf(el: Element): { root: ShadowRoot | null; unreadable: boolean } {
   const dom = (globalThis as unknown as { chrome?: { dom?: { openOrClosedShadowRoot?: (e: Element) => ShadowRoot | null } } }).chrome?.dom;
-  return dom?.openOrClosedShadowRoot ? dom.openOrClosedShadowRoot(el) : el.shadowRoot;
+  if (dom?.openOrClosedShadowRoot) return { root: dom.openOrClosedShadowRoot(el), unreadable: false };
+  return { root: el.shadowRoot, unreadable: !el.shadowRoot && el.tagName.includes('-') };
 }
 
 /** Generated text (::before, ::after) is not in the DOM. Treat any element that has some as unreadable. */
@@ -59,7 +71,12 @@ export class TextMap {
   private items: Item[] = [];
   private staticItems: Item[] = [];
   private dynamicItems: Item[] = [];
-  private walker: TreeWalker | null = null;
+  /** Walkers still to finish: the page, then every shadow root found on the way (nested roots are pushed on top). */
+  private stack: { walker: TreeWalker; rootDynamic: boolean }[] | null = null;
+  private rectCount = 0;
+  private retryAfter = 0;
+  /** A change arrived while the map was giving the page a rest: map it again when the pause is over. */
+  private retryWanted = false;
   private flags = new WeakMap<Element, boolean>();
   private state: 'walking' | 'measuring' | 'ready' = 'walking';
   private cursor = 0;
@@ -81,14 +98,23 @@ export class TextMap {
    * geometry changed (resize, load): measure the known nodes again. Until the map is ready again it answers "occupied".
    */
   invalidate(structure: boolean): void {
+    if (this.tooLarge) {
+      // Not worth walking a page this size again and again: wait, then start over from the DOM.
+      if (performance.now() < this.retryAfter) {
+        this.retryWanted = true;
+        return;
+      }
+      structure = true;
+    }
     this.dynFresh = false;
     if (structure) {
       this.state = 'walking';
-      this.walker = null;
+      this.stack = null;
     } else if (this.state !== 'walking') {
       this.state = 'measuring';
       this.cursor = 0;
       this.next = new Map();
+      this.rectCount = 0;
     }
   }
 
@@ -99,6 +125,32 @@ export class TextMap {
 
   get ready(): boolean {
     return this.state === 'ready' && !this.tooLarge;
+  }
+
+  get isTooLarge(): boolean {
+    return this.tooLarge;
+  }
+
+  /** Milliseconds until a render pass should try to map a page again that changed during the pause, or null. */
+  retryInMs(): number | null {
+    return this.tooLarge && this.retryWanted ? Math.max(0, this.retryAfter - performance.now()) + 20 : null;
+  }
+
+  /** The page is too large to map: release everything, answer "occupied" for every spot, and do not retry for a while. */
+  private giveUp(): void {
+    this.tooLarge = true;
+    this.items = [];
+    this.staticItems = [];
+    this.dynamicItems = [];
+    this.next = new Map();
+    this.buckets = new Map();
+    this.dynRects = [];
+    this.stack = null;
+    this.flags = new WeakMap();
+    this.rectCount = 0;
+    this.state = 'ready';
+    this.retryAfter = performance.now() + TOO_LARGE_COOLDOWN_MS;
+    this.epoch++;
   }
 
   info(): MapInfo {
@@ -116,6 +168,10 @@ export class TextMap {
   /** Does some work on the map until `deadline` (performance.now() value). Returns true when the map is ready. */
   step(deadline: number): boolean {
     const t0 = performance.now();
+    if (this.tooLarge && this.retryWanted && t0 >= this.retryAfter) {
+      this.retryWanted = false;
+      this.invalidate(true);
+    }
     if (this.state === 'walking') this.walk(deadline);
     if (this.state === 'measuring') this.measure(deadline);
     this.buildMsTotal += performance.now() - t0;
@@ -130,6 +186,10 @@ export class TextMap {
     for (let i = 0; i < this.dynamicItems.length; i++) {
       if ((i & 15) === 15 && performance.now() > deadline) return false;
       for (const r of this.rectsOf(this.dynamicItems[i]!)) rects.push(r);
+      if (rects.length > MAX_RECTS) {
+        this.giveUp();
+        return false;
+      }
     }
     this.dynRects = rects;
     this.dynFresh = true;
@@ -151,13 +211,8 @@ export class TextMap {
 
   // --- walking ---------------------------------------------------------------
 
-  private startWalk(): void {
-    this.walks++;
-    this.items = [];
-    this.tooLarge = false;
-    this.flags = new WeakMap();
-    this.rootTransformed = [document.documentElement, document.body].some((el) => getComputedStyle(el).transform !== 'none');
-    this.walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+  private makeWalker(root: Node): TreeWalker {
+    return document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode: (node) => {
         if (node.nodeType === Node.TEXT_NODE) return node.nodeValue?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
         const el = node as Element;
@@ -167,45 +222,67 @@ export class TextMap {
     });
   }
 
+  private startWalk(): void {
+    this.walks++;
+    this.items = [];
+    this.tooLarge = false;
+    this.flags = new WeakMap();
+    this.rootTransformed = [document.documentElement, document.body].some((el) => getComputedStyle(el).transform !== 'none');
+    this.stack = [{ walker: this.makeWalker(document.body), rootDynamic: false }];
+  }
+
   private walk(deadline: number): void {
-    if (!this.walker) this.startWalk();
-    const walker = this.walker!;
+    if (!this.stack) this.startWalk();
+    const stack = this.stack!;
     let n = 0;
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    while (stack.length > 0) {
+      const top = stack[stack.length - 1]!;
+      const node = top.walker.nextNode();
+      if (!node) {
+        stack.pop();
+        continue;
+      }
       if (node.nodeType === Node.TEXT_NODE) {
         const parent = node.parentElement;
-        this.items.push({ node, opaque: false, dynamic: parent ? (this.flags.get(parent) ?? false) : false });
+        this.items.push({ node, opaque: false, dynamic: parent ? (this.flags.get(parent) ?? top.rootDynamic) : top.rootDynamic });
       } else {
         const el = node as Element;
         const cs = getComputedStyle(el);
-        const parentDynamic = el.parentElement ? (this.flags.get(el.parentElement) ?? false) : false;
+        // The children of a shadow root have no parent element: they inherit the host's flag.
+        const parentDynamic = el.parentElement ? (this.flags.get(el.parentElement) ?? top.rootDynamic) : top.rootDynamic;
         const dynamic = parentDynamic || cs.position === 'fixed' || cs.position === 'sticky' || isScroller(el, cs);
         this.flags.set(el, dynamic);
-        if (OPAQUE_TAGS.has(el.tagName) || shadowRootOf(el) || hasGeneratedContent(el)) this.items.push({ node: el, opaque: true, dynamic });
+        if (OPAQUE_TAGS.has(el.tagName) || hasGeneratedContent(el)) this.items.push({ node: el, opaque: true, dynamic });
+        const { root, unreadable } = shadowOf(el);
+        // Walk into the shadow tree: its text can overflow the host (a 1 px host, absolutely positioned lines).
+        if (root) stack.push({ walker: this.makeWalker(root), rootDynamic: dynamic });
+        else if (unreadable) this.items.push({ node: el, opaque: true, dynamic: true, band: true });
       }
       if (this.items.length > MAX_ITEMS) {
-        // Too large to map within a sensible budget: every spot counts as occupied.
-        this.tooLarge = true;
-        this.state = 'ready';
-        this.walker = null;
-        this.epoch++;
+        // Too large to map within a sensible budget: every spot counts as occupied, and the storage is released.
+        this.giveUp();
         return;
       }
       if ((++n & 31) === 0 && performance.now() > deadline) return;
     }
-    this.walker = null;
+    this.stack = null;
     this.dynamicItems = this.rootTransformed ? this.items : this.items.filter((i) => i.dynamic);
     this.staticItems = this.rootTransformed ? [] : this.items.filter((i) => !i.dynamic);
     this.state = 'measuring';
     this.cursor = 0;
     this.next = new Map();
+    this.rectCount = 0;
   }
 
   // --- measuring -------------------------------------------------------------
 
   private rectsOf(item: Item): Rect[] {
     const out: Rect[] = [];
-    if (item.opaque) {
+    if (item.band) {
+      // Unknown extent: the whole width of the viewport, one viewport above and below the host.
+      const r = (item.node as Element).getBoundingClientRect();
+      out.push({ left: -1e6, right: 1e6, top: r.top - innerHeight, bottom: r.bottom + innerHeight });
+    } else if (item.opaque) {
       const el = item.node as Element;
       for (const r of [...el.getClientRects(), el.getBoundingClientRect()]) if (r.width > 0 && r.height > 0) out.push(r);
     } else {
@@ -226,6 +303,10 @@ export class TextMap {
           const list = this.next.get(b);
           if (list) list.push(doc);
           else this.next.set(b, [doc]);
+          if (++this.rectCount > MAX_RECTS) {
+            this.giveUp();
+            return;
+          }
         }
       }
     }

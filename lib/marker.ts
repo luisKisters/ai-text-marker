@@ -48,6 +48,7 @@ export class Marker {
   private overlay: Overlay;
   private renders = 0;
   private map = new TextMap();
+  private retryTimer = 0;
   private suppressed = false;
   private perf = { renderMsTotal: 0, renderMsMax: 0, mapMsTotal: 0, mapMsMax: 0 };
   private hostWatch?: MutationObserver;
@@ -115,6 +116,8 @@ export class Marker {
     this.mutations?.disconnect();
     clearTimeout(this.debounce);
     clearTimeout(this.maxWait);
+    clearTimeout(this.retryTimer);
+    this.retryTimer = 0;
     this.maxWait = 0;
     if (this.idleHandle) cancelIdleCallback(this.idleHandle);
     this.idleHandle = 0;
@@ -486,13 +489,21 @@ export class Marker {
       mapReady = this.map.step(deadline) && this.map.refreshDynamic(deadline);
     }
     const mapMs = performance.now() - tMap;
-    this.overlay.update(requests, { map: this.map, mapReady, suppressed: this.suppressed });
+    this.overlay.update(requests, { map: this.map, mapReady, suppressed: this.suppressed, tooLarge: this.map.isTooLarge });
     if (requests.length > 0 && !this.suppressed) mark('content-first-render');
     const total = performance.now() - t0;
     this.perf.renderMsTotal += total;
     this.perf.renderMsMax = Math.max(this.perf.renderMsMax, total);
     this.perf.mapMsTotal += mapMs;
     this.perf.mapMsMax = Math.max(this.perf.mapMsMax, mapMs);
+    // A page that was too large to map is tried again once the pause is over, if it changed meanwhile.
+    const retry = this.map.retryInMs();
+    if (retry !== null && !this.retryTimer) {
+      this.retryTimer = window.setTimeout(() => {
+        this.retryTimer = 0;
+        this.scheduleRender();
+      }, retry);
+    }
     // The map is built in slices: carry on in the next frame. (A page too large to map stays "ready": every spot is occupied.)
     if (!mapReady) this.scheduleRender();
   }

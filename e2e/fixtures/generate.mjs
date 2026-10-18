@@ -269,7 +269,7 @@ ${hazardBody}
 <script>
   for (const host of document.querySelectorAll('.host')) {
     const root = host.attachShadow({ mode: host.dataset.mode });
-    root.innerHTML = '<p style="margin:0;font:15px/20px Georgia,serif">text inside a ' + host.dataset.mode + ' shadow root</p>';
+    root.innerHTML = '<p style="margin:0;font:15px/20px Georgia,serif;text-align:justify;text-align-last:justify">text inside a ' + host.dataset.mode + ' shadow root, spread over the whole line so that it reaches the corner</p>';
   }
 </script>
 </body>

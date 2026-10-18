@@ -16,7 +16,7 @@ export interface BoxInfo {
   style: string;
   label: string;
   /** Where the label sits: inside the box (bottom, top), in the page gutter (right, left), nowhere (none: no spot proven free) or not yet (pending: the text map is being built). */
-  pos: 'bottom' | 'top' | 'right' | 'left' | 'none' | 'pending';
+  pos: 'bottom' | 'top' | 'right' | 'left' | 'none' | 'pending' | 'toolarge';
   size: 'normal' | 'compact';
   rect: { x: number; y: number; width: number; height: number };
   labelRect: { x: number; y: number; width: number; height: number };
@@ -35,9 +35,12 @@ export interface PassContext {
   mapReady: boolean;
   /** A modal dialog or a fullscreen element is on screen: draw nothing. */
   suppressed: boolean;
+  /** The page has too much text to map: no label is placed (the box stays). */
+  tooLarge: boolean;
 }
 
 const PENDING: Layout = { spot: 'pending', size: 'compact', padTop: PAD_TOP, padBottom: PAD_BOTTOM };
+const TOO_LARGE: Layout = { spot: 'toolarge', size: 'compact', padTop: PAD_TOP, padBottom: PAD_BOTTOM };
 
 interface Entry {
   el: HTMLElement;
@@ -100,6 +103,7 @@ export class Overlay {
     const origin = this.host!.getBoundingClientRect(); // (0, 0) in the top layer; compensates a transformed containing block otherwise
     const occupied = (r: { left: number; top: number; right: number; bottom: number }) => ctx.map.occupied(r);
     const decided = requests.map((r) => {
+      if (ctx.tooLarge) return { r, layout: TOO_LARGE };
       if (!ctx.mapReady) return { r, layout: PENDING };
       const sig = [this.style, r.score.toFixed(6), (r.rect.right - r.rect.left).toFixed(1), (r.rect.bottom - r.rect.top).toFixed(1)].join('|');
       const prev = this.layouts.get(r.key);
@@ -154,10 +158,11 @@ export class Overlay {
   }
 
   /** 'shown', 'hidden' (no spot proven free: only the side panel list shows the percent), 'pending' (map not ready) or 'offscreen' (no box now). */
-  labelState(key: object): 'shown' | 'hidden' | 'pending' | 'offscreen' {
+  labelState(key: object): 'shown' | 'hidden' | 'pending' | 'toolarge' | 'offscreen' {
     if (!this.boxes.has(key)) return 'offscreen';
     const spot = this.boxes.get(key)!.el.dataset.pos;
     if (spot === 'pending') return 'pending';
+    if (spot === 'toolarge') return 'toolarge';
     return spot === 'none' ? 'hidden' : 'shown';
   }
 
@@ -174,7 +179,7 @@ export class Overlay {
         id,
         style: this.style,
         label: label.textContent ?? '',
-        pos: pos === 'top' || pos === 'right' || pos === 'left' || pos === 'none' || pos === 'pending' ? pos : 'bottom',
+        pos: pos === 'top' || pos === 'right' || pos === 'left' || pos === 'none' || pos === 'pending' || pos === 'toolarge' ? pos : 'bottom',
         size: el.dataset.size === 's' ? 'compact' : 'normal',
         rect: { x: box.x, y: box.y, width: box.width, height: box.height },
         labelRect: { x: labelRect.x, y: labelRect.y, width: labelRect.width, height: labelRect.height },

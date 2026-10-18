@@ -1392,6 +1392,141 @@ test('29. render cost: 1000 paragraphs, about 200 boxes, scrolling and unrelated
   await page.close();
 });
 
+test('30. shadow text that overflows its host is mapped: open, closed and nested roots, in every style', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  await waitLabels(page);
+  const label = async () => (await boxes(page)).find((b) => b.id === 'a1')!;
+
+  for (const mode of ['open', 'closed', 'nested', 'opaque-in-shadow'] as const) {
+    for (const style of STYLES) {
+      if ((await boxes(page))[0]?.style !== style) await setStyle(page, style);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await waitLabels(page);
+      const before = await label();
+      expect(before.pos, `${mode} ${style}: a1 has a label before the trap`).not.toBe('none');
+      const L = before.labelRect;
+
+      // A fixed 1 x 1 px host with overflow: visible at the label spot. Its shadow root holds three absolutely positioned lines
+      // of 12px/18px text that stick out of the host (or, for 'opaque-in-shadow', a canvas that does).
+      await page.evaluate(
+        ({ mode, L }) => {
+          const w = Math.ceil(L.width) + 40;
+          const host = document.createElement('div');
+          host.id = 'shadow-host';
+          host.style.cssText = `position:fixed;left:${L.x}px;top:${L.y}px;width:1px;height:1px;overflow:visible;`;
+          document.body.appendChild(host);
+          const fill = (root: ShadowRoot) => {
+            const nodes: Node[] = [];
+            if (mode === 'opaque-in-shadow') {
+              const canvas = document.createElement('canvas');
+              canvas.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:54px;`;
+              root.appendChild(canvas);
+              nodes.push(canvas);
+            } else {
+              for (let i = 0; i < 3; i++) {
+                const line = document.createElement('div');
+                line.style.cssText = `position:absolute;left:0;top:${i * 18}px;width:${w}px;white-space:nowrap;font:12px/18px sans-serif;`;
+                line.textContent = 'READ THIS TEXT';
+                root.appendChild(line);
+                nodes.push(line.firstChild!);
+              }
+            }
+            return nodes;
+          };
+          let nodes: Node[];
+          if (mode === 'open') nodes = fill(host.attachShadow({ mode: 'open' }));
+          else if (mode === 'closed' || mode === 'opaque-in-shadow') nodes = fill(host.attachShadow({ mode: 'closed' }));
+          else {
+            // nested: a closed root inside a closed root
+            const outer = host.attachShadow({ mode: 'closed' });
+            const inner = document.createElement('div');
+            outer.appendChild(inner);
+            nodes = fill(inner.attachShadow({ mode: 'closed' }));
+          }
+          (window as unknown as { __trap: Node[] }).__trap = nodes;
+        },
+        { mode, L },
+      );
+      const trapRects = () =>
+        page.evaluate(() =>
+          (window as unknown as { __trap: Node[] }).__trap.map((n) => {
+            let r: DOMRect;
+            if (n.nodeType === Node.TEXT_NODE) {
+              const range = document.createRange();
+              range.selectNodeContents(n);
+              r = range.getBoundingClientRect();
+            } else r = (n as Element).getBoundingClientRect();
+            return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+          }),
+        );
+      await waitLabels(page);
+      const rects = await trapRects();
+      const note = `${mode} ${style}`;
+      // The trap sits where the label was: a map that cannot see shadow text would leave the label there.
+      expect(rects.some((r) => intersectsRect(L, r)), `${note}: the trap covers the old label spot`).toBe(true);
+      const now = await label();
+      expect(now.pos, `${note}: label state`).not.toBe('pending');
+      if (now.pos !== 'none') {
+        for (const r of rects) expect(intersectsRect(now.labelRect, r), `${note}: label ${JSON.stringify(now.labelRect)} covers shadow content ${JSON.stringify(r)}`).toBe(false);
+        for (const t of await allTextRects(page)) expect(intersectsRect(now.labelRect, t), `${note}: label covers page text`).toBe(false);
+      }
+      await page.evaluate(() => document.getElementById('shadow-host')!.remove());
+    }
+  }
+  await page.close();
+});
+
+test('31. a page with more than 30,000 text nodes: boxes stay, no label, a specific message, storage released', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  await waitLabels(page);
+  await page.evaluate(() => {
+    const bulk = document.createElement('div');
+    bulk.id = 'bulk';
+    bulk.style.cssText = 'font-size:1px;line-height:1px;';
+    for (let i = 0; i < 31_000; i++) bulk.appendChild(document.createElement('i')).textContent = 'x';
+    document.body.appendChild(bulk);
+  });
+  await expect.poll(async () => (await getStats(page, true))!.perf.map.tooLarge, { timeout: 20_000 }).toBe(true);
+  let stats = (await getStats(page, true))!;
+  expect(stats.marks!.map((m) => m.pos)).toEqual(['toolarge', 'toolarge', 'toolarge']);
+  expect(stats.list.map((l) => l.label)).toEqual(['toolarge', 'toolarge', 'toolarge']);
+  expect(stats.perf.map.items, 'the retained item arrays are released').toBe(0);
+  expect(stats.perf.map.dynamicItems).toBe(0);
+  const panel = await openPanel(page);
+  await expect(panel.locator('#list .tag')).toHaveCount(3);
+  await expect(panel.locator('#list .tag').first()).toHaveText('Page too large to place labels safely');
+  await expect(panel.locator('#list')).not.toContainText('No room for the label');
+  await panel.close();
+  // Back under the limit: after the pause the page is mapped again and labels return.
+  await page.evaluate(() => document.getElementById('bulk')!.remove());
+  await expect.poll(async () => (await getStats(page, true))!.perf.map.tooLarge, { timeout: 20_000 }).toBe(false);
+  await waitLabels(page);
+  stats = (await getStats(page, true))!;
+  expect(stats.marks!.every((m) => m.pos !== 'toolarge')).toBe(true);
+  await page.close();
+});
+
+test('32. too many rects (not only too many nodes) also releases the map', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  await waitLabels(page);
+  // 18,000 text nodes of 9 lines each: 162,000 rects, over the cap of 150,000, with fewer than 30,000 nodes.
+  await page.evaluate(() => {
+    const bulk = document.createElement('div');
+    bulk.id = 'bulk';
+    bulk.style.cssText = 'width:1px;font-size:1px;line-height:1px;word-break:break-all;';
+    for (let i = 0; i < 18_000; i++) bulk.appendChild(document.createElement('i')).textContent = 'a b c d e f g h i j';
+    document.body.appendChild(bulk);
+  });
+  await expect.poll(async () => (await getStats(page, true))!.perf.map.tooLarge, { timeout: 60_000 }).toBe(true);
+  const stats = (await getStats(page, true))!;
+  expect(stats.perf.map.items).toBe(0);
+  expect(stats.marks!.map((m) => m.pos)).toEqual(['toolarge', 'toolarge', 'toolarge']);
+  await page.close();
+});
+
 test('21. no network request leaves localhost or the extension', async () => {
   // Positive control: a request from an extension page must show up in the log with the extension as initiator.
   await helper.evaluate((url) => fetch(url, { mode: 'no-cors' }).catch(() => undefined), `${origin}/control.html`);

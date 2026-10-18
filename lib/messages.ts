@@ -66,7 +66,7 @@ export interface Stats {
     map: { state: string; items: number; dynamicItems: number; tooLarge: boolean; walks: number; measures: number; buildMsTotal: number };
   };
   /** The marked blocks (at most 50) with their score and whether the label is drawn. The side panel lists them. */
-  list: { text: string; score: number; label: 'shown' | 'hidden' | 'pending' | 'offscreen' }[];
+  list: { text: string; score: number; label: 'shown' | 'hidden' | 'pending' | 'toolarge' | 'offscreen' }[];
   /** Boxes drawn on the page. Only with `detail`. Used by tests. */
   marks?: BoxInfo[];
 }

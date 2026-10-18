@@ -19,7 +19,7 @@ const GUTTER_GAP_LEFT = 14;
 const MARGIN = 3;
 
 export type Size = 'normal' | 'compact';
-export type Spot = 'bottom' | 'top' | 'right' | 'left' | 'none' | 'pending';
+export type Spot = 'bottom' | 'top' | 'right' | 'left' | 'none' | 'pending' | 'toolarge';
 
 export interface Layout {
   spot: Spot;
