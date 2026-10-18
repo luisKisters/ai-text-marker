@@ -1,34 +1,69 @@
 {
-  "repo": "onnx-community/e5-small-lora-ai-generated-detector-ONNX",
-  "baseModel": "MayZhou/e5-small-lora-ai-generated-detector",
-  "revision": "02919a911bb647ceac84de99afb00ea2da8c2725",
-  "license": "MIT",
-  "localName": "e5-small-ai-detector",
+  "model": "fakespot-ai/roberta-base-ai-text-detection-v1, int8 ONNX export",
+  "localName": "fakespot-roberta-ai-detector",
+  "license": "Apache-2.0",
+  "source": {
+    "repo": "fakespot-ai/roberta-base-ai-text-detection-v1",
+    "revision": "f9cdb14d1f8b105f597d80fa7b56f20c6ea0e9db",
+    "weightsSha256": "adc87ded15a8fbea26dec51a747adfd59ad1e9021073287e7e5e29209564e56c",
+    "parameters": "125M",
+    "labels": {
+      "0": "Human",
+      "1": "AI"
+    },
+    "aiIndex": 1
+  },
+  "export": {
+    "script": "scripts/export-model/export.py",
+    "requirements": "scripts/export-model/requirements.txt",
+    "python": "3.12",
+    "method": "optimum ONNX export (fp32), then onnxruntime dynamic quantization with int8 weights",
+    "note": "The output hash is per platform. Add a platform key when a new one is verified."
+  },
   "files": [
     {
       "path": "config.json",
-      "sha256": "1658fe69dcf515a177409fc17bdc6cb0bbfc904d528d0a194d308d54e4cd8652",
-      "size": 709
+      "from": "source",
+      "sha256": "cfc0f1a55ef60f93db504a9a9d97fc392330d819e21772f55f50b74b7f7d8a25",
+      "size": 848
     },
     {
       "path": "tokenizer.json",
-      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
-      "size": 711396
+      "from": "source",
+      "sha256": "ebea7a057f31d0c355148f865d22538337d0209d3abf1b21a0336879bf927308",
+      "size": 3558896
     },
     {
       "path": "tokenizer_config.json",
-      "sha256": "f3d4f87daa8290a5145f49a61c0623f29730e6aecd4583200d1ddc8e2c3aebe7",
-      "size": 1301
+      "from": "source",
+      "sha256": "5e85dfe5b51f948c55c01f0bc3847f1ee85d57f895fef04536e52d7730eab660",
+      "size": 1216
     },
     {
       "path": "special_tokens_map.json",
-      "sha256": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
-      "size": 695
+      "from": "source",
+      "sha256": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f",
+      "size": 280
+    },
+    {
+      "path": "vocab.json",
+      "from": "source",
+      "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e",
+      "size": 798293
+    },
+    {
+      "path": "merges.txt",
+      "from": "source",
+      "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "size": 456318
     },
     {
       "path": "onnx/model_quantized.onnx",
-      "sha256": "95f08d9b291a859c1e533a910af417da965849faebe9509e919f014bcc8fd02f",
-      "size": 34157539
+      "from": "export",
+      "sha256": {
+        "darwin-arm64": "d9d501025527340f3515a6b0d120dfb6e71d18955fa47fa53b57e672f5caea38"
+      },
+      "size": 125424327
     }
   ],
   "runtime": {

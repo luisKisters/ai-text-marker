@@ -22,10 +22,13 @@ export function hashText(text: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) + text.length.toString(36);
 }
 
-/** Probability of class 1 (AI-generated) from two logits. */
+/** Index of the AI class in the model output (config.json id2label: 0 Human, 1 AI). Checked against the lock in tests. */
+export const AI_INDEX = 1;
+
+/** Probability of the AI class from two logits. */
 export function aiProbability(logits: ArrayLike<number>): number {
-  const human = logits[0] ?? 0;
-  const ai = logits[1] ?? 0;
+  const ai = logits[AI_INDEX] ?? 0;
+  const human = logits[1 - AI_INDEX] ?? 0;
   const max = Math.max(human, ai);
   const a = Math.exp(ai - max);
   const h = Math.exp(human - max);

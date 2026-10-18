@@ -1,0 +1,18 @@
+{
+ "generator": "scripts/bench/gen-modern.mjs",
+ "claudeVersion": "2.1.302 (Claude Code)",
+ "codexVersion": "codex-cli 0.163.0",
+ "generatedAt": "2026-10-17",
+ "rawJsonlSha256": "efbc2b8b05db06e69abdabf2ac323e2e427fe0290155eb94921dd6bc54ffca13",
+ "modernJsonSha256": "3aff8d5a1458ec8713f689756f1c69181a08b744a19af9206d8d2f71f7fbf7a4",
+ "counts": {
+  "ai": 180,
+  "human": 60
+ },
+ "models": {
+  "Claude Sonnet 5.5": "claude -p --model claude-sonnet-5-5",
+  "Claude Haiku 5.5": "claude -p --model claude-haiku-5-5",
+  "GPT-6.1 Sol": "codex exec -m gpt-6.1-sol"
+ },
+ "notes": "One independent CLI call per paragraph. Same 60 seeds, genres and word targets for each family. Claude: --tools \"\" --setting-sources \"\" --system-prompt \"You write the requested text and nothing else.\" Codex: read-only sandbox, ephemeral, clean CODEX_HOME without AGENTS.md. Each record in raw.jsonl has the prompt, its SHA-256, the raw output and its SHA-256."
+}

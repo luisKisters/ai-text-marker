@@ -9,3 +9,4 @@ playwright-report/
 *.zip
 public/ort/
 eval/.cache/
+.venv-export/

@@ -5,7 +5,7 @@ import { IdleGate } from '@/lib/idle';
 import type { OffscreenIdleNotice, OffscreenScoreResponse } from '@/lib/messages';
 
 mark('off-module-start');
-const MODEL_ID = 'e5-small-ai-detector';
+const MODEL_ID = 'fakespot-roberta-ai-detector'; // scripts/model.lock.json: localName
 const MAX_TOKENS = 256;
 const IDLE_MS = 60_000;
 

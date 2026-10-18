@@ -21,14 +21,17 @@ jobs:
       - name: Tag matches package.json version
         run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
       - run: pnpm install --frozen-lockfile
+      - name: Install uv (the detector is exported at build time)
+        uses: astral-sh/setup-uv@v5
       - name: Cache model files
         uses: actions/cache@v4
         with:
           path: |
             public/models
             public/ort
-          key: model-${{ hashFiles('scripts/model.lock.json', 'pnpm-lock.yaml') }}
+          key: model-${{ hashFiles('scripts/model.lock.json', 'scripts/export-model/**', 'pnpm-lock.yaml') }}
       - run: pnpm fetch-model
+        timeout-minutes: 20
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
