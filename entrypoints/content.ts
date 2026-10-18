@@ -28,7 +28,7 @@ export default defineContentScript({
 
     chrome.runtime.onMessage.addListener((message: Partial<StatsRequest>, _sender, sendResponse) => {
       if (message.type !== 'stats') return false;
-      const stats: Stats = marker.stats(host, message.detail);
+      const stats: Stats = marker.stats(host, message.detail, message.resetPerf);
       sendResponse(stats);
       return false;
     });

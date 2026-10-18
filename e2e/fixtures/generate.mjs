@@ -1,4 +1,4 @@
-// Writes mixed.html, mutations.html, dynamic.html, busy.html, tight.html, dense.html, nested.html, transform.html and perf.html (and manifest.json) from eval/calibration.json.
+// Writes mixed.html, mutations.html, dynamic.html, busy.html, tight.html, dense.html, nested.html, transform.html, scroll.html, hazards.html, bench.html and perf.html (and manifest.json) from eval/calibration.json.
 // Fixture paragraphs come from the calibration set only (never validation, modern or web).
 //
 // Selection rule for AI paragraphs: calibration AI samples of at most 100 words that the detector scores at least 0.5 logit
@@ -220,3 +220,86 @@ const perfBody = longAi.map((a, i) => `${human(`ph${i + 1}`, longHuman[i])}\n${a
 writeFileSync(join(here, 'perf.html'), page('Perf fixture', '', perfBody));
 const perfWords = [...longHuman, ...longAi].map((x) => x.words);
 console.log('perf.html:', perfWords.join(' '), 'words;', longHuman.map((x) => x.id).join(', '), '|', longAi.map((x) => x.id).join(', '));
+
+// scroll.html: ordinary paragraphs with room beside them. The tests add fixed, sticky and scrolling text next to a label and scroll.
+writeFileSync(
+  join(here, 'scroll.html'),
+  page('Scroll fixture', '  body { width: 640px; min-height: 3200px; margin-left: 40px; }\n  p { margin: 0 0 56px; }\n', mixedAi.map((s, i) => aiP(`s${i + 1}`, s)).join('\n') + '<div style="height: 2400px"></div>\n'),
+);
+
+// hazards.html: every AI paragraph has a last line that is full width (text-align-last: justify) and is followed, with no
+// margin, by something that hides text from the usual probes (each paragraph also has text of its own in its top-right and
+// bottom-right corners, so only the row below it could hold a label): an iframe, an open and a closed shadow root, text with
+// pointer-events: none, 3 px text, a canvas, a video, an embed, generated (::before) text. The body is nearly as wide as the
+// window, so the page gutters are too narrow for a badge. No spot can be proven free: no label may be drawn.
+const hazardKinds = [
+  ['iframe', '<iframe srcdoc="<p>text inside an iframe</p>" style="display:block;width:100%;height:46px;border:0"></iframe>'],
+  ['shadow-open', '<div class="host" data-mode="open" style="display:block;height:46px"></div>'],
+  ['shadow-closed', '<div class="host" data-mode="closed" style="display:block;height:46px"></div>'],
+  ['pointer-events-none', '<div style="pointer-events:none;height:46px;font:15px/20px Georgia,serif;text-align:justify;text-align-last:justify">text that ignores the pointer, so a hit test never sees it, but it still fills the whole line</div>'],
+  ['tiny-text', '<div style="height:46px;font:3px/3px Georgia,serif;overflow:hidden;text-align:justify;text-align-last:justify">tiny text between any two sample points of a coarse probe, tiny text between any two sample points of a coarse probe, tiny text, tiny text, tiny text, tiny text, tiny</div>'],
+  ['canvas', '<canvas width="300" height="46" style="display:block;width:100%;height:46px"></canvas>'],
+  ['video', '<video style="display:block;width:100%;height:46px"></video>'],
+  ['embed', '<embed type="text/plain" style="display:block;width:100%;height:46px">'],
+  ['generated', '<div class="gen" style="height:46px;font:15px/20px Georgia,serif"></div>'],
+];
+const hazardBody = hazardKinds
+  .map(([kind, html], i) => `<div class="wrap">${aiP(`z${i + 1}`, ai[i])}<span class="tl">top-right text</span><span class="br">bottom-right text</span></div><div id="hz${i + 1}" data-hazard="${kind}" style="height:46px">${html}</div>`)
+  .join('\n');
+writeFileSync(
+  join(here, 'hazards.html'),
+  `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hazards fixture</title>
+<style>
+  body { width: 1060px; margin: 8px 20px; font: 15px/1.3 Georgia, serif; }
+  p { margin: 0; text-align: justify; text-align-last: justify; }
+  /* Text in the top-right and bottom-right corners of every paragraph, outside the paragraph, so the corner spots are never free. */
+  .wrap { position: relative; }
+  .wrap span { position: absolute; right: 0; width: 170px; text-align: right; font: 12px/16px sans-serif; background: #fff; }
+  .wrap .tl { top: 0; }
+  .wrap .br { bottom: 0; }
+  .gen::before { content: "generated text lives in the stylesheet, not in the DOM"; }
+</style>
+</head>
+<body>
+${hazardBody}
+<script>
+  for (const host of document.querySelectorAll('.host')) {
+    const root = host.attachShadow({ mode: host.dataset.mode });
+    root.innerHTML = '<p style="margin:0;font:15px/20px Georgia,serif">text inside a ' + host.dataset.mode + ' shadow root</p>';
+  }
+</script>
+</body>
+</html>
+`,
+);
+mapping.hazards = Object.fromEntries(hazardKinds.map(([kind], i) => [`z${i + 1}`, kind]));
+
+// bench.html: 1000 one-line paragraphs, 200 of them in the tall test window. Only three different texts, so three model
+// calls score the whole page; the benchmark measures the render and collision cost, not the model.
+const benchTexts = ai.slice(0, 3);
+const benchParas = Array.from({ length: 1000 }, (_, i) => `<p id="b${i + 1}" data-kind="ai">${esc(benchTexts[i % 3].text)}</p>`).join('\n');
+writeFileSync(
+  join(here, 'bench.html'),
+  `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bench fixture</title>
+<style>
+  body { width: 2760px; margin: 4px; font: 11px/13px Georgia, serif; }
+  p { margin: 0 0 5px; white-space: nowrap; }
+</style>
+</head>
+<body>
+${benchParas}
+<div id="far" style="margin-top: 40px">far away</div>
+</body>
+</html>
+`,
+);
+mapping.bench = { texts: benchTexts.map((x) => x.id) };
+writeFileSync(join(here, 'manifest.json'), `${JSON.stringify(mapping, null, 2)}\n`);

@@ -19,7 +19,7 @@ const GUTTER_GAP_LEFT = 14;
 const MARGIN = 3;
 
 export type Size = 'normal' | 'compact';
-export type Spot = 'bottom' | 'top' | 'right' | 'left' | 'none';
+export type Spot = 'bottom' | 'top' | 'right' | 'left' | 'none' | 'pending';
 
 export interface Layout {
   spot: Spot;
@@ -36,16 +36,10 @@ export const heightOf = (size: Size, style: SlopStyle): number => (size === 'com
 export const widthOf = (size: Size, style: SlopStyle, score: number): number =>
   labelFor(style, score).length * (size === 'normal' ? 7.8 : 6.2) + (size === 'normal' ? 22 : 16);
 
-/**
- * Finds a spot for the label where there is no text. Every candidate is tested against the real text on the page
- * (`hasText` looks at the text rects under the candidate rectangle), not against the structure of the DOM.
- * First fit wins:
- *   1. to 4.  inside the box at the bottom-right: beside a short last line, or in an extra padding row, normal then compact
- *   5. and 6. inside the box at the top-right, beside the first line
- *   7. and 8. a compact badge in the page gutter, right of the box, then left of it
- *   none      no safe spot: the label is not drawn and the percentage is only shown in the side panel list. The box stays.
- */
-export function chooseLabel(style: SlopStyle, score: number, text: Rect, viewport: { width: number; height: number }, hasText: (r: Rect) => boolean): Layout {
+const row = (size: Size, style: SlopStyle) => heightOf(size, style) + 10;
+
+/** All candidate spots, best first, with the label rectangle each one would have (viewport coordinates). */
+export function candidates(style: SlopStyle, score: number, text: Rect): Layout[] {
   const boxLeft = text.left - PAD_X;
   const boxRight = text.right + PAD_X;
   const inside = (size: Size, spot: 'bottom' | 'top', padTop: number, padBottom: number): Layout => {
@@ -65,23 +59,46 @@ export function chooseLabel(style: SlopStyle, score: number, text: Rect, viewpor
     const left = side === 'right' ? boxRight + GUTTER_GAP : boxLeft - GUTTER_GAP_LEFT - w;
     return { spot: side, size: 'compact', padTop: PAD_TOP, padBottom: PAD_BOTTOM, label: { left, right: left + w, bottom, top: bottom - h } };
   };
-  const row = (size: Size) => heightOf(size, style) + 10;
-  const candidates: Layout[] = [
+  return [
     inside('normal', 'bottom', PAD_TOP, PAD_BOTTOM),
-    inside('normal', 'bottom', PAD_TOP, row('normal')),
+    inside('normal', 'bottom', PAD_TOP, row('normal', style)),
     inside('compact', 'bottom', PAD_TOP, PAD_BOTTOM),
-    inside('compact', 'bottom', PAD_TOP, row('compact')),
+    inside('compact', 'bottom', PAD_TOP, row('compact', style)),
     inside('normal', 'top', PAD_TOP, PAD_BOTTOM),
     inside('compact', 'top', PAD_TOP, PAD_BOTTOM),
     gutter('right'),
     gutter('left'),
   ];
-  for (const c of candidates) {
-    const r = c.label!;
-    // A gutter badge must be fully on screen.
-    if ((c.spot === 'right' || c.spot === 'left') && (r.left < 2 || r.right > viewport.width - 2)) continue;
-    const probe: Rect = { left: r.left - MARGIN, top: r.top - MARGIN, right: r.right + MARGIN, bottom: r.bottom + MARGIN };
-    if (!hasText(probe)) return c;
-  }
-  return { spot: 'none', size: 'compact', padTop: PAD_TOP, padBottom: PAD_BOTTOM };
+}
+
+/**
+ * Is this spot proven free? `occupied(rect)` must answer true whenever it cannot prove the rectangle is empty. A gutter badge
+ * must also be fully on screen.
+ */
+function isFree(c: Layout, viewport: { width: number; height: number }, occupied: (r: Rect) => boolean): boolean {
+  const r = c.label!;
+  if ((c.spot === 'right' || c.spot === 'left') && (r.left < 2 || r.right > viewport.width - 2)) return false;
+  return !occupied({ left: r.left - MARGIN, top: r.top - MARGIN, right: r.right + MARGIN, bottom: r.bottom + MARGIN });
+}
+
+export const NONE: Layout = { spot: 'none', size: 'compact', padTop: PAD_TOP, padBottom: PAD_BOTTOM };
+
+/**
+ * Finds a spot for the label that is proven free of text. First fit wins:
+ *   1. to 4.  inside the box at the bottom-right: beside a short last line, or in an extra padding row, normal then compact
+ *   5. and 6. inside the box at the top-right, beside the first line
+ *   7. and 8. a compact badge in the page gutter, right of the box, then left of it
+ *   none      no spot is proven free: no label is drawn, and the percentage shows in the side panel list. The box stays.
+ * `occupied` is conservative: anything it cannot prove empty counts as occupied.
+ */
+export function chooseLabel(style: SlopStyle, score: number, text: Rect, viewport: { width: number; height: number }, occupied: (r: Rect) => boolean): Layout {
+  for (const c of candidates(style, score, text)) if (isFree(c, viewport, occupied)) return c;
+  return NONE;
+}
+
+/** Is a spot chosen earlier still proven free at the block's current position? Run after every scroll. */
+export function stillFree(style: SlopStyle, score: number, text: Rect, layout: Layout, viewport: { width: number; height: number }, occupied: (r: Rect) => boolean): boolean {
+  if (layout.spot === 'none') return true;
+  const c = candidates(style, score, text).find((x) => x.spot === layout.spot && x.size === layout.size && x.padBottom === layout.padBottom);
+  return !!c && isFree(c, viewport, occupied);
 }

@@ -28,7 +28,10 @@ Arc may not implement the Chrome side panel API, so the toolbar icon would do no
     - a style picker with three live preview cards
     - the threshold slider (default 0.99826, on a logit axis)
     - the global on/off switch and the "disable on this site" switch
-- Every flagged block gets a box around the whole block (union of its line rects) and a label inside the box, pinned to its bottom-right corner, always visible: `SLOP 93%`. No hover is needed. The label sits beside a short last line, or in an extra padding row under the text; in tight layouts it shrinks, moves to the top-right corner, or becomes a badge in the page gutter. If nothing is free of text it is left out and the percent is in the side panel list.
+- Every flagged block gets a box around the whole block (union of its line rects) and a label: `SLOP 93%`. No hover is needed.
+    - Default label position: inside the box, in its bottom-right corner, beside a short last line.
+    - Fallbacks, in this order: the same corner in an extra padding row under the text, the same with a compact label, the top-right corner, a compact badge in the right page gutter, a compact badge in the left gutter.
+    - A label is only drawn where the extension can prove the spot is free of text. If it cannot, no label is drawn, the box stays, and the percent is shown in the side panel list (the marked blocks of the tab with their percent).
 - Three styles (Slime is the default). Your choice is saved (`chrome.storage.sync`) and applies to all tabs:
     1. Outline: 1.5 px purple (`#8B5CF6`) rounded box, pill label.
     2. Slime (default): slop-green box with a faint green tint, monospace stamp label `SLOP · 93%`.
@@ -40,7 +43,9 @@ Arc may not implement the Chrome side panel API, so the toolbar icon would do no
 - Only text blocks with 40 words or more that are in or near the viewport are scored (`IntersectionObserver`). A debounced `MutationObserver` picks up new content.
 - Scores are cached by text hash for the browser session.
 - The overlay host is a manual popover on `<html>`, so it sits in the browser's top layer: it is positioned against the viewport whatever transform the page puts on `<html>` or `<body>`. If the page removes the host, it is rebuilt in one pass.
-- The label is placed against the real text on the page, not against the DOM structure: for each candidate spot (bottom-right inside the box, an extra padding row, top-right, a compact badge in the right or left page gutter) the extension samples points under the label rectangle, asks the browser which text is there (`caretRangeFromPoint`) and checks the point against that text's line rects. If no spot is free, no label is drawn, the box stays, and the percent is shown in the side panel list (marked blocks with their percent). Placements are reused while only the scroll position changes.
+- Label placement is conservative. The extension keeps a map of the page: the line rects of every text node (`Range.getClientRects`, so tiny text and `pointer-events: none` text count), and the rects of everything it cannot read: iframes, embeds, objects, video, audio, canvas, form controls, shadow hosts (open or closed, found with `chrome.dom.openOrClosedShadowRoot`) and elements with generated (`::before`, `::after`) content. A candidate spot is used only if no rect touches it. Anything the map cannot establish counts as occupied: a map that is still being built, a page with more than 30,000 text nodes, an unreadable element.
+- The map reuses its geometry. Text rects are kept in document coordinates, so scrolling does not invalidate them. Text under fixed or sticky elements, inside scrolling containers, or on a page with a transformed `<html>` or `<body>` is measured again on every pass, and every label is checked again after every scroll. A change to the page (DOM mutation, resize, load) maps it again. Mapping and measuring run in slices of at most 8 ms per frame; until they finish, boxes have no label yet.
+- The overlay draws nothing while a modal dialog or fullscreen content is on screen, and comes back when it closes. The host has `aria-hidden="true"`.
 - At most 200 blocks wait to be scored. Beyond that the ones farthest from the viewport are dropped and queued again when the queue is empty.
 - Boxes are repositioned only on scroll, resize, load and DOM mutation, in one batched `requestAnimationFrame` pass that reads all rects first and writes once. There is no per-frame polling: an idle page does no render passes.
 - Inference runs in an offscreen document: ONNX Runtime Web (WASM, one thread), up to 2 blocks per request (the first box appears after the first paragraph), one text per forward pass, started from `requestIdleCallback`. The offscreen document closes after 60 s without work.
@@ -48,14 +53,23 @@ Arc may not implement the Chrome side panel API, so the toolbar icon would do no
 
 ## Performance
 
-Single WASM thread, one paragraph per forward pass. The cold scan is the time from navigation to every paragraph in view being scored, with the model loaded from disk for the first time.
+Single WASM thread, one paragraph per forward pass. The cold scan is the time from navigation to every paragraph in view being scored.
 
 | Workload | What it is | Cold scan | Budget |
 | --- | --- | --- | --- |
 | `mixed.html` (the integration fixture) | 6 paragraphs, 3 human + 3 AI, at most 85 words each | 2.9 to 3.0 s on the author's Mac, 3.9 to 4.7 s on GitHub runners | **5 s: this is the workload the budget covers and e2e asserts** |
-| `perf.html` (real-size workload) | 6 paragraphs, 3 human + 3 AI, 150 to 200 words each (about 256 tokens, the longest the model reads) | 5.9 to 7.3 s on the author's Mac (five runs, system load average about 6), 2.9 and 4.4 s on two GitHub runs | not asserted, reported |
+| `perf.html` (real-size workload) | 6 paragraphs, 3 human + 3 AI, 150 to 200 words each (about 256 tokens, the longest the model reads) | true cold (first page load in a fresh browser profile: empty caches, model not loaded): **6.3 and 6.5 s** (two runs) on the author's Mac. Earlier runs that reused a loaded model: 5.9 to 7.3 s (Mac), 2.9 and 4.4 s (two GitHub runs) | not asserted, reported (`e2e/artifacts/perf.json`) |
 
-The budget in `PLAN.md` is for `mixed.html`. A real article paragraph is closer to `perf.html`: that workload exceeded 5 s in every run on the author's (busy) Mac and was under 5 s on two CI runs. Timing varies a lot between machines and runs, so treat 5 s as a coin flip for real-size paragraphs. The numbers of each run are printed by the e2e test and stored in `e2e/artifacts/perf.json`. The first box appears after about 2 s because 2 paragraphs go in each request. The cost is the 125M-parameter model: about 1 s per 256-token paragraph in WASM on one thread. Warm scans (scores cached) take well under 1 s. The previous 34 MB model was about twice as fast and could not find modern AI text at all.
+The budget in `PLAN.md` is for `mixed.html`. A real article paragraph is closer to `perf.html`, and that workload exceeds 5 s on the author's Mac (a busy machine, load average about 6). Timing varies a lot between machines and runs. The first box appears after about 2 to 2.5 s because 2 paragraphs go in each request. The cost is the 125M-parameter model: about 1 s per 256-token paragraph in WASM on one thread. Warm scans (scores cached) take well under 1 s. The previous 34 MB model was about twice as fast and could not find modern AI text at all. Real-size performance is not a release blocker for v0.1.0, and it is disclosed here.
+
+**Render cost** (`bench.html`: 1000 one-line paragraphs, three distinct texts, a 2800 x 3800 window, 214 boxes; `renderBench` in `perf.json`). Placing a label needs the text map, which is built in slices of at most 8 ms per frame.
+
+| Case | Per render pass (average, maximum) | Collision work per pass (maximum) |
+| --- | --- | --- |
+| 40 scroll passes | 2.0 ms, 2.6 ms | 0.1 ms |
+| 20 mutations far from every box (the page is mapped again after each) | 7.5 ms, 10.4 ms | 8.1 ms (the budget) |
+
+After a mutation the labels of all boxes are pending until the map is rebuilt (about 7 ms of work per rebuild here, spread over a few frames; the labels were back 48 ms after the last mutation); the boxes stay. A reviewer measured 414 ms per pass for 200 boxes with the previous design.
 
 ## Privacy
 
@@ -144,6 +158,7 @@ What this means:
 - Short text is unreliable. Blocks under 40 words are not scored, and text under about 100 words gives noisy scores.
 - Paraphrased or lightly edited AI text gets through.
 - The model is English-focused.
+- Labels are conservative by design: next to iframes, shadow hosts, canvas, video and generated text, in crowded layouts, and on pages with more than 30,000 text nodes there may be no label. The percent is then in the side panel list. Text that moves only through a CSS animation or transition, without a scroll or DOM change, is not tracked.
 - Each paragraph costs about half a second of one CPU thread. The first scan after the browser starts loads a 125 MB model (about 0.5 s on a fast machine).
 
 ## Develop

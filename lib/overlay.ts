@@ -1,11 +1,11 @@
-import { createTextProbe } from './hit';
-import { PAD_X, chooseLabel, type Layout, type Rect } from './place';
+import { PAD_BOTTOM, PAD_TOP, PAD_X, chooseLabel, stillFree, type Layout } from './place';
+import type { TextMap } from './textmap';
 import { SLOP_CSS, createBox, setBoxScore, type SlopStyle } from './slop-ui';
 
 export interface BoxRequest {
   key: object;
   /** Viewport rectangle of the block text (union of its line rects). */
-  rect: Rect;
+  rect: { left: number; top: number; right: number; bottom: number };
   score: number;
   /** For tests: id of the block element. */
   id: string;
@@ -15,8 +15,8 @@ export interface BoxInfo {
   id: string;
   style: string;
   label: string;
-  /** Where the label sits: inside the box (bottom, top), in the page gutter (right, left), or nowhere (none). */
-  pos: 'bottom' | 'top' | 'right' | 'left' | 'none';
+  /** Where the label sits: inside the box (bottom, top), in the page gutter (right, left), nowhere (none: no spot proven free) or not yet (pending: the text map is being built). */
+  pos: 'bottom' | 'top' | 'right' | 'left' | 'none' | 'pending';
   size: 'normal' | 'compact';
   rect: { x: number; y: number; width: number; height: number };
   labelRect: { x: number; y: number; width: number; height: number };
@@ -27,6 +27,17 @@ export interface BoxInfo {
   cornersVisible: boolean;
   gaugeVisible: boolean;
 }
+
+/** Everything one pass needs from the marker. */
+export interface PassContext {
+  map: TextMap;
+  /** The map finished its slice for this pass and the dynamic text was measured: labels can be validated. */
+  mapReady: boolean;
+  /** A modal dialog or a fullscreen element is on screen: draw nothing. */
+  suppressed: boolean;
+}
+
+const PENDING: Layout = { spot: 'pending', size: 'compact', padTop: PAD_TOP, padBottom: PAD_BOTTOM };
 
 interface Entry {
   el: HTMLElement;
@@ -42,7 +53,7 @@ export class Overlay {
   private host?: HTMLElement;
   private root?: HTMLElement;
   private boxes = new Map<object, Entry>();
-  private layouts = new Map<object, { sig: string; layout: Layout }>();
+  private layouts = new Map<object, { sig: string; epoch: number; layout: Layout }>();
   private style: SlopStyle;
 
   constructor(style: SlopStyle) {
@@ -69,25 +80,34 @@ export class Overlay {
 
   /**
    * Draws exactly the requested boxes: creates, moves and removes. Called from one batched rAF pass.
-   * `generation` changes whenever the page layout may have changed (mutation, resize, load); while it stays the same
-   * (scrolling) label placements are reused, so no hit tests run.
+   * A label is drawn only where the text map proves the spot free. The choice is checked again on every pass, so a scroll
+   * that brings fixed, sticky or scrolling text under a label moves or removes the label. While the map is not ready a box
+   * has no label yet ('pending').
    */
-  update(requests: BoxRequest[], generation: number): void {
+  update(requests: BoxRequest[], ctx: PassContext): void {
+    if (ctx.suppressed) {
+      // A modal dialog or fullscreen content is on top of the page: draw nothing, keep nothing.
+      this.clearBoxes();
+      if (this.host) this.host.style.display = 'none';
+      return;
+    }
     if (requests.length === 0 && !this.host) return;
     this.ensure();
+    this.host!.style.display = 'block';
+    if (!this.host!.matches(':popover-open')) this.showTopLayer();
     // Read phase: everything that asks the page for layout comes before the first write.
     const viewport = { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight };
     const origin = this.host!.getBoundingClientRect(); // (0, 0) in the top layer; compensates a transformed containing block otherwise
-    let probe: ((r: Rect) => boolean) | undefined;
-    const decided: { r: BoxRequest; layout: Layout }[] = requests.map((r) => {
-      const width = r.rect.right - r.rect.left;
-      const height = r.rect.bottom - r.rect.top;
-      const sig = [this.style, r.score.toFixed(6), width.toFixed(1), height.toFixed(1), generation].join('|');
-      const cached = this.layouts.get(r.key);
-      if (cached?.sig === sig) return { r, layout: cached.layout };
-      probe ??= createTextProbe(document);
-      const layout = chooseLabel(this.style, r.score, r.rect, viewport, probe);
-      this.layouts.set(r.key, { sig, layout });
+    const occupied = (r: { left: number; top: number; right: number; bottom: number }) => ctx.map.occupied(r);
+    const decided = requests.map((r) => {
+      if (!ctx.mapReady) return { r, layout: PENDING };
+      const sig = [this.style, r.score.toFixed(6), (r.rect.right - r.rect.left).toFixed(1), (r.rect.bottom - r.rect.top).toFixed(1)].join('|');
+      const prev = this.layouts.get(r.key);
+      if (prev?.sig === sig && prev.epoch === ctx.map.epoch && prev.layout.spot !== 'none' && stillFree(this.style, r.score, r.rect, prev.layout, viewport, occupied)) {
+        return { r, layout: prev.layout };
+      }
+      const layout = chooseLabel(this.style, r.score, r.rect, viewport, occupied);
+      this.layouts.set(r.key, { sig, epoch: ctx.map.epoch, layout });
       return { r, layout };
     });
     // Write phase.
@@ -123,14 +143,22 @@ export class Overlay {
     }
   }
 
+  private clearBoxes(): void {
+    for (const entry of this.boxes.values()) entry.el.remove();
+    this.boxes.clear();
+    this.layouts.clear();
+  }
+
   count(): number {
     return this.boxes.size;
   }
 
-  /** 'shown', 'hidden' (no spot free of text: only the side panel list shows the percent) or 'offscreen' (no box now). */
-  labelState(key: object): 'shown' | 'hidden' | 'offscreen' {
+  /** 'shown', 'hidden' (no spot proven free: only the side panel list shows the percent), 'pending' (map not ready) or 'offscreen' (no box now). */
+  labelState(key: object): 'shown' | 'hidden' | 'pending' | 'offscreen' {
     if (!this.boxes.has(key)) return 'offscreen';
-    return this.layouts.get(key)?.layout.spot === 'none' ? 'hidden' : 'shown';
+    const spot = this.boxes.get(key)!.el.dataset.pos;
+    if (spot === 'pending') return 'pending';
+    return spot === 'none' ? 'hidden' : 'shown';
   }
 
   describe(): BoxInfo[] {
@@ -146,7 +174,7 @@ export class Overlay {
         id,
         style: this.style,
         label: label.textContent ?? '',
-        pos: pos === 'top' || pos === 'right' || pos === 'left' || pos === 'none' ? pos : 'bottom',
+        pos: pos === 'top' || pos === 'right' || pos === 'left' || pos === 'none' || pos === 'pending' ? pos : 'bottom',
         size: el.dataset.size === 's' ? 'compact' : 'normal',
         rect: { x: box.x, y: box.y, width: box.width, height: box.height },
         labelRect: { x: labelRect.x, y: labelRect.y, width: labelRect.width, height: labelRect.height },
@@ -172,6 +200,7 @@ export class Overlay {
     this.layouts.clear();
     const host = document.createElement('aitm-overlay');
     host.setAttribute('popover', 'manual');
+    host.setAttribute('aria-hidden', 'true');
     host.style.cssText =
       'all: initial; display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; z-index: 2147483647; pointer-events: none;';
     const shadow = host.attachShadow({ mode: 'closed' });
@@ -190,12 +219,16 @@ export class Overlay {
       shadow.prepend(style);
     }
     document.documentElement.appendChild(host);
+    this.host = host;
+    this.root = root;
+    this.showTopLayer();
+  }
+
+  private showTopLayer(): void {
     try {
-      host.showPopover();
+      this.host?.showPopover();
     } catch {
       // No popover support: the host stays a fixed element and `update` compensates for a transformed containing block.
     }
-    this.host = host;
-    this.root = root;
   }
 }

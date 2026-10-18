@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseLabel, type Rect } from '../lib/place';
+import { chooseLabel, stillFree, type Rect } from '../lib/place';
 
 const viewport = { width: 1100, height: 800 };
 const text: Rect = { left: 100, top: 100, right: 600, bottom: 220 };
@@ -60,5 +60,20 @@ describe('label placement against the real text', () => {
     const hasText = (r: Rect) => neighbours.some((n) => intersects(r, n)) || intersects(r, { left: text.left, top: text.top, right: text.right, bottom: text.bottom });
     const layout = chooseLabel('reticle', 0.9993, text, viewport, hasText);
     if (layout.spot !== 'none') expect(hasText(layout.label!)).toBe(false);
+  });
+
+  it('checks a chosen spot again at the block\'s new position', () => {
+    const chosen = chooseLabel('slime', 0.9993, text, viewport, none);
+    expect(chosen.spot).toBe('bottom');
+    // 70 px up the page the same relative spot is under fixed text: it is no longer proven free
+    const moved: Rect = { left: text.left, right: text.right, top: text.top - 70, bottom: text.bottom - 70 };
+    const fixed: Rect = { left: 0, top: moved.bottom - 25, right: 1100, bottom: moved.bottom + 20 };
+    expect(stillFree('slime', 0.9993, text, chosen, viewport, none)).toBe(true);
+    expect(stillFree('slime', 0.9993, moved, chosen, viewport, (r) => intersects(r, fixed))).toBe(false);
+  });
+
+  it('treats a map that cannot answer as occupied everywhere: no label', () => {
+    const unknown = () => true; // what the text map returns until it is built, or for a page it cannot read
+    expect(chooseLabel('outline', 0.99, text, viewport, unknown).spot).toBe('none');
   });
 });

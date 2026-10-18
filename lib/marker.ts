@@ -2,6 +2,7 @@ import { mark } from './perf';
 import { collectBlocks, blockAncestor, isRendered, SKIP_SELECTOR } from './blocks';
 import type { ScoreItem, ScoreRequest, ScoreResponse, Stats } from './messages';
 import { Overlay, type BoxRequest } from './overlay';
+import { TextMap } from './textmap';
 import { capQueue } from './queue';
 import type { SlopStyle } from './slop-ui';
 import { countWords, hashText } from './text';
@@ -17,6 +18,8 @@ const MAX_ATTEMPTS = 3;
 const RENDER_FALLBACK_MS = 100;
 /** Hard cap on blocks waiting to be scored. Beyond it the ones farthest from the viewport are dropped (and queued again later). */
 const MAX_PENDING = 200;
+/** Collision work (building and measuring the text map) a render pass may spend. The rest continues in the next frame. */
+const MAP_BUDGET_MS = 8;
 
 interface Entry {
   el: Element;
@@ -44,8 +47,9 @@ export class Marker {
   private renderFallback = 0;
   private overlay: Overlay;
   private renders = 0;
-  /** Changes when the page layout may have changed (not on scroll): label placements are reused until it does. */
-  private generation = 0;
+  private map = new TextMap();
+  private suppressed = false;
+  private perf = { renderMsTotal: 0, renderMsMax: 0, mapMsTotal: 0, mapMsMax: 0 };
   private hostWatch?: MutationObserver;
   private capped = false;
   private resizeObserver?: ResizeObserver;
@@ -84,17 +88,23 @@ export class Marker {
     window.addEventListener('load', this.onLayoutChange, { passive: true, capture: true });
     this.resizeObserver = new ResizeObserver(this.onLayoutChange);
     this.resizeObserver.observe(document.body);
+    document.addEventListener('fullscreenchange', this.onModalChange);
+    this.refreshSuppressed();
     // The overlay host lives on <html>, outside the body observer. If the page removes it, rebuild it in one pass.
     // Our own additions of the host are ignored.
     this.hostWatch = new MutationObserver((list) => {
       const removed = list.some((m) => [...m.removedNodes].some((n) => this.overlay.owns(n)));
       if (removed) {
         this.overlay.reset();
-        this.generation++;
+        this.scheduleRender();
+      }
+      // A transform or class on <html> changes where everything is drawn: map the page again.
+      if (list.some((m) => m.type === 'attributes')) {
+        this.map.invalidate(true);
         this.scheduleRender();
       }
     });
-    this.hostWatch.observe(document.documentElement, { childList: true });
+    this.hostWatch.observe(document.documentElement, { childList: true, attributes: true, attributeFilter: ['style', 'class'] });
     this.scan(document.body);
   }
 
@@ -119,6 +129,7 @@ export class Marker {
     window.removeEventListener('load', this.onLayoutChange, true);
     this.resizeObserver?.disconnect();
     this.hostWatch?.disconnect();
+    document.removeEventListener('fullscreenchange', this.onModalChange);
     this.capped = false;
     this.cancelRender();
     this.overlay.destroy();
@@ -134,7 +145,7 @@ export class Marker {
     this.scheduleRender();
   }
 
-  stats(host: string, detail = false): Stats {
+  stats(host: string, detail = false, resetPerf = false): Stats {
     const stats: Stats = {
       host,
       href: location.href,
@@ -144,10 +155,12 @@ export class Marker {
       scored: this.scoredCount,
       pending: this.pending.length + (this.inFlight ? 1 : 0),
       renders: this.renders,
+      perf: { ...this.perf, map: this.map.info() },
       list: this.markedRecords()
         .slice(0, 50)
         .map((entry) => ({ text: entry.text.slice(0, 70), score: entry.score ?? 0, label: this.overlay.labelState(entry) })),
     };
+    if (resetPerf) this.perf = { renderMsTotal: 0, renderMsMax: 0, mapMsTotal: 0, mapMsMax: 0 };
     if (detail) {
       stats.marks = this.overlay.describe();
       stats.details = [...this.records.values()].map((entry) => ({
@@ -259,8 +272,9 @@ export class Marker {
         relevant = true;
       }
     }
-    // Mutations can move blocks even when nothing needs rescanning: reposition on the next frame.
-    this.generation++;
+    // Mutations can move blocks and text even when nothing needs rescanning: map the page again, reposition on the next frame.
+    this.map.invalidate(true);
+    if (list.some((m) => m.attributeName === 'open' || [...m.addedNodes, ...m.removedNodes].some((n) => n.nodeName === 'DIALOG'))) this.refreshSuppressed();
     this.scheduleRender();
     if (relevant) this.scheduleFlush();
   }
@@ -408,12 +422,31 @@ export class Marker {
 
   // --- drawing -------------------------------------------------------------
 
-  private onScroll = (): void => this.scheduleRender();
-
-  private onLayoutChange = (): void => {
-    this.generation++;
+  private onScroll = (): void => {
+    this.map.onScroll();
     this.scheduleRender();
   };
+
+  private onLayoutChange = (): void => {
+    this.map.invalidate(false);
+    this.scheduleRender();
+  };
+
+  private onModalChange = (): void => {
+    this.refreshSuppressed();
+    this.scheduleRender();
+  };
+
+  /** A modal dialog or fullscreen content is above the page: the overlay draws nothing while it is. */
+  private refreshSuppressed(): void {
+    let modal: boolean;
+    try {
+      modal = document.querySelector(':modal') !== null;
+    } catch {
+      modal = document.querySelector('dialog[open]') !== null;
+    }
+    this.suppressed = modal || document.fullscreenElement !== null;
+  }
 
   private scheduleRender(): void {
     if (this.renderHandle || !this.running) return;
@@ -430,11 +463,12 @@ export class Marker {
     this.renderFallback = 0;
   }
 
-  /** Reads every rect first, then writes once. */
+  /** Reads every rect first, then writes once. Collision work is limited to MAP_BUDGET_MS per pass. */
   private render(): void {
     this.cancelRender();
     if (!this.running) return;
     this.renders++;
+    const t0 = performance.now();
     const requests: BoxRequest[] = [];
     const margin = 40;
     for (const record of this.records.values()) {
@@ -444,8 +478,23 @@ export class Marker {
       if (rect.bottom < -margin || rect.top > innerHeight + margin || rect.right < -margin || rect.left > innerWidth + margin) continue;
       requests.push({ key: record, rect, score: record.score ?? 0, id: record.el.id });
     }
-    this.overlay.update(requests, this.generation);
-    if (requests.length > 0) mark('content-first-render');
+    // The text map is only built when there is a box to place a label for.
+    const tMap = performance.now();
+    let mapReady = true;
+    if (requests.length > 0 && !this.suppressed) {
+      const deadline = tMap + MAP_BUDGET_MS;
+      mapReady = this.map.step(deadline) && this.map.refreshDynamic(deadline);
+    }
+    const mapMs = performance.now() - tMap;
+    this.overlay.update(requests, { map: this.map, mapReady, suppressed: this.suppressed });
+    if (requests.length > 0 && !this.suppressed) mark('content-first-render');
+    const total = performance.now() - t0;
+    this.perf.renderMsTotal += total;
+    this.perf.renderMsMax = Math.max(this.perf.renderMsMax, total);
+    this.perf.mapMsTotal += mapMs;
+    this.perf.mapMsMax = Math.max(this.perf.mapMsMax, mapMs);
+    // The map is built in slices: carry on in the next frame. (A page too large to map stays "ready": every spot is occupied.)
+    if (!mapReady) this.scheduleRender();
   }
 }
 

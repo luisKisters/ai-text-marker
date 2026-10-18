@@ -39,5 +39,23 @@
   "busy": {
     "base": "claude_remote_work",
     "added": "claude_healthy_lifestyle"
+  },
+  "hazards": {
+    "z1": "iframe",
+    "z2": "shadow-open",
+    "z3": "shadow-closed",
+    "z4": "pointer-events-none",
+    "z5": "tiny-text",
+    "z6": "canvas",
+    "z7": "video",
+    "z8": "embed",
+    "z9": "generated"
+  },
+  "bench": {
+    "texts": [
+      "claude_healthy_lifestyle",
+      "claude_remote_work",
+      "claude_cybersecurity"
+    ]
   }
 }

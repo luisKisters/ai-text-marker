@@ -36,6 +36,8 @@ export interface StatsRequest {
   type: 'stats';
   /** Also return the start of each tracked block with its score. Used by tests. */
   detail?: boolean;
+  /** Zero the perf counters after reading them (the benchmark measures a window). */
+  resetPerf?: boolean;
 }
 
 export interface BlockDetail {
@@ -55,8 +57,16 @@ export interface Stats {
   /** Number of batched render passes so far. Tests use it to check there is no polling. */
   renders: number;
   details?: BlockDetail[];
+  /** Render and text-map cost so far (ms). The perf benchmark and the tests read it. */
+  perf: {
+    renderMsTotal: number;
+    renderMsMax: number;
+    mapMsTotal: number;
+    mapMsMax: number;
+    map: { state: string; items: number; dynamicItems: number; tooLarge: boolean; walks: number; measures: number; buildMsTotal: number };
+  };
   /** The marked blocks (at most 50) with their score and whether the label is drawn. The side panel lists them. */
-  list: { text: string; score: number; label: 'shown' | 'hidden' | 'offscreen' }[];
+  list: { text: string; score: number; label: 'shown' | 'hidden' | 'pending' | 'offscreen' }[];
   /** Boxes drawn on the page. Only with `detail`. Used by tests. */
   marks?: BoxInfo[];
 }

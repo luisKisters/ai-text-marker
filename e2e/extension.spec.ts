@@ -131,18 +131,18 @@ async function tabIdOf(page: Page): Promise<number> {
   return (await findTabId(page))!;
 }
 
-async function getStats(page: Page, detail = false): Promise<Stats | undefined> {
+async function getStats(page: Page, detail = false, resetPerf = false): Promise<Stats | undefined> {
   const id = await findTabId(page);
   if (id === undefined) return undefined;
   return helper.evaluate(
-    async ({ id, detail }) => {
+    async ({ id, detail, resetPerf }) => {
       try {
-        return (await chrome.tabs.sendMessage(id, { type: 'stats', detail })) as Stats;
+        return (await chrome.tabs.sendMessage(id, { type: 'stats', detail, resetPerf })) as Stats;
       } catch {
         return undefined;
       }
     },
-    { id, detail },
+    { id, detail, resetPerf },
   );
 }
 
@@ -631,6 +631,28 @@ async function allTextRects(page: Page) {
 const intersects = (a: { x: number; y: number; width: number; height: number }, b: { left: number; top: number; right: number; bottom: number }) =>
   a.x < b.right && a.x + a.width > b.left && a.y < b.bottom && a.y + a.height > b.top;
 
+/** Waits until every box has had its label decided: the text map is built and no box is 'pending'. */
+async function waitLabels(page: Page): Promise<void> {
+  await expect
+    .poll(
+      async () => {
+        const stats = await getStats(page, true);
+        return Boolean(stats && stats.perf.map.state === 'ready' && stats.marks!.every((m) => m.pos !== 'pending'));
+      },
+      { timeout: 30_000, intervals: [50, 100, 200] },
+    )
+    .toBe(true);
+}
+
+/** Waits for the next render pass after `action` (a scroll, a mutation), so a check cannot see a stale frame. */
+async function afterNextPass(page: Page, action: () => Promise<unknown>): Promise<void> {
+  const before = (await getStats(page))!.renders;
+  await action();
+  // Two frames: the scroll event, then the marker's rAF pass (registered by the event) has run before ours.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)))));
+  await expect.poll(async () => (await getStats(page))!.renders, { timeout: 10_000, intervals: [20, 50] }).toBeGreaterThan(before);
+}
+
 async function openPanel(page: Page): Promise<Page> {
   const panel = await context.newPage();
   await panel.setViewportSize({ width: 400, height: 900 });
@@ -646,6 +668,7 @@ STYLES.forEach((style, index) => {
     await panel.locator(`.card[data-style="${style}"]`).click();
     await expect(panel.locator(`input[value="${style}"]`)).toBeChecked();
     await expect.poll(async () => (await boxes(page))[0]?.style, { timeout: 10_000 }).toBe(style);
+    await waitLabels(page);
 
     const marks = await boxes(page);
     expect(marks.map((m) => m.id).sort()).toEqual(['a1', 'a2', 'a3']);
@@ -705,9 +728,10 @@ STYLES.forEach((style, index) => {
       styleSheets: document.styleSheets.length,
       adopted: document.adoptedStyleSheets.length,
       overlayPointerEvents: getComputedStyle(document.querySelector('aitm-overlay')!).pointerEvents,
+      overlayAriaHidden: document.querySelector('aitm-overlay')!.getAttribute('aria-hidden'),
       overlayShadow: document.querySelector('aitm-overlay')!.shadowRoot,
     }));
-    expect(dom).toEqual({ htmlChildren: ['HEAD', 'BODY', 'AITM-OVERLAY'], bodyHasOverlay: false, styleSheets: 1, adopted: 0, overlayPointerEvents: 'none', overlayShadow: null });
+    expect(dom).toEqual({ htmlChildren: ['HEAD', 'BODY', 'AITM-OVERLAY'], bodyHasOverlay: false, styleSheets: 1, adopted: 0, overlayPointerEvents: 'none', overlayAriaHidden: 'true', overlayShadow: null });
 
     const height = await page.evaluate(() => Math.ceil(document.body.getBoundingClientRect().bottom) + 24);
     await page.bringToFront();
@@ -777,6 +801,7 @@ test('18. nothing is boxed below the threshold', async () => {
 test('18b. in a tight layout the label stays off the neighbouring paragraphs', async () => {
   const page = await openFixture('tight.html'); // browser default spacing: about 17 px between paragraphs
   await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(5);
+  await waitLabels(page);
   const marks = await boxes(page);
   const texts = await allTextRects(page);
   const modes = new Set<string>();
@@ -806,6 +831,7 @@ async function setStyle(page: Page, style: StyleId): Promise<void> {
 async function expectLabelsOffText(page: Page, expectedBoxes: number, note: string): Promise<string[]> {
   await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(expectedBoxes);
   await expect.poll(async () => (await getStats(page))!.pending, { timeout: 40_000 }).toBe(0);
+  await waitLabels(page);
   const texts = await allTextRects(page);
   const stats = (await getStats(page, true))!;
   const where: string[] = [];
@@ -844,6 +870,7 @@ test('18d. a block whose label has no free spot keeps its box and shows the perc
   await page.addStyleTag({ content: 'body { width: 1080px !important; margin: 4px !important; } p { padding: 0 6px !important; }' });
   await page.evaluate(() => document.querySelectorAll('p').forEach((p) => ((p as HTMLElement).style.textAlign = 'justify')));
   await expect.poll(async () => (await getStats(page, true))!.marks!.length, { timeout: 15_000 }).toBe(3);
+  await waitLabels(page);
   const stats = (await getStats(page, true))!;
   const texts = await allTextRects(page);
   for (const mark of stats.marks!) {
@@ -1010,29 +1037,329 @@ test('23. the overlay is rebuilt in one pass when the page removes it', async ()
   await page.close();
 });
 
-test('24. perf workload: six paragraphs of 150 to 200 words, measured and reported', async () => {
+/** A second browser with an empty profile: no model in memory, nothing cached, a service worker that has just started. */
+async function freshExtensionBrowser() {
+  const dir = mkdtempSync(join(tmpdir(), 'aitm-cold-'));
+  const ctx = await chromium.launchPersistentContext(dir, {
+    ...(headed ? { headless: false } : { headless: true, channel: 'chromium' }),
+    viewport: { width: 1100, height: 2200 },
+    args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],
+  });
+  let worker = ctx.serviceWorkers()[0];
+  worker ??= await ctx.waitForEvent('serviceworker');
+  const hp = await ctx.newPage();
+  await hp.goto(`chrome-extension://${new URL(worker.url()).host}/sidepanel.html?tabId=0`);
+  const statsOf = (url: string) =>
+    hp.evaluate(async (target) => {
+      for (const tab of await chrome.tabs.query({})) {
+        if (tab.id === undefined) continue;
+        try {
+          const st = (await chrome.tabs.sendMessage(tab.id, { type: 'stats', detail: true })) as Stats;
+          if (st.href === target) return st;
+        } catch {
+          // no content script in this tab
+        }
+      }
+      return undefined;
+    }, url);
+  return { ctx, hp, statsOf };
+}
+
+test('24. perf workload in a fresh browser profile: six paragraphs of 150 to 200 words', async () => {
   const names = fixtureMap.perf as unknown as { ai: string[]; human: string[] };
-  const run = async (label: string) => {
-    const page = await context.newPage();
-    const t0 = Date.now();
-    await page.goto(`${origin}/perf.html`, { waitUntil: 'commit' });
-    await expect.poll(async () => (await getStats(page))?.scored ?? 0, { timeout: 120_000, intervals: [100, 200, 500] }).toBeGreaterThanOrEqual(6);
-    await waitSettled(page, 6);
-    const t = await timeline(t0);
-    const marks = (await boxes(page)).map((b) => b.id).sort();
-    await page.close();
-    return { label, firstBoxMs: t['content-first-render'], scanMs: t['content-scan-complete'], marks };
+  const { ctx, hp, statsOf } = await freshExtensionBrowser();
+  try {
+    const run = async (label: string) => {
+      const page = await ctx.newPage();
+      const url = `${origin}/perf.html`;
+      const t0 = Date.now();
+      await page.goto(url, { waitUntil: 'commit' });
+      await expect.poll(async () => (await statsOf(page.url() || url))?.scored ?? 0, { timeout: 120_000, intervals: [100, 200, 500] }).toBeGreaterThanOrEqual(6);
+      await expect
+        .poll(async () => {
+          const st = await statsOf(page.url());
+          return Boolean(st && st.pending === 0 && st.scored >= 6);
+        }, { timeout: 60_000 })
+        .toBe(true);
+      // the boxes are drawn in the next frames: wait for them before reading the result
+      await expect.poll(async () => (await statsOf(page.url()))?.marks?.length ?? 0, { timeout: 15_000 }).toBe(names.ai.length);
+      const perf = await hp.evaluate(() => chrome.storage.session.get(null));
+      const t = (k: string) => (perf[`perf:${k}`] as number | undefined) !== undefined ? (perf[`perf:${k}`] as number) - t0 : undefined;
+      const marks = ((await statsOf(page.url()))?.marks ?? []).map((b) => b.id).sort();
+      await page.close();
+      return { label, firstBoxMs: t('content-first-render'), scanMs: t('content-scan-complete'), marks };
+    };
+    const cold = await run('cold: first page load in a fresh profile (model not loaded, empty caches)');
+    const warmCached = await run('warm (cached scores)');
+    await hp.evaluate(() => chrome.runtime.sendMessage({ type: 'clear-cache' }));
+    const warmUncached = await run('warm (model loaded, scores not cached)');
+    for (const r of [cold, warmCached, warmUncached]) expect(r.marks, r.label).toEqual([...names.ai].sort());
+    const report = { workload: 'perf.html: 3 human + 3 AI paragraphs of 150 to 200 words', cold, warmCached, warmUncached, budgetMs: 5000, note: 'cold = first page load in a fresh browser profile; the extension service worker had started, the model was not loaded' };
+    writeFileSync(join(artifacts, 'perf.json'), `${JSON.stringify(report, null, 2)}\n`);
+    console.log(`PERF (real-size workload, 6 x 150-200 words, fresh profile): cold scan ${cold.scanMs} ms (first box ${cold.firstBoxMs} ms), warm cached ${warmCached.scanMs} ms, warm uncached ${warmUncached.scanMs} ms; budget ${report.budgetMs} ms ${cold.scanMs! <= report.budgetMs ? 'MET' : 'EXCEEDED'}`);
+    // Reported, not asserted against 5 s: the plan's budget is for mixed.html (see PLAN.md). Only a hang guard here.
+    expect(cold.scanMs!).toBeLessThan(60_000);
+  } finally {
+    await ctx.close();
+  }
+});
+
+const intersectsRect = (a: { x: number; y: number; width: number; height: number }, b: { left: number; top: number; right: number; bottom: number }) => intersects(a, b);
+
+test('25. labels are checked again after every scroll: fixed text, sticky text and a scrolling container', async () => {
+  const page = await openFixture('scroll.html');
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  await waitLabels(page);
+  const label = async (id: string) => (await boxes(page)).find((b) => b.id === id)!.labelRect;
+  const expectClean = async (note: string) => {
+    const texts = await allTextRects(page);
+    for (const m of (await boxes(page)) ?? []) {
+      if (m.pos === 'none' || m.pos === 'pending') continue;
+      for (const t of texts) expect(intersectsRect(m.labelRect, t), `${note}: ${m.id} (${m.pos}/${m.size}) label ${JSON.stringify(m.labelRect)} covers text of '${t.owner || 'page'}' ${JSON.stringify(t)}`).toBe(false);
+    }
   };
-  const cold = await run('cold');
-  const warmCached = await run('warm (cached)');
-  await helper.evaluate(() => chrome.runtime.sendMessage({ type: 'clear-cache' }));
-  const warmUncached = await run('warm (model loaded, uncached)');
-  for (const r of [cold, warmCached, warmUncached]) expect(r.marks, r.label).toEqual([...names.ai].sort());
-  const report = { workload: 'perf.html: 3 human + 3 AI paragraphs of 150 to 200 words', cold, warmCached, warmUncached, budgetMs: 5000 };
-  writeFileSync(join(artifacts, 'perf.json'), `${JSON.stringify(report, null, 2)}\n`);
-  console.log(`PERF (real-size workload, 6 x 150-200 words): cold scan ${cold.scanMs} ms (first box ${cold.firstBoxMs} ms), warm cached ${warmCached.scanMs} ms, warm uncached ${warmUncached.scanMs} ms; budget ${report.budgetMs} ms ${cold.scanMs! <= report.budgetMs ? 'MET' : 'EXCEEDED'}`);
-  // Reported, not asserted against 5 s: the plan's budget is for mixed.html (see PLAN.md). Only a hang guard here.
-  expect(cold.scanMs!).toBeLessThan(60_000);
+  const SCROLL = 70;
+
+  // A trap: text placed exactly where the label will be after a 70 px scroll. A placement cached from before the scroll lands on it.
+  const trap = async (id: string, kind: 'fixed' | 'sticky') => {
+    const L = await label(id);
+    const stale = { left: L.x, top: L.y - SCROLL, right: L.x + L.width, bottom: L.y - SCROLL + L.height };
+    await page.evaluate(
+      ({ kind, stale }) => {
+        const el = document.createElement('div');
+        el.id = 'trap';
+        el.textContent = 'TRAP TEXT';
+        const box = `left:${stale.left}px;top:${stale.top}px;width:${stale.right - stale.left}px;height:${stale.bottom - stale.top}px;font:11px/${stale.bottom - stale.top}px sans-serif;`;
+        if (kind === 'fixed') {
+          el.style.cssText = `position:fixed;${box}`;
+          document.body.appendChild(el);
+        } else {
+          // sticky: zero height in the flow, sticks at `top` from the start, so it stays where the trap is while the page scrolls
+          el.style.cssText = `position:sticky;top:${stale.top}px;margin-left:${stale.left}px;width:${stale.right - stale.left}px;height:0;overflow:visible;font:11px/${stale.bottom - stale.top}px sans-serif;`;
+          document.body.insertBefore(el, document.body.firstChild);
+        }
+      },
+      { kind, stale },
+    );
+    await waitLabels(page);
+    return stale;
+  };
+
+  for (const kind of ['fixed', 'sticky'] as const) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await waitLabels(page);
+    const stale = await trap('s2', kind);
+    const trapRect = await page.evaluate(() => {
+      const r = document.createRange();
+      r.selectNodeContents(document.getElementById('trap')!);
+      const b = r.getBoundingClientRect();
+      return { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+    });
+    expect(intersects({ x: stale.left, y: stale.top, width: stale.right - stale.left, height: stale.bottom - stale.top }, trapRect), `${kind}: the trap sits where the label would be`).toBe(true);
+    await expectClean(`${kind} before the scroll`);
+    await afterNextPass(page, () => page.evaluate((y) => window.scrollTo(0, y), SCROLL));
+    await expectClean(`${kind} after a ${SCROLL} px scroll`);
+    const now = await label('s2');
+    expect(intersectsRect(now, trapRect), `${kind}: the label is not on the trap`).toBe(false);
+    // and over many more scroll positions
+    for (const y of [140, 210, 280, 350, 70, 0]) {
+      await afterNextPass(page, () => page.evaluate((to) => window.scrollTo(0, to), y));
+      await expectClean(`${kind} at scroll ${y}`);
+    }
+    await page.evaluate(() => document.getElementById('trap')!.remove());
+  }
+
+  // A scrolling container: its text is out of view at first, and scrolling the container (not the page) brings it under the label.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await waitLabels(page);
+  const L = await label('s3');
+  await page.evaluate((rect) => {
+    const box = document.createElement('div');
+    box.id = 'scroller';
+    box.style.cssText = `position:absolute;left:${rect.x + scrollX - 4}px;top:${rect.y + scrollY - 4}px;width:${rect.width + 8}px;height:${rect.height + 8}px;overflow:auto;font:11px/${rect.height + 8}px sans-serif;`;
+    box.innerHTML = `<div style="height:${rect.height + 60}px"></div><div>SCROLLED TEXT</div>`;
+    document.body.appendChild(box);
+  }, L);
+  await waitLabels(page);
+  await expectClean('scroller before');
+  await afterNextPass(page, () => page.evaluate(() => (document.getElementById('scroller')!.scrollTop = 1000)));
+  await expectClean('scroller after the container scrolled');
+  const scrolled = await page.evaluate(() => {
+    const r = document.createRange();
+    r.selectNodeContents(document.getElementById('scroller')!.lastElementChild!);
+    const b = r.getBoundingClientRect();
+    return { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+  });
+  expect(intersectsRect(await label('s3'), scrolled), 'the label is not on the scrolled text').toBe(false);
+  await page.close();
+});
+
+test('26. hazards: iframe, shadow roots, pointer-events: none text, tiny text, canvas, video, embed, generated text', async () => {
+  const page = await openFixture('hazards.html');
+  await expect.poll(() => markedCount(page), { timeout: 90_000 }).toBe(9);
+  await waitLabels(page);
+  const kinds = fixtureMap.hazards as Record<string, string>;
+  const hazards = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-hazard]')].map((h, i) => {
+      const p = document.getElementById(`z${i + 1}`)!.getBoundingClientRect();
+      const r = h.getBoundingClientRect();
+      return { kind: h.dataset.hazard!, gap: r.top - p.bottom, height: r.height };
+    }),
+  );
+  for (const h of hazards) {
+    expect(h.gap, `${h.kind} follows its paragraph with no gap`).toBeLessThanOrEqual(1);
+    expect(h.height).toBeGreaterThan(40);
+  }
+  // No spot can be proven free (full last line, full first line, narrow gutters, and something unreadable below): no label at all.
+  let stats = (await getStats(page, true))!;
+  expect(stats.marks!.map((m) => `${m.id}:${m.pos}`)).toEqual(Array.from({ length: 9 }, (_, i) => `z${i + 1}:none`));
+  expect(stats.list.filter((l) => l.label === 'hidden')).toHaveLength(9);
+  const panel = await openPanel(page);
+  await expect(panel.locator('#list .tag')).toHaveCount(9);
+  await panel.close();
+  // Control: take each hazard away (keep its 46 px of space) and the label can use the row below the paragraph.
+  for (let i = 1; i <= 9; i++) {
+    await page.evaluate((n) => document.getElementById(`hz${n}`)!.replaceChildren(), i);
+    await waitLabels(page);
+    stats = (await getStats(page, true))!;
+    const m = stats.marks!.find((x) => x.id === `z${i}`)!;
+    expect(m.pos, `${kinds[`z${i}`]} was what blocked the label of z${i}`).not.toBe('none');
+    const texts = await allTextRects(page);
+    for (const t of texts) expect(intersectsRect(m.labelRect, t), `z${i} label covers text`).toBe(false);
+  }
+  await page.close();
+});
+
+test('27. nothing is drawn above a modal dialog or fullscreen content, and the overlay comes back', async () => {
+  const page = await openFixture('busy.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(1);
+  await page.evaluate(() => {
+    const d = document.createElement('dialog');
+    d.id = 'dlg';
+    d.textContent = 'A modal dialog';
+    document.body.appendChild(d);
+  });
+  await expect.poll(() => markedCount(page)).toBe(1);
+
+  // A modal dialog: the overlay is hidden within a second.
+  let t = Date.now();
+  await page.evaluate(() => (document.getElementById('dlg') as HTMLDialogElement).showModal());
+  await expect.poll(() => markedCount(page), { timeout: 3_000, intervals: [20, 50] }).toBe(0);
+  const hideMs = Date.now() - t;
+  console.log(`modal dialog opened: overlay hidden after ${hideMs} ms`);
+  expect(hideMs).toBeLessThan(1500);
+  expect(await page.evaluate(() => (document.querySelector('aitm-overlay') as HTMLElement).style.display)).toBe('none');
+
+  // Inference finishes while the dialog is open: still nothing drawn.
+  const scored = (await getStats(page))!.scored;
+  await page.evaluate(() => (window as unknown as { addParagraph: () => void }).addParagraph());
+  await expect.poll(async () => (await getStats(page))!.scored, { timeout: 30_000 }).toBeGreaterThan(scored);
+  await page.waitForTimeout(500);
+  expect(await markedCount(page)).toBe(0);
+  expect((await getStats(page))!.marked, 'the block is still marked, only the drawing is suppressed').toBe(2);
+
+  // The page removes the overlay host while the dialog is open: it must not be rebuilt on top of the dialog.
+  await page.evaluate(() => document.querySelector('aitm-overlay')?.remove());
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => document.querySelectorAll('aitm-overlay').length)).toBe(0);
+
+  // Closing the dialog brings the boxes back.
+  t = Date.now();
+  await page.evaluate(() => (document.getElementById('dlg') as HTMLDialogElement).close());
+  await expect.poll(() => markedCount(page), { timeout: 5_000, intervals: [20, 50] }).toBe(2);
+  const showMs = Date.now() - t;
+  console.log(`modal dialog closed: overlay back after ${showMs} ms`);
+  expect(showMs).toBeLessThan(2500);
+  expect(await page.evaluate(() => document.querySelectorAll('aitm-overlay').length)).toBe(1);
+
+  // Fullscreen content.
+  await page.evaluate(() => {
+    document.addEventListener('click', () => void document.documentElement.requestFullscreen().catch(() => undefined), { once: true });
+  });
+  await page.mouse.click(5, 5);
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null), { timeout: 5_000 }).toBe(true);
+  await expect.poll(() => markedCount(page), { timeout: 3_000, intervals: [20, 50] }).toBe(0);
+  await page.evaluate(() => document.exitFullscreen());
+  await expect.poll(() => markedCount(page), { timeout: 5_000 }).toBe(2);
+  await page.close();
+});
+
+test('28. the overlay host is hidden from assistive technology', async () => {
+  const page = await openFixture('mixed.html');
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(3);
+  expect(await page.evaluate(() => document.querySelector('aitm-overlay')!.getAttribute('aria-hidden'))).toBe('true');
+  // also after the page removes it and it is rebuilt
+  await page.evaluate(() => document.querySelector('aitm-overlay')!.remove());
+  await expect.poll(() => markedCount(page), { timeout: 5_000 }).toBe(3);
+  expect(await page.evaluate(() => document.querySelector('aitm-overlay')!.getAttribute('aria-hidden'))).toBe('true');
+  await page.close();
+});
+
+test('29. render cost: 1000 paragraphs, about 200 boxes, scrolling and unrelated mutations', async () => {
+  const page = await context.newPage();
+  await page.setViewportSize({ width: 2800, height: 3800 });
+  const t0 = Date.now();
+  await page.goto(`${origin}/bench.html`, { waitUntil: 'commit' });
+  await expect.poll(() => markedCount(page), { timeout: 120_000, intervals: [200, 500] }).toBeGreaterThanOrEqual(150);
+  await waitLabels(page);
+  const firstFullMs = Date.now() - t0;
+  const start = (await getStats(page, true, true))!;
+  const boxesDrawn = start.marks!.length;
+  const shown = start.marks!.filter((m) => m.pos !== 'none' && m.pos !== 'pending').length;
+
+  // 20 scroll steps of 37 px.
+  const rendersBeforeScroll = start.renders;
+  for (let i = 0; i < 20; i++) await afterNextPass(page, () => page.evaluate(() => window.scrollBy(0, 37)));
+  const scroll = (await getStats(page, false, true))!;
+  const scrollPasses = scroll.renders - rendersBeforeScroll;
+
+  // 20 mutations far away from every box, 60 ms apart.
+  await waitLabels(page);
+  const walksBefore = scroll.perf.map.walks;
+  const buildBefore = scroll.perf.map.buildMsTotal;
+  const rendersBeforeMutations = scroll.renders;
+  for (let i = 0; i < 20; i++) {
+    await page.evaluate(() => document.getElementById('far')!.appendChild(document.createTextNode(' .')));
+    await page.waitForTimeout(60);
+  }
+  const tLast = Date.now();
+  await waitLabels(page);
+  const settleMs = Date.now() - tLast;
+  const mutation = (await getStats(page, true, true))!;
+  const mutationPasses = mutation.renders - rendersBeforeMutations;
+
+  const avg = (total: number, n: number) => Math.round((total / Math.max(1, n)) * 100) / 100;
+  const bench = {
+    page: 'bench.html: 1000 one-line paragraphs, 3 distinct texts, viewport 2800x3800',
+    boxesDrawn,
+    labelsShown: shown,
+    labelsNone: boxesDrawn - shown,
+    textMapItems: mutation.perf.map.items,
+    firstFullRenderMs: firstFullMs,
+    scroll: { passes: scrollPasses, avgPassMs: avg(scroll.perf.renderMsTotal, scrollPasses), maxPassMs: Math.round(scroll.perf.renderMsMax * 100) / 100, maxCollisionWorkMs: Math.round(scroll.perf.mapMsMax * 100) / 100 },
+    unrelatedMutations: {
+      mutations: 20,
+      passes: mutationPasses,
+      avgPassMs: avg(mutation.perf.renderMsTotal, mutationPasses),
+      maxPassMs: Math.round(mutation.perf.renderMsMax * 100) / 100,
+      maxCollisionWorkMs: Math.round(mutation.perf.mapMsMax * 100) / 100,
+      mapRebuilds: mutation.perf.map.walks - walksBefore,
+      mapBuildMs: Math.round((mutation.perf.map.buildMsTotal - buildBefore) * 10) / 10,
+      settleMsAfterLastMutation: settleMs,
+    },
+    collisionBudgetMsPerPass: 8,
+    previousDesign: 'the previous design measured 414 ms per pass for 200 boxes (reviewer, round 4)',
+  };
+  const file = join(artifacts, 'perf.json');
+  const report = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>) : {};
+  writeFileSync(file, `${JSON.stringify({ ...report, renderBench: bench }, null, 2)}\n`);
+  console.log(`BENCH ${JSON.stringify(bench)}`);
+  expect(boxesDrawn).toBeGreaterThanOrEqual(150);
+  // Collision work is bounded per pass (budget 8 ms; one measured item may overshoot a little).
+  expect(bench.scroll.maxCollisionWorkMs).toBeLessThan(15);
+  expect(bench.unrelatedMutations.maxCollisionWorkMs).toBeLessThan(15);
+  await page.close();
 });
 
 test('21. no network request leaves localhost or the extension', async () => {
