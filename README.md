@@ -18,12 +18,12 @@ Chrome extension (Manifest V3). It scores the visible text on a page with a smal
 - Click the toolbar icon to open the side panel (Chrome Side Panel). It has:
     - the marked count for the current tab
     - a style picker with three live preview cards
-    - the threshold slider (default 0.94)
+    - the threshold slider (default 0.99826, on a logit axis)
     - the global on/off switch and the "disable on this site" switch
-- Every flagged block gets a box around the whole block (union of its line rects) and a label pinned to the bottom-right corner, always visible: `SLOP 93%`. No hover is needed.
-- Three styles. Your choice is saved (`chrome.storage.sync`) and applies to all tabs:
+- Every flagged block gets a box around the whole block (union of its line rects) and a label inside the box, pinned to its bottom-right corner, always visible: `SLOP 93%`. No hover is needed. The label sits beside a short last line, or in an extra padding row under the text, so it does not cover text; in tight layouts it shrinks to a compact size or moves to the top-right corner.
+- Three styles (Slime is the default). Your choice is saved (`chrome.storage.sync`) and applies to all tabs:
     1. Outline: 1.5 px purple (`#8B5CF6`) rounded box, pill label.
-    2. Slime: slop-green box with a faint green tint, monospace stamp label `SLOP · 93%`.
+    2. Slime (default): slop-green box with a faint green tint, monospace stamp label `SLOP · 93%`.
     3. Reticle: amber corner brackets, a score gauge on the left edge (filled to the score), notched amber tab label.
 - The side panel follows changes made elsewhere (for example on another synced device) and the active tab.
 
@@ -32,8 +32,8 @@ Chrome extension (Manifest V3). It scores the visible text on a page with a smal
 - Only text blocks with 40 words or more that are in or near the viewport are scored (`IntersectionObserver`). A debounced `MutationObserver` picks up new content.
 - Scores are cached by text hash for the browser session.
 - Boxes are repositioned only on scroll, resize, load and DOM mutation, in one batched `requestAnimationFrame` pass that reads all rects first and writes once. There is no per-frame polling: an idle page does no render passes.
-- Inference runs in an offscreen document: ONNX Runtime Web (WASM, one thread), batches of up to 4 blocks, started from `requestIdleCallback`. The offscreen document closes after 60 s without work.
-- Text is cut to the first 256 tokens.
+- Inference runs in an offscreen document: ONNX Runtime Web (WASM, one thread), up to 4 blocks per request, one text per forward pass, started from `requestIdleCallback`. The offscreen document closes after 60 s without work.
+- Text is cut to the first 256 tokens. One paragraph takes about 0.5 s of one CPU thread in WASM (about 0.25 s with the previous 34 MB model); the offscreen document closes when idle.
 
 ## Privacy
 
@@ -43,75 +43,98 @@ Chrome extension (Manifest V3). It scores the visible text on a page with a smal
 
 ## Default threshold and accuracy
 
-The detector is weak outside its training data. Read this before you trust a mark.
+The detector is weak on text from current chat models. Read this before you trust a mark, or an unmarked paragraph.
 
-The default threshold (0.94) is the lowest threshold with at most 5% human false positives on a **calibration** set. A separate **validation** set was held out and only scored at the frozen threshold. Both sets use public data that is not RAID (the detector was fine-tuned on RAID):
+The default threshold (0.99826) is the lowest threshold with at most 5% human false positives on a **calibration** set. Nothing else was used to choose it. **Validation**, **modern** and **web** are held out and only scored at the frozen threshold. None of the data is RAID.
 
-- Human, literary: Project Gutenberg passages (pre-2020, public domain), fetched by script. The script records URL, character offsets and SHA-256. No text is typed by hand. Calibration and validation use different books.
-- Human and AI, modern: [MAGE](https://huggingface.co/datasets/yaful/MAGE) (`yaful/MAGE`, Apache-2.0, pinned revision): 10 human sources (Reddit, Yelp, news, stories, abstracts and more) and text from 9 model families: OPT, LLaMA, FLAN-T5, T0, BLOOM, GPT-J, GPT-NeoX, GLM-130B and OpenAI GPT-3.x. The validation set adds MAGE's out-of-distribution GPT-4 set (news, reviews, PubMed abstracts, dialogues) and its human counterparts. MAGE was chosen because it is labelled, covers many model families and domains, and is not RAID. Many of its machine texts are older, weaker models, and its "continuation" texts start with a human prompt.
-- AI, Claude: 26 paragraphs written by Claude for this repo (13 in each set).
-- Details, limits and the build script: [`eval/README.md`](eval/README.md). Per-sample scores: [`eval/RESULTS.md`](eval/RESULTS.md) and `eval/results.json`.
+| Set | Human | AI | Source |
+| --- | --- | --- | --- |
+| Calibration | 73: 13 Gutenberg passages, 60 MAGE | 112: 99 MAGE (9 older model families), 13 Claude (older model) | [`eval/README.md`](eval/README.md) |
+| Validation | 98: 14 Gutenberg, 60 MAGE, 24 MAGE out-of-distribution | 144: 99 MAGE, 32 MAGE GPT-4, 13 Claude | same |
+| Modern | 60 MAGE (new rows) and 60 raw web paragraphs (Yelp, Reddit, student essays, CNN) | 180: Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.1 Sol, 60 each | `eval/modern.json`, `eval/web-human.json` |
 
-**Calibration set** (73 human, 112 AI, AUC 0.742). Used to choose the threshold.
+The modern AI paragraphs were written by the models through `claude -p` and `codex exec` (one call each, same 60 seeds, 7 genres, 80 to 200 words, a prompt that asks for natural writing, not "AI-sounding" writing). The prompt, the raw output and the SHA-256 of each are kept in `eval/modern/raw.jsonl`. They are short and clean: the hard case for any detector.
 
-| Threshold | Human false positives | AI marked |
-| --- | --- | --- |
-| 0.80 | 41.1% | 77.7% |
-| 0.90 | 19.2% | 50.9% |
-| 0.92 | 8.2% | 33.9% |
-| 0.93 | 5.5% | 20.5% |
-| **0.94 (default)** | **4.1% (3/73)** | **9.8%** |
-| 0.95 | 4.1% | 4.5% |
-
-**Validation set** (98 human, 144 AI, AUC 0.869). Held out. Not used to choose the threshold.
+**Calibration** (AUC 0.772). Used to choose the threshold.
 
 | Threshold | Human false positives | AI marked |
 | --- | --- | --- |
-| 0.80 | 27.6% | 84.7% |
-| 0.90 | 9.2% | 55.6% |
-| 0.92 | 2.0% | 30.6% |
-| 0.93 | 2.0% | 24.3% |
-| **0.94 (default)** | **1.0% (1/98)** | **15.3%** |
-| 0.95 | 0.0% | 11.8% |
+| 0.50 | 43.8% | 78.6% |
+| 0.90 | 26.0% | 66.1% |
+| 0.99 | 12.3% | 50.0% |
+| 0.998 | 5.5% | 39.3% |
+| **0.99826 (default)** | **2.7% (2/73)** | **38.4%** |
+| 0.9995 | 0.0% | 30.4% |
+
+**Validation** (AUC 0.834). Held out. At the frozen 0.99826: human false positives **1.0% (1/98)**, AI marked **48.6%**.
+
+| Group at 0.99826 | Result |
+| --- | --- |
+| Human, Gutenberg | 0 of 14 marked |
+| Human, MAGE | 0 of 60 marked |
+| Human, MAGE out-of-distribution (news, reviews, abstracts, dialogues) | 1 of 24 marked (4.2%) |
+| AI, GPT-4 (out-of-distribution set) | 81.3% marked |
+| AI, OpenAI GPT-3.x | 81.5% |
+| AI, Claude (older model, written for this repo) | 76.9% |
+| AI, GPT-J / GPT-NeoX / LLaMA / OPT / T0 / FLAN-T5 | 67% / 67% / 25% / 11% / 17% / 0% (3 to 27 samples each) |
+
+**Modern** (AI from current chat models). At the frozen 0.99826:
+
+| | Result |
+| --- | --- |
+| AI marked, all 180 | **11.1%** (19.4% with typographic quotes folded to ASCII) |
+| Claude Sonnet 5.5 / Claude Haiku 5.5 / GPT-6.1 Sol | 8.3% / 11.7% / 13.3% (GPT-6.1 Sol: 38.3% with ASCII-folded quotes) |
+| Human false positives, MAGE (60) / web (60) | 1.7% / 0.0% |
+| AUC, AI vs MAGE humans / vs web humans | 0.614 / 0.797 (ASCII-folded: 0.671 / 0.830) |
+
+| Threshold | Modern AI marked | MAGE human FPR | Web human FPR |
+| --- | --- | --- | --- |
+| 0.50 | 62.2% | 51.7% | 16.7% |
+| 0.90 | 40.6% | 30.0% | 8.3% |
+| 0.99 | 20.0% | 8.3% | 5.0% |
+| **0.99826 (default)** | **11.1%** | **1.7%** | **0.0%** |
+| 0.9995 | 5.0% | 0.0% | 0.0% |
 
 What this means:
 
-- The frozen default holds its false-positive target on the held-out set (1.0%), but it marks only about one in ten AI paragraphs (9.8% calibration, 15.3% validation). Most AI text goes unmarked.
-- Lowering the threshold finds more AI text and flags much more human text. At 0.90, human false positives are 19.2% (calibration) and 9.2% (validation).
-- At the default, none of the 26 Claude-written paragraphs is marked. They score 0.77 to 0.94. Per model family at 0.94 (validation): GPT-J 67%, OpenAI GPT-3.x 26%, GPT-4 22%, T0 17%, LLaMA 8%, OPT 4%, FLAN-T5 0%.
-- Literary human text rarely scores high (0 of 27 passages at the default). Modern human text is the problem: at 0.50 the detector flags 73% of calibration humans.
-- The model's AI scores never exceed 0.96 on this data, so thresholds above 0.96 mark nothing on this corpus.
-- Sample sizes are small. One false positive in 98 is 1.0%. The 95% interval is roughly 0.03% to 5.6%. Several model families have only 3 samples per set.
-- The e2e fixtures come from the calibration set only. Their AI paragraphs are the highest-scoring calibration AI sample of a model family (paragraph-sized, at most 200 words, for `mixed.html`), because the e2e run tests the extension, not the detector (see `e2e/fixtures/generate.mjs`). Do not read the e2e results as accuracy.
+- The default holds its false-positive target on every held-out human set (0 to 4.2%). It finds about half of the older-model AI text (48.6% on validation) and only about one in ten paragraphs from current chat models (11.1%). Most modern AI text goes unmarked. The detector is close to chance on it: AUC 0.61 to 0.80.
+- Lowering the threshold finds more AI text and flags much more human text. At 0.99 you mark 20% of modern AI text and 8.3% of MAGE humans.
+- GPT-6.1 Sol writes curly quotes and the MAGE humans have none. Part of the model's signal on GPT text is that punctuation, not style.
+- Scores crowd near 1 (a marked paragraph scores between 0.998 and 0.9999). The side panel slider is therefore on a logit axis, from 0.5 to 0.99999. Labels show one decimal from 99.5% up (`SLOP 99.9%`) and never 100%.
+- Sample sizes are small. One false positive in 98 is 1.0%, with a 95% interval of roughly 0.03% to 5.6%. Several model families have only 3 samples.
+- The e2e fixtures come from the calibration set only. Their AI paragraphs are the highest-scoring calibration AI samples of at most 100 words, because the e2e run tests the extension, not the detector (see `e2e/fixtures/generate.mjs`). Do not read the e2e results as accuracy.
+- Not applied: the model card suggests a `clean_text` helper that strips Markdown. Page text is rendered text, not Markdown, and the thresholds above were measured without it.
 
 ## Model and licence
 
-- Model: [`onnx-community/e5-small-lora-ai-generated-detector-ONNX`](https://huggingface.co/onnx-community/e5-small-lora-ai-generated-detector-ONNX), an ONNX export of [`MayZhou/e5-small-lora-ai-generated-detector`](https://huggingface.co/MayZhou/e5-small-lora-ai-generated-detector). It is `intfloat/e5-small` (33M parameters) fine-tuned with LoRA on the [RAID](https://huggingface.co/datasets/liamdugan/raid) dataset. The author reports 89.0% accuracy and 0.976 AUC on its evaluation set.
-- Weights used: `onnx/model_quantized.onnx` (int8, 34 MB).
-- The revision and the SHA-256 of every file are pinned in [`scripts/model.lock.json`](scripts/model.lock.json). `pnpm fetch-model` downloads the files and checks the hashes. Weights are not committed.
-- Licence of the model: MIT (declared on the base model card; the ONNX export repository does not declare one). This extension is also MIT.
+- Model: [`fakespot-ai/roberta-base-ai-text-detection-v1`](https://huggingface.co/fakespot-ai/roberta-base-ai-text-detection-v1), RoBERTa-base (125M parameters) fine-tuned by Fakespot to tell human from AI-generated English text. Licence: **Apache-2.0** (model card and repository metadata). This extension is MIT.
+- Output labels (`config.json`): `0` = Human, `1` = AI. The score is the softmax probability of label 1. `scripts/model.lock.json` records the index, `fetch-model` checks it against `config.json`, and a unit test checks that the code uses the same index.
+- Shipped file: `onnx/model_quantized.onnx`, int8, **125.4 MB**. The extension zip is about 120 MB.
+- Where it comes from. The source weights are pinned to revision `f9cdb14d1f8b105f597d80fa7b56f20c6ea0e9db` and to the SHA-256 of `model.safetensors`. The int8 file is built, not downloaded: `scripts/export-model/export.py` checks the source hash, exports to ONNX with `optimum`, and quantizes the weights to int8 with `onnxruntime`. Tool versions are pinned in `scripts/export-model/requirements.txt` (Python 3.12). `pnpm fetch-model` runs it when the file is missing (it needs [`uv`](https://docs.astral.sh/uv/); about a minute) and compares the result with the SHA-256 in [`scripts/model.lock.json`](scripts/model.lock.json), recorded per platform. A second run on the same machine gives the same bytes. Weights are not committed.
+- A community int8 build of the same model exists, but its scores differ from this export (mean 0.5 logits), so it is not used.
 - Side panel font: Instrument Sans, SIL Open Font License 1.1 (`public/fonts/InstrumentSans-OFL.txt`). The side panel follows the Calendr design tokens (ink palette, hairlines, soft corners).
 - Runtime: [Transformers.js](https://github.com/huggingface/transformers.js) and ONNX Runtime Web (both MIT / Apache-2.0).
 
 ## Limits
 
-- Short text is unreliable. Text under about 100 words gives noisy scores. Blocks under 40 words are not scored.
-- Text from non-native English writers can give false positives.
+- It misses most text from current chat models (11.1% found at the default, see the accuracy section). An unmarked paragraph is not human.
+- A mark is not proof. Human text is flagged in 0 to 4.2% of the held-out samples at the default, and in far more at lower thresholds. Formal, rhetorical and non-native English writing is the likely trouble.
+- Short text is unreliable. Blocks under 40 words are not scored, and text under about 100 words gives noisy scores.
 - Paraphrased or lightly edited AI text gets through.
 - The model is English-focused.
-- The score is not calibrated across styles or models. Modern human writing often scores high, and chatty LLM text often scores too low to mark. See the tables above. Do not treat a mark as proof, or an unmarked paragraph as human.
+- Each paragraph costs about half a second of one CPU thread. The first scan after the browser starts loads a 125 MB model (about 0.5 s on a fast machine).
 
 ## Develop
 
 ```
 pnpm install
-pnpm fetch-model
+pnpm fetch-model  # needs uv: exports the detector (pinned tools, SHA-256 checked)
 pnpm typecheck && pnpm lint && pnpm test
 pnpm build        # .output/chrome-mv3
 pnpm e2e          # Playwright, real Chromium, extension loaded (headless)
 pnpm zip          # .output/ai-text-marker-<version>.zip
 pnpm eval:build   # rebuilds eval/calibration.json and eval/validation.json from the pinned sources and checks them
-pnpm eval         # scores both sets, rewrites eval/results.json and eval/RESULTS.md
+pnpm eval         # scores calibration, validation, modern and web; rewrites eval/results.json and eval/RESULTS.md
 ```
 
 - E2E runs a real Chromium with `--load-extension` in Chromium's new headless mode. No window opens. Set `E2E_HEADED=1` to show the window (on Linux use `xvfb-run -a`).

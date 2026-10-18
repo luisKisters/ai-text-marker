@@ -6,7 +6,8 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Stats } from '../lib/messages';
 import type { BoxInfo } from '../lib/overlay';
-import { DEFAULT_SETTINGS } from '../lib/settings';
+import { DEFAULT_SETTINGS, formatThreshold, sliderToThreshold, thresholdToSlider } from '../lib/settings';
+import { formatPercent } from '../lib/slop-ui';
 import { allRequests, externalRequests, isLocalUrl } from './netlog';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -301,16 +302,27 @@ test('5. side panel threshold removes and restores boxes', async () => {
   const page = await openFixture('mixed.html');
   await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
   const panel = await context.newPage();
+  await panel.setViewportSize({ width: 400, height: 900 });
   await panel.goto(`chrome-extension://${extensionId}/sidepanel.html?tabId=${await tabIdOf(page)}`);
   await expect(panel.locator('#count')).toContainText('3 blocks marked');
+  await expect(panel.locator('#threshold-value')).toHaveText(formatThreshold(THRESHOLD));
   await shot(panel, 'sidepanel-default.png', true);
 
-  await panel.locator('#threshold').fill('0.99');
+  // The top of the slider (0.99999) is above every score: no box.
+  await panel.locator('#threshold').evaluate((el: HTMLInputElement) => {
+    el.value = el.max;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(panel.locator('#threshold-value')).toHaveText('0.99999');
   await expect.poll(() => markedCount(page)).toBe(0);
   await expect(panel.locator('#count')).toContainText('0 blocks marked');
-  await shot(page, 'mixed-threshold-0.99.png', true);
+  await shot(page, 'mixed-threshold-max.png', true);
 
-  await panel.locator('#threshold').fill('0.5');
+  await panel.locator('#threshold').evaluate((el: HTMLInputElement) => {
+    el.value = el.min;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await expect(panel.locator('#threshold-value')).toHaveText('0.50');
   await expect.poll(() => markedCount(page)).toBeGreaterThanOrEqual(3);
   await shot(page, 'mixed-threshold-0.5.png', true);
   await panel.close();
@@ -348,6 +360,15 @@ const evalScore = (id: string): number => {
 };
 
 const THRESHOLD = DEFAULT_SETTINGS.threshold;
+const fixtureMap = JSON.parse(readFileSync(join(fixtures, 'manifest.json'), 'utf8')) as Record<string, Record<string, string>>;
+const logit = (p: number) => Math.log(p / (1 - p));
+/** Sets the side panel slider the way a user drag does: input events on the logit axis. */
+async function setSlider(panel: Page, threshold: number): Promise<void> {
+  await panel.locator('#threshold').evaluate((el: HTMLInputElement, x) => {
+    el.value = String(x);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, thresholdToSlider(threshold));
+}
 const text = (page: Page, id: string): Promise<string> => page.evaluate((i) => document.getElementById(i)!.innerText.trim(), id);
 const prefixOf = async (page: Page, id: string): Promise<string> => (await text(page, id)).replace(/\s+/g, ' ').slice(0, 40);
 // MAGE continuations can share their opening words, so a block is identified by its prefix and, when given, its word count.
@@ -443,8 +464,8 @@ test('10. hidden inline text never reaches the model', async () => {
   const m4 = (await detail(page, visible))!;
   const visibleWords = (await text(page, 'm4')).split(/\s+/).length;
   expect(m4.words).toBe(visibleWords);
-  // Same text as the corpus sample, so the same score (Node and WASM differ in the third decimal).
-  expect(Math.abs(m4.score! - evalScore('mage-valid-r8043'))).toBeLessThan(0.01);
+  // Same text as the corpus sample, so the same score (Node and WASM differ by a few hundredths of a logit).
+  expect(Math.abs(logit(m4.score!) - logit(evalScore(fixtureMap.mutations!.m4!)))).toBeLessThan(0.5);
 
   // Un-hiding the span changes the paragraph text, so it is scored again as a different text.
   await page.evaluate(() => {
@@ -463,7 +484,7 @@ test('11. hiding an inline span inside a scored paragraph reconciles the paragra
   // m6: the span holds nearly all the words. Hidden, 30 visible words remain, below the 40-word minimum.
   const m6Prefix = await prefixOf(page, 'm6');
   const m6Words = await wordsOf(page, 'm6');
-  expect(m6Words).toBeGreaterThan(100);
+  expect(m6Words).toBeGreaterThan(60);
   expect((await detail(page, m6Prefix, m6Words))!.score).toBeGreaterThanOrEqual(THRESHOLD);
   await page.evaluate(() => {
     document.getElementById('inline-6')!.style.display = 'none';
@@ -513,7 +534,7 @@ test('13. side panel: debounced writes, live updates, hostnames stay local', asy
   await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
   const panel = await context.newPage();
   await panel.goto(`chrome-extension://${extensionId}/sidepanel.html?tabId=${await tabIdOf(page)}`);
-  await expect(panel.locator('#threshold')).toHaveValue(String(THRESHOLD));
+  await expect(panel.locator('#threshold-value')).toHaveText(formatThreshold(THRESHOLD));
 
   // Count writes to the threshold in synced storage.
   await helper.evaluate(() => {
@@ -525,21 +546,23 @@ test('13. side panel: debounced writes, live updates, hostnames stay local', asy
   const writes = () => helper.evaluate(() => (window as unknown as { writes: number }).writes);
 
   // A drag is a burst of input events: the label follows live, storage gets one write with the final value.
+  const finalSlider = 29 * 0.05;
   await panel.locator('#threshold').evaluate((el: HTMLInputElement) => {
     for (let i = 0; i < 30; i++) {
-      el.value = String(0.5 + i * 0.01);
+      el.value = String(i * 0.05);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     }
   });
-  await expect(panel.locator('#threshold-value')).toHaveText('0.79');
-  await expect.poll(() => helper.evaluate(() => chrome.storage.sync.get('threshold').then((s) => s.threshold))).toBe(0.79);
+  const finalThreshold = sliderToThreshold(finalSlider);
+  await expect(panel.locator('#threshold-value')).toHaveText(formatThreshold(finalThreshold));
+  await expect.poll(() => helper.evaluate(() => chrome.storage.sync.get('threshold').then((s) => s.threshold))).toBe(finalThreshold);
   await panel.waitForTimeout(800);
   expect(await writes()).toBe(1);
 
   // Changes made elsewhere update the open panel.
   await helper.evaluate(() => chrome.storage.sync.set({ threshold: 0.6, enabled: false }));
-  await expect(panel.locator('#threshold')).toHaveValue('0.6');
   await expect(panel.locator('#threshold-value')).toHaveText('0.60');
+  await expect.poll(async () => Math.abs(Number(await panel.locator('#threshold').inputValue()) - thresholdToSlider(0.6))).toBeLessThan(0.05);
   await expect(panel.locator('#enabled')).not.toBeChecked();
   await helper.evaluate(() => chrome.storage.sync.set({ enabled: true }));
   await expect(panel.locator('#enabled')).toBeChecked();
@@ -555,7 +578,7 @@ test('13. side panel: debounced writes, live updates, hostnames stay local', asy
   await panel.evaluate(() => {
     chrome.storage.sync.set = () => Promise.reject(new Error('QUOTA_BYTES_PER_ITEM exceeded'));
   });
-  await panel.locator('#threshold').fill('0.9');
+  await setSlider(panel, 0.9);
   await expect(panel.locator('#status')).toContainText('Could not save');
   await panel.close();
   await page.close();
@@ -563,7 +586,7 @@ test('13. side panel: debounced writes, live updates, hostnames stay local', asy
 
 type StyleId = 'outline' | 'slime' | 'reticle';
 const STYLES: StyleId[] = ['outline', 'slime', 'reticle'];
-const EXPECTED_LABEL = (style: StyleId, score: number) => `SLOP${style === 'slime' ? ' ·' : ''} ${Math.round(score * 100)}%`;
+const EXPECTED_LABEL = (style: StyleId, score: number) => `SLOP${style === 'slime' ? ' ·' : ''} ${formatPercent(score)}%`;
 
 /** id -> score for every tracked paragraph with a data-kind. */
 async function scoreById(page: Page): Promise<Record<string, number>> {
@@ -588,6 +611,25 @@ async function textRect(page: Page, id: string) {
   }, id);
 }
 
+/** Line rects of every text node on the page, with the id of the paragraph it belongs to ('' outside paragraphs). */
+async function allTextRects(page: Page) {
+  return page.evaluate(() => {
+    const out: { owner: string; left: number; top: number; right: number; bottom: number }[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.nodeValue?.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const owner = node.parentElement?.closest('p[id]')?.id ?? '';
+      for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) out.push({ owner, left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+    }
+    return out;
+  });
+}
+
+const intersects = (a: { x: number; y: number; width: number; height: number }, b: { left: number; top: number; right: number; bottom: number }) =>
+  a.x < b.right && a.x + a.width > b.left && a.y < b.bottom && a.y + a.height > b.top;
+
 async function openPanel(page: Page): Promise<Page> {
   const panel = await context.newPage();
   await panel.setViewportSize({ width: 400, height: 900 });
@@ -607,11 +649,12 @@ STYLES.forEach((style, index) => {
     const marks = await boxes(page);
     expect(marks.map((m) => m.id).sort()).toEqual(['a1', 'a2', 'a3']);
     const scores = await scoreById(page);
+    const texts = await allTextRects(page);
     for (const mark of marks) {
       const score = scores[mark.id]!;
       // The label shows SLOP and the score as a percent.
       expect(mark.label, mark.id).toBe(EXPECTED_LABEL(style, score));
-      expect(mark.label).toMatch(/^SLOP( ·)? \d{2,3}%$/);
+      expect(mark.label).toMatch(/^SLOP( ·)? \d{2}(\.\d)?%$/);
 
       // The box surrounds the whole block (union of its line rects) with a little room, and does not wander off.
       const text = await textRect(page, mark.id);
@@ -622,16 +665,22 @@ STYLES.forEach((style, index) => {
       expect(box.y + box.height, `${mark.id} bottom`).toBeGreaterThanOrEqual(text.bottom);
       expect(text.left - box.x).toBeLessThan(24);
       expect(text.top - box.y).toBeLessThan(24);
-      expect(box.y + box.height - text.bottom).toBeLessThan(24);
+      expect(box.y + box.height - text.bottom).toBeLessThan(40);
 
-      // The label is pinned to the bottom-right corner, always visible, and does not cover the text.
+      // The label is INSIDE the box, in its bottom-right corner, always visible.
       const label = mark.labelRect;
-      expect(label.x + label.width, `${mark.id} label right`).toBeGreaterThanOrEqual(box.x + box.width - 16);
-      expect(label.x + label.width).toBeLessThanOrEqual(box.x + box.width + 3);
-      const labelMid = label.y + label.height / 2;
-      expect(labelMid).toBeGreaterThanOrEqual(box.y + box.height - 14);
-      expect(labelMid).toBeLessThanOrEqual(box.y + box.height + 10);
-      expect(label.y, `${mark.id} label stays below the text`).toBeGreaterThanOrEqual(text.bottom);
+      expect(label.x, `${mark.id} label inside left`).toBeGreaterThanOrEqual(box.x - 1);
+      expect(label.x + label.width, `${mark.id} label inside right`).toBeLessThanOrEqual(box.x + box.width + 1);
+      expect(label.y, `${mark.id} label inside top`).toBeGreaterThanOrEqual(box.y - 1);
+      expect(label.y + label.height, `${mark.id} label inside bottom`).toBeLessThanOrEqual(box.y + box.height + 1);
+      expect(mark.pos, `${mark.id} label is at the bottom`).toBe('bottom');
+      expect(label.x + label.width).toBeGreaterThanOrEqual(box.x + box.width - 16);
+      expect(label.y + label.height).toBeGreaterThanOrEqual(box.y + box.height - 12);
+
+      // The label does not intersect any text rect: not the block's own last line, not the text of other blocks.
+      for (const rect of texts) {
+        expect(intersects(label, rect), `${mark.id} label covers text of '${rect.owner || 'page'}'`).toBe(false);
+      }
 
       expect(mark.pointerEvents).toBe('none');
       if (style === 'outline') {
@@ -667,32 +716,32 @@ STYLES.forEach((style, index) => {
   });
 });
 
-test('17. the style choice persists', async () => {
+test('17. the style choice persists, and Slime is the default', async () => {
   const page = await openFixture('mixed.html');
   await expect.poll(() => markedCount(page), { timeout: 30_000 }).toBe(3);
-  expect((await boxes(page))[0]!.style).toBe('outline'); // default
+  expect((await boxes(page))[0]!.style).toBe('slime'); // default
   const panel = await openPanel(page);
-  await expect(panel.locator('input[value="outline"]')).toBeChecked();
+  await expect(panel.locator('input[value="slime"]')).toBeChecked();
 
   // Every card shows a live preview with its own label.
   await expect(panel.locator('.card[data-style="outline"] .aitm-label')).toHaveText('SLOP 93%');
   await expect(panel.locator('.card[data-style="slime"] .aitm-label')).toHaveText('SLOP · 93%');
   await expect(panel.locator('.card[data-style="reticle"] .aitm-label')).toHaveText('SLOP 93%');
 
-  await panel.locator('.card[data-style="slime"]').click();
-  await expect.poll(() => helper.evaluate(() => chrome.storage.sync.get('style').then((s) => s.style))).toBe('slime');
+  await panel.locator('.card[data-style="reticle"]').click();
+  await expect.poll(() => helper.evaluate(() => chrome.storage.sync.get('style').then((s) => s.style))).toBe('reticle');
   await shot(panel, 'sidepanel-styles.png', true);
 
   // Reopening the panel and loading a new page both use the saved style.
   await panel.reload();
-  await expect(panel.locator('input[value="slime"]')).toBeChecked();
+  await expect(panel.locator('input[value="reticle"]')).toBeChecked();
   const again = await openFixture('mixed.html');
-  await expect.poll(async () => (await boxes(again))[0]?.style, { timeout: 30_000 }).toBe('slime');
+  await expect.poll(async () => (await boxes(again))[0]?.style, { timeout: 30_000 }).toBe('reticle');
   await again.close();
 
   // An unknown stored value falls back to the default.
   await helper.evaluate(() => chrome.storage.sync.set({ style: 'rainbow' }));
-  await expect.poll(async () => (await boxes(page))[0]?.style).toBe('outline');
+  await expect.poll(async () => (await boxes(page))[0]?.style).toBe('slime');
   await panel.close();
   await page.close();
 });
@@ -703,7 +752,9 @@ test('18. nothing is boxed below the threshold', async () => {
   await waitSettled(page, 7);
   const scores = await scoreById(page);
   expect(Object.keys(scores)).toHaveLength(7);
-  for (const threshold of [0.94, 0.95, 0.93, 0.92, 0.5, 0.99, 0.94]) {
+  const hard = scores.h4!;
+  expect(logit(hard), 'the hard negative sits just below the default').toBeLessThan(logit(THRESHOLD));
+  for (const threshold of [THRESHOLD, 0.99, 0.995, 0.997, 0.5, 0.99999, 0.9, THRESHOLD]) {
     await helper.evaluate((t) => chrome.storage.sync.set({ threshold: t }), threshold);
     const expected = Object.entries(scores)
       .filter(([, score]) => score >= threshold)
@@ -712,11 +763,33 @@ test('18. nothing is boxed below the threshold', async () => {
     await expect.poll(() => markedIds(page), { message: `threshold ${threshold}`, timeout: 10_000 }).toEqual(expected);
     for (const mark of await boxes(page)) expect(scores[mark.id]!, `${mark.id} at ${threshold}`).toBeGreaterThanOrEqual(threshold);
   }
-  // The hard negative (0.928) is boxed only once the threshold drops to 0.92.
-  await helper.evaluate(() => chrome.storage.sync.set({ threshold: 0.92 }));
+  // The hard negative (a human paragraph) is boxed only when the threshold is at or below its score.
+  const just = (delta: number) => Math.round((hard + delta) * 1e5) / 1e5;
+  await helper.evaluate((t) => chrome.storage.sync.set({ threshold: t }), just(-0.00002));
   await expect.poll(() => markedIds(page)).toContain('h4');
-  await helper.evaluate(() => chrome.storage.sync.set({ threshold: 0.93 }));
+  await helper.evaluate((t) => chrome.storage.sync.set({ threshold: t }), just(0.00002));
   await expect.poll(() => markedIds(page)).not.toContain('h4');
+  await page.close();
+});
+
+test('18b. in a tight layout the label stays off the neighbouring paragraphs', async () => {
+  const page = await openFixture('tight.html'); // browser default spacing: about 17 px between paragraphs
+  await expect.poll(() => markedCount(page), { timeout: 40_000 }).toBe(5);
+  const marks = await boxes(page);
+  const texts = await allTextRects(page);
+  const modes = new Set<string>();
+  for (const mark of marks) {
+    const label = mark.labelRect;
+    const box = mark.rect;
+    modes.add(`${mark.pos}/${mark.size}`);
+    expect(label.x).toBeGreaterThanOrEqual(box.x - 1);
+    expect(label.x + label.width).toBeLessThanOrEqual(box.x + box.width + 1);
+    expect(label.y).toBeGreaterThanOrEqual(box.y - 1);
+    expect(label.y + label.height).toBeLessThanOrEqual(box.y + box.height + 1);
+    for (const rect of texts) expect(intersects(label, rect), `${mark.id} (${mark.pos}/${mark.size}) label covers text of '${rect.owner || 'page'}'`).toBe(false);
+  }
+  console.log(`tight layout label placements: ${[...modes].join(', ')}`);
+  await shot(page, 'tight-layout.png');
   await page.close();
 });
 

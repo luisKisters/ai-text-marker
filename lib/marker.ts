@@ -387,10 +387,13 @@ export class Marker {
     const margin = 40;
     for (const record of this.records.values()) {
       if (!record.visible || !this.isMarked(record)) continue;
-      const rect = unionRect(record.ranges);
-      if (!rect) continue;
+      const lines = unionRect(record.ranges);
+      if (!lines) continue;
+      const rect = lines.rect;
       if (rect.bottom < -margin || rect.top > innerHeight + margin || rect.right < -margin || rect.left > innerWidth + margin) continue;
-      requests.push({ key: record, rect, score: record.score ?? 0, id: record.el.id });
+      const next = record.el.nextElementSibling;
+      const gapBelow = next ? Math.max(0, next.getBoundingClientRect().top - rect.bottom) : Infinity;
+      requests.push({ key: record, rect, firstLineRight: lines.firstLineRight, lastLineRight: lines.lastLineRight, gapBelow, score: record.score ?? 0, id: record.el.id });
     }
     this.overlay.update(requests);
     if (requests.length > 0) mark('content-first-render');
@@ -404,21 +407,24 @@ function inViewport(el: Element): boolean {
 }
 
 /** Union of the line rects of all ranges of a block, in viewport coordinates. */
-function unionRect(ranges: Range[]): { left: number; top: number; right: number; bottom: number } | null {
-  let left = Infinity;
-  let top = Infinity;
-  let right = -Infinity;
-  let bottom = -Infinity;
+function unionRect(ranges: Range[]): {
+  rect: { left: number; top: number; right: number; bottom: number };
+  firstLineRight: number;
+  lastLineRight: number;
+} | null {
+  const rects: DOMRect[] = [];
   for (const range of ranges) {
-    for (const rect of range.getClientRects()) {
-      if (rect.width === 0 || rect.height === 0) continue;
-      left = Math.min(left, rect.left);
-      top = Math.min(top, rect.top);
-      right = Math.max(right, rect.right);
-      bottom = Math.max(bottom, rect.bottom);
-    }
+    for (const rect of range.getClientRects()) if (rect.width > 0 && rect.height > 0) rects.push(rect);
   }
-  return left === Infinity ? null : { left, top, right, bottom };
+  if (rects.length === 0) return null;
+  const left = Math.min(...rects.map((r) => r.left));
+  const top = Math.min(...rects.map((r) => r.top));
+  const right = Math.max(...rects.map((r) => r.right));
+  const bottom = Math.max(...rects.map((r) => r.bottom));
+  // Rects on the first and on the last line: within 3 px of the block's top and bottom.
+  const firstLineRight = Math.max(...rects.filter((r) => r.top < top + 3).map((r) => r.right));
+  const lastLineRight = Math.max(...rects.filter((r) => r.bottom > bottom - 3).map((r) => r.right));
+  return { rect: { left, top, right, bottom }, firstLineRight, lastLineRight };
 }
 
 function rangeOf(node: Text): Range {

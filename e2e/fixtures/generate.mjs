@@ -1,14 +1,14 @@
-// Writes mixed.html, mutations.html, dynamic.html and busy.html from eval/calibration.json.
-// Fixture paragraphs come from the calibration set only (never the validation set).
+// Writes mixed.html, mutations.html, dynamic.html, busy.html and tight.html (and manifest.json) from eval/calibration.json.
+// Fixture paragraphs come from the calibration set only (never validation, modern or web).
 //
-// Selection rule for AI paragraphs: the highest-scoring calibration AI sample of each model family, because the
-// e2e run tests the extension (scoring, marking, popup), not the detector. At the default threshold the detector
-// marks only about 10% of the calibration AI samples (see eval/RESULTS.md), so a random AI sample would usually
-// stay unmarked. Detector accuracy is measured by `pnpm eval`, not by these fixtures.
-// mixed.html uses paragraph-sized samples (at most 200 words) so the cold scan stays inside its 5 s budget on a slow CI
-// runner. mutations.html takes the rest of the pool.
-// Human paragraphs: three literary passages (Gutenberg) and the highest-scoring calibration human sample that is
-// still below the default threshold (at most 120 words), as a hard negative.
+// Selection rule for AI paragraphs: calibration AI samples of at most 100 words that the detector scores at least 0.5 logit
+// above the default threshold (a margin for Node-vs-WASM numeric noise), highest score first. The e2e run tests the
+// extension (scoring, marking, side panel), not the detector: at the default threshold the detector marks only part of the
+// calibration AI samples (see eval/RESULTS.md), so a random AI sample would often stay unmarked. Detector accuracy is
+// measured by `pnpm eval`, not by these fixtures. The 100-word cap keeps the cold scan of mixed.html inside its 5 s budget
+// with the 125M-parameter model. mixed.html takes the best sample of three different model families.
+// Human paragraphs: three literary passages (Gutenberg) and the highest-scoring calibration human sample of at most
+// 100 words that is at least 0.5 logit below the default threshold, as a hard negative.
 // Run: node e2e/fixtures/generate.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -29,32 +29,20 @@ const sample = (id) => {
 };
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-// Best AI sample per family, with a margin above the threshold for Node-vs-WASM numeric noise.
-const bestPerFamily = new Map();
-for (const s of calibration.filter((x) => x.label === 'ai' && x.group === 'llm')) {
-  const best = bestPerFamily.get(s.family);
-  if (!best || score.get(s.id) > score.get(best.id)) bestPerFamily.set(s.family, s);
-}
-const aiPool = [...bestPerFamily.values()].filter((s) => score.get(s.id) >= threshold + 0.005).sort((a, b) => score.get(b.id) - score.get(a.id));
-if (aiPool.length < 4) throw new Error('need at least 4 families with an AI sample above the threshold');
-const extraAi = calibration
-  .filter((x) => x.label === 'ai' && x.group === 'llm' && score.get(x.id) >= threshold + 0.005 && !aiPool.includes(x))
+const logit = (p) => Math.log(p / (1 - p));
+const MARGIN = 0.5;
+const MAX_WORDS = 100;
+const ai = calibration
+  .filter((x) => x.label === 'ai' && x.words <= MAX_WORDS && logit(score.get(x.id)) >= logit(threshold) + MARGIN)
   .sort((a, b) => score.get(b.id) - score.get(a.id));
-const ai = [...aiPool, ...extraAi];
-const MIXED_MAX_WORDS = 200;
 const mixedAi = [];
-for (const family of new Set(ai.map((s) => s.family))) {
-  const best = ai.filter((s) => s.family === family && s.words <= MIXED_MAX_WORDS).sort((a, b) => score.get(b.id) - score.get(a.id))[0];
-  if (best) mixedAi.push(best);
-}
-mixedAi.sort((a, b) => score.get(b.id) - score.get(a.id));
-if (mixedAi.length < 3) throw new Error('need three families with a paragraph-sized AI sample above the threshold');
+for (const s of ai) if (!mixedAi.some((m) => m.family === s.family)) mixedAi.push(s);
+if (ai.length < 9 || mixedAi.length < 3) throw new Error('need 9 short AI samples from at least 3 families above the threshold');
 const hard = calibration
-  .filter((x) => x.label === 'human' && x.words <= 120 && score.get(x.id) < threshold - 0.005)
+  .filter((x) => x.label === 'human' && x.words <= MAX_WORDS && logit(score.get(x.id)) <= logit(threshold) - MARGIN)
   .sort((a, b) => score.get(b.id) - score.get(a.id))[0];
-console.log('mixed AI  :', mixedAi.slice(0, 3).map((s) => `${s.id} ${s.family} ${score.get(s.id).toFixed(4)} ${s.words}w`).join('\n            '));
-console.log('AI fixtures:', ai.slice(0, 9).map((s) => `${s.id} ${s.family} ${score.get(s.id).toFixed(4)}`).join('\n            '));
-console.log('hard human :', hard.id, score.get(hard.id).toFixed(4));
+console.log('mixed AI  :', mixedAi.slice(0, 3).map((s) => `${s.id} ${s.family} ${score.get(s.id).toFixed(5)} ${s.words}w`).join('\n            '));
+console.log('hard human :', hard.id, score.get(hard.id).toFixed(5), `${hard.words}w`);
 
 const page = (title, css, body) => `<!doctype html>
 <html lang="en">
@@ -62,9 +50,9 @@ const page = (title, css, body) => `<!doctype html>
 <meta charset="utf-8">
 <title>${title}</title>
 <style>
-  body { font: 14px/1.4 Georgia, serif; max-width: 62rem; margin: 1rem auto; padding: 0 1rem; }
+  body { font: 14px/1.5 Georgia, serif; max-width: 62rem; margin: 1rem auto; padding: 0 1rem; }
   h1 { font-size: 1.2rem; margin: 0 0 0.6rem; }
-  p { margin: 0 0 0.8rem; }
+  p { margin: 0 0 1.5em; }
 ${css}</style>
 </head>
 <body>
@@ -77,7 +65,7 @@ const aiP = (id, s, inner) => `<!-- AI: ${s.family} (${s.model ?? s.group}). Sam
 
 // mixed.html
 let body = '<p>Short paragraphs stay unscored because they have fewer than forty words.</p>\n\n';
-body += human('h1', sample('thoreau_walden')) + '\n' + aiP('a1', mixedAi[0]) + '\n' + human('h2', sample('darwin_origin_of_species')) + '\n' + aiP('a2', mixedAi[1]) + '\n';
+body += human('h1', sample('austen_pride_and_prejudice')) + '\n' + aiP('a1', mixedAi[0]) + '\n' + human('h2', sample('london_call_of_the_wild')) + '\n' + aiP('a2', mixedAi[1]) + '\n';
 body += human('h3', sample('dickens_tale_of_two_cities')) + '\n' + aiP('a3', mixedAi[2]) + '\n' + human('h4', hard);
 writeFileSync(join(here, 'mixed.html'), page('Mixed fixture', '', body));
 
@@ -88,6 +76,8 @@ const splitWords = (text, n) => {
 };
 const [m6head, m6tail] = splitWords(ai[5].text, 30); // hiding the tail leaves 30 words: below the 40-word minimum
 const [m7head, m7tail] = splitWords(ai[6].text, ai[6].text.split(' ').length - 12); // hiding 12 words keeps the paragraph eligible
+const mapping = { mixed: { a1: mixedAi[0].id, a2: mixedAi[1].id, a3: mixedAi[2].id, h4: hard.id }, mutations: { m1: ai[3].id, m2: ai[4].id, m3: ai[7].id, m4: ai[8].id, m5: ai[0].id, m6: ai[5].id, m7: ai[6].id }, dynamic: { late: ai[2].id }, tight: Object.fromEntries(ai.slice(0, 5).map((s, i) => [`t${i + 1}`, s.id])), busy: { base: ai[1].id, added: ai[0].id } };
+writeFileSync(join(here, 'manifest.json'), `${JSON.stringify(mapping, null, 2)}\n`);
 let mut = '<!-- Every AI paragraph is a calibration sample. -->\n';
 mut += aiP('m1', ai[3]) + aiP('m2', ai[4]);
 mut += `<!-- AI, hidden at first. -->\n<p id="m3" class="later" data-kind="ai">${esc(sample(ai[7].id).text)}</p>\n`;
@@ -135,3 +125,19 @@ const busy = `<p id="base" data-kind="ai">${esc(ai[1].text)}</p>
 </script>
 `;
 writeFileSync(join(here, 'busy.html'), page('Busy fixture', '', busy));
+
+// tight.html: browser default styles (16 px, line-height normal, 1em paragraph margin). The gap between paragraphs is
+// about 17 px, so labels must pick a compact or beside-the-text placement to stay off the neighbours.
+const tight = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tight fixture</title>
+<style>body { width: 560px; margin: 8px; }</style>
+</head>
+<body>
+${ai.slice(0, 5).map((s, i) => `<p id="t${i + 1}" data-kind="ai">${esc(s.text)}</p>`).join('\n')}
+</body>
+</html>
+`;
+writeFileSync(join(here, 'tight.html'), tight);

@@ -1,5 +1,5 @@
 import type { Stats } from '@/lib/messages';
-import { clampThreshold, isSettingsChange, loadSettings, saveSettings } from '@/lib/settings';
+import { formatThreshold, isSettingsChange, loadSettings, saveSettings, sliderToThreshold, thresholdToSlider } from '@/lib/settings';
 import { SLOP_CSS, SLOP_STYLES, createBox, setBoxScore, type SlopStyle } from '@/lib/slop-ui';
 
 const enabled = document.querySelector<HTMLInputElement>('#enabled')!;
@@ -101,8 +101,8 @@ async function render(): Promise<void> {
   enabled.checked = settings.enabled;
   for (const radio of radios) radio.checked = radio.value === settings.style;
   if (saveTimer === undefined) {
-    threshold.value = String(settings.threshold);
-    thresholdValue.textContent = settings.threshold.toFixed(2);
+    threshold.value = String(thresholdToSlider(settings.threshold));
+    thresholdValue.textContent = formatThreshold(settings.threshold);
   }
   await refreshCount();
   siteDisabled.checked = host !== undefined && settings.disabledSites.includes(host);
@@ -124,12 +124,12 @@ for (const radio of radios) {
 async function commitThreshold(): Promise<void> {
   clearTimeout(saveTimer);
   saveTimer = undefined;
-  await save({ threshold: clampThreshold(Number(threshold.value)) });
+  await save({ threshold: sliderToThreshold(Number(threshold.value)) });
   setTimeout(refreshCount, 150);
 }
 
 threshold.addEventListener('input', () => {
-  thresholdValue.textContent = clampThreshold(Number(threshold.value)).toFixed(2);
+  thresholdValue.textContent = formatThreshold(sliderToThreshold(Number(threshold.value)));
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => void commitThreshold(), SAVE_DELAY_MS);
 });

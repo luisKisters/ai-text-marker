@@ -3,7 +3,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['.output/**', '.wxt/**', 'node_modules/**', 'public/**', 'test-results/**', 'playwright-report/**', 'e2e/artifacts/**', 'e2e/fixtures/**'] },
+  { ignores: ['.output/**', '.wxt/**', 'node_modules/**', 'public/**', 'test-results/**', 'playwright-report/**', 'e2e/artifacts/**', 'e2e/fixtures/**', '.venv-export/**', 'eval/.cache/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

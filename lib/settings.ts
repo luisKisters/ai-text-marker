@@ -10,17 +10,40 @@ export interface Settings {
 /** Lowest threshold with at most 5% human false positives on the calibration set (see README and eval/RESULTS.md). */
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
-  threshold: 0.94,
+  threshold: 0.99826,
   style: DEFAULT_STYLE,
   disabledSites: [],
 };
 
 export const THRESHOLD_MIN = 0.5;
-export const THRESHOLD_MAX = 0.99;
+export const THRESHOLD_MAX = 0.99999;
 
+/** Thresholds are probabilities with 5 decimals. */
 export function clampThreshold(value: number): number {
   if (!Number.isFinite(value)) return DEFAULT_SETTINGS.threshold;
-  return Math.min(THRESHOLD_MAX, Math.max(THRESHOLD_MIN, Math.round(value * 100) / 100));
+  return Math.min(THRESHOLD_MAX, Math.max(THRESHOLD_MIN, Math.round(value * 1e5) / 1e5));
+}
+
+/**
+ * The detector's probabilities crowd near 1 (calibrated thresholds sit at 0.998 and above), so the slider works on the
+ * logit axis: 0 is 0.5, 11.5 is 0.99999, in steps of 0.05. A linear 0.5 to 1 slider could not reach them.
+ */
+export const SLIDER_MIN = 0;
+export const SLIDER_MAX = 11.5;
+export const SLIDER_STEP = 0.05;
+
+export function thresholdToSlider(threshold: number): number {
+  const p = clampThreshold(threshold);
+  return Math.log(p / (1 - p));
+}
+
+export function sliderToThreshold(x: number): number {
+  return clampThreshold(1 / (1 + Math.exp(-x)));
+}
+
+/** At least two decimals, up to five: 0.50, 0.87, 0.99834. */
+export function formatThreshold(threshold: number): string {
+  return clampThreshold(threshold).toFixed(5).replace(/0+$/, '').replace(/(\.\d)$/, '$10');
 }
 
 /**
