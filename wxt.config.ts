@@ -18,12 +18,16 @@ export default defineConfig({
   }),
   manifest: {
     name: 'AI Text Marker',
-    description:
-      'Highlights page text with a high AI-likeness score. A small detector runs locally in your browser. No network calls.',
+    description: 'Marks text that reads as AI-generated. The detector runs locally; no page text leaves your browser.',
+    homepage_url: 'https://github.com/luisKisters/ai-text-marker',
+    icons: { 16: 'icon/16.png', 32: 'icon/32.png', 48: 'icon/48.png', 128: 'icon/128.png' },
     permissions: ['storage', 'offscreen', 'sidePanel'],
     content_security_policy: {
       extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'",
     },
-    action: { default_title: 'AI Text Marker' },
+    action: {
+      default_title: 'AI Text Marker',
+      default_icon: { 16: 'icon/16.png', 32: 'icon/32.png' },
+    },
   },
 });

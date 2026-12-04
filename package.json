@@ -1,9 +1,11 @@
 {
   "name": "ai-text-marker",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
-  "description": "Highlights page text with a high AI-likeness score. 100% local inference.",
+  "description": "Chrome extension that marks AI-generated text on web pages. Runs locally.",
+  "license": "MIT",
+  "repository": "github:luisKisters/ai-text-marker",
   "scripts": {
     "fetch-model": "node scripts/fetch-model.mjs",
     "eval": "node scripts/eval.mjs",
