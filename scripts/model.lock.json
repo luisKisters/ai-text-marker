@@ -20,7 +20,7 @@
     "python": "3.12",
     "logitShift": 7,
     "method": "torch.onnx export (fp32, mean-pool head in the graph), 4-bit weight-only MatMulNBits (block 32), int8 embedding Gather",
-    "note": "Plain dynamic int8 breaks this model; weight-only 4-bit keeps its scores."
+    "note": "Plain dynamic int8 breaks this model; weight-only 4-bit keeps its scores. The 4-bit file differs in a few bytes between platforms (float rounding), so it has one SHA-256 per platform; `pnpm check-scores` checks that each gives the eval scores."
   },
   "files": [
     {
@@ -56,7 +56,10 @@
     {
       "path": "onnx/model_q4.onnx",
       "from": "export",
-      "sha256": "06fa5069007bea4745a9e485b84ea4881588c6a533ac0df3db971de07768b0e6",
+      "sha256": {
+        "darwin-arm64": "06fa5069007bea4745a9e485b84ea4881588c6a533ac0df3db971de07768b0e6",
+        "linux-x64": "7e13c1e4c4b06b2b1928b662e5598e190790015a499298ad2caedc0cbc56df83"
+      },
       "size": 211378549
     }
   ],

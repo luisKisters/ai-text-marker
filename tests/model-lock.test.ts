@@ -48,13 +48,15 @@ describe('model.lock.json', () => {
     }
   });
 
-  it('records the exported 4-bit file and its config by SHA-256 (the same bytes on macOS arm64 and Linux x64)', () => {
+  it('records the exported 4-bit file by SHA-256 per platform, and its config by one SHA-256', () => {
     const onnx = lock.files.find((f) => f.path === 'onnx/model_q4.onnx')!;
     expect(onnx.from).toBe('export');
-    expect(typeof onnx.sha256).toBe('string');
+    expect(Object.keys(onnx.sha256).sort()).toEqual(['darwin-arm64', 'linux-x64']);
     expect(onnx.size).toBeGreaterThan(200e6);
     expect(onnx.size).toBeLessThan(220e6);
-    expect(lock.files.find((f) => f.path === 'config.json')!.from).toBe('export');
+    const config = lock.files.find((f) => f.path === 'config.json')!;
+    expect(config.from).toBe('export');
+    expect(typeof config.sha256).toBe('string');
   });
 
   it('has an export script and pinned requirements', () => {

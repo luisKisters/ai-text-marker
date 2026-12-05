@@ -27,6 +27,7 @@ jobs:
           key: model-${{ hashFiles('scripts/model.lock.json', 'scripts/export-model/**', 'pnpm-lock.yaml') }}
       - run: pnpm fetch-model
         timeout-minutes: 20
+      - run: pnpm check-scores
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
