@@ -1,12 +1,13 @@
 {
-  "model": "fakespot-ai/roberta-base-ai-text-detection-v1, int8 ONNX export",
-  "localName": "fakespot-roberta-ai-detector",
-  "license": "Apache-2.0",
+  "model": "Lukkinen/ai-text-detector (deberta-base-rev2), 4-bit ONNX export",
+  "localName": "lukkinen-deberta-rev2-ai-detector",
+  "license": "MIT",
   "source": {
-    "repo": "fakespot-ai/roberta-base-ai-text-detection-v1",
-    "revision": "f9cdb14d1f8b105f597d80fa7b56f20c6ea0e9db",
-    "weightsSha256": "adc87ded15a8fbea26dec51a747adfd59ad1e9021073287e7e5e29209564e56c",
-    "parameters": "125M",
+    "repo": "Lukkinen/ai-text-detector",
+    "revision": "907bd83ee697a8f94b4299057b4c9c5d90e26349",
+    "subfolder": "deberta-base-rev2",
+    "weightsSha256": "44134942a9c6b3342303e422e8a0785111662b54cba3215b055fffe6563d310a",
+    "parameters": "184M",
     "labels": {
       "0": "Human",
       "1": "AI"
@@ -17,51 +18,46 @@
     "script": "scripts/export-model/export.py",
     "requirements": "scripts/export-model/requirements.txt",
     "python": "3.12",
-    "method": "optimum ONNX export (fp32), then onnxruntime dynamic quantization with int8 weights",
-    "note": "The exported file has the same SHA-256 on macOS arm64 and Linux x64 (GitHub Actions)."
+    "logitShift": 7,
+    "method": "torch.onnx export (fp32, mean-pool head in the graph), 4-bit weight-only MatMulNBits (block 32), int8 embedding Gather",
+    "note": "Plain dynamic int8 breaks this model; weight-only 4-bit keeps its scores."
   },
   "files": [
     {
-      "path": "config.json",
-      "from": "source",
-      "sha256": "cfc0f1a55ef60f93db504a9a9d97fc392330d819e21772f55f50b74b7f7d8a25",
-      "size": 848
-    },
-    {
       "path": "tokenizer.json",
       "from": "source",
-      "sha256": "ebea7a057f31d0c355148f865d22538337d0209d3abf1b21a0336879bf927308",
-      "size": 3558896
+      "sha256": "64bd3f5ae951f46ed31dcc35e144cdd0f3b173194467dd8a45f9dfdfa7dba94e",
+      "size": 8656877
     },
     {
       "path": "tokenizer_config.json",
       "from": "source",
-      "sha256": "5e85dfe5b51f948c55c01f0bc3847f1ee85d57f895fef04536e52d7730eab660",
-      "size": 1216
+      "sha256": "e6c4c771911c211618a2d46488dc7e9e499f051773cd4ff4faeca6fe55fdf569",
+      "size": 1315
     },
     {
       "path": "special_tokens_map.json",
       "from": "source",
-      "sha256": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f",
-      "size": 280
+      "sha256": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9",
+      "size": 286
     },
     {
-      "path": "vocab.json",
+      "path": "added_tokens.json",
       "from": "source",
-      "sha256": "ed19656ea1707df69134c4af35c8ceda2cc9860bf2c3495026153a133670ab5e",
-      "size": 798293
+      "sha256": "dc046d04c9b0ada7ae6f1dc89c465801799acdf0c9a6aab8c15a1b2d5ca4e91f",
+      "size": 23
     },
     {
-      "path": "merges.txt",
-      "from": "source",
-      "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
-      "size": 456318
-    },
-    {
-      "path": "onnx/model_quantized.onnx",
+      "path": "config.json",
       "from": "export",
-      "sha256": "d9d501025527340f3515a6b0d120dfb6e71d18955fa47fa53b57e672f5caea38",
-      "size": 125424327
+      "sha256": "6d2e0f1e3d81499daff2ff04d2db5ff19b7bf3f20a815dfeeabd96b8371d23ee",
+      "size": 1025
+    },
+    {
+      "path": "onnx/model_q4.onnx",
+      "from": "export",
+      "sha256": "06fa5069007bea4745a9e485b84ea4881588c6a533ac0df3db971de07768b0e6",
+      "size": 211378549
     }
   ],
   "runtime": {

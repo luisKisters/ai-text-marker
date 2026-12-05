@@ -1,12 +1,11 @@
 // Writes mixed.html, mutations.html, dynamic.html, busy.html, tight.html, dense.html, nested.html, transform.html, scroll.html, hazards.html, bench.html and perf.html (and manifest.json) from eval/calibration.json.
 // Fixture paragraphs come from the calibration set only (never validation, modern or web).
 //
-// Selection rule for AI paragraphs: calibration AI samples of at most 100 words that the detector scores at least 0.5 logit
-// above the default threshold (a margin for Node-vs-WASM numeric noise), highest score first. The e2e run tests the
+// Selection rule for AI paragraphs: calibration AI samples of at most 300 words that the detector scores at least 0.05 logit
+// above the default threshold (a margin for Node-vs-WASM numeric noise, measured below 0.001), highest score first. The e2e run tests the
 // extension (scoring, marking, side panel), not the detector: at the default threshold the detector marks only part of the
 // calibration AI samples (see eval/RESULTS.md), so a random AI sample would often stay unmarked. Detector accuracy is
-// measured by `pnpm eval`, not by these fixtures. The 100-word cap keeps the cold scan of mixed.html inside its 5 s budget
-// with the 125M-parameter model (mutations.html and the other pages use them as they are). mixed.html is smaller still,
+// measured by `pnpm eval`, not by these fixtures. mixed.html is smaller,
 // at most 85 words per paragraph and 3 human + 3 AI paragraphs (the 5 s budget workload): with 100-word paragraphs and a fourth human
 // paragraph the cold scan took 4.8 to 5.6 s on a GitHub runner.
 // Human paragraphs: two short literary passages (Gutenberg) and the highest-scoring calibration human sample of at most
@@ -32,8 +31,9 @@ const sample = (id) => {
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const logit = (p) => Math.log(p / (1 - p));
-const MARGIN = 0.5;
-const MAX_WORDS = 100;
+const MARGIN = 0.05;
+const HUMAN_MARGIN = 0.5;
+const MAX_WORDS = 300;
 const ai = calibration
   .filter((x) => x.label === 'ai' && x.words <= MAX_WORDS && logit(score.get(x.id)) >= logit(threshold) + MARGIN)
   .sort((a, b) => score.get(b.id) - score.get(a.id));
@@ -44,9 +44,9 @@ const first = shortAi[0];
 const other = shortAi.find((x) => x.family !== first?.family);
 const third = shortAi.find((x) => x !== first && x !== other);
 const mixedAi = [first, other, third].filter(Boolean);
-if (ai.length < 9 || mixedAi.length < 3) throw new Error('need 9 short AI samples, and 3 of them under 85 words from at least 2 families');
+if (ai.length < 11 || mixedAi.length < 3) throw new Error('need 11 AI samples, and 3 of them under 85 words from at least 2 families');
 const hard = calibration
-  .filter((x) => x.label === 'human' && x.words <= MIXED_MAX_WORDS && logit(score.get(x.id)) <= logit(threshold) - MARGIN)
+  .filter((x) => x.label === 'human' && x.words <= MIXED_MAX_WORDS && logit(score.get(x.id)) <= logit(threshold) - HUMAN_MARGIN)
   .sort((a, b) => score.get(b.id) - score.get(a.id))[0];
 console.log('mixed AI  :', mixedAi.slice(0, 3).map((s) => `${s.id} ${s.family} ${score.get(s.id).toFixed(5)} ${s.words}w`).join('\n            '));
 console.log('hard human :', hard.id, score.get(hard.id).toFixed(5), `${hard.words}w`);
@@ -204,18 +204,18 @@ writeFileSync(
   page('Transform fixture', '  body { min-height: 2600px; }\n', mixedAi.map((s, i) => aiP(`x${i + 1}`, s)).join('\n') + `<div style="height: 1800px"></div>\n`),
 );
 
-// perf.html: the workload the cold-scan budget is measured against in real use: six paragraphs of 150 to 200 words
-// (about 256 tokens each, the longest the model reads). Rule: the three highest-scoring calibration AI samples of 150 to 200
+// perf.html: the workload the cold-scan budget is measured against in real use: six paragraphs of 150 to 250 words
+// (about 256 tokens each, the longest the model reads). Rule: the three highest-scoring calibration AI samples of 150 to 250
 // words, and the first three calibration literary passages of 150 to 200 words by id. Fixed, not tuned.
 const longAi = calibration
-  .filter((x) => x.label === 'ai' && x.words >= 150 && x.words <= 200 && logit(score.get(x.id)) >= logit(threshold) + MARGIN)
+  .filter((x) => x.label === 'ai' && x.words >= 150 && x.words <= 250 && logit(score.get(x.id)) >= logit(threshold) + MARGIN)
   .sort((a, b) => score.get(b.id) - score.get(a.id))
   .slice(0, 3);
 const longHuman = calibration
   .filter((x) => x.label === 'human' && x.group === 'literary' && x.words >= 150 && x.words <= 200)
   .sort((a, b) => a.id.localeCompare(b.id))
   .slice(0, 3);
-if (longAi.length < 3 || longHuman.length < 3) throw new Error('need 3 AI and 3 human samples of 150 to 200 words for perf.html');
+if (longAi.length < 3 || longHuman.length < 3) throw new Error('need 3 AI and 3 human samples of 150 to 250 words for perf.html');
 const perfBody = longAi.map((a, i) => `${human(`ph${i + 1}`, longHuman[i])}\n${aiP(`pa${i + 1}`, a)}`).join('\n');
 writeFileSync(join(here, 'perf.html'), page('Perf fixture', '', perfBody));
 const perfWords = [...longHuman, ...longAi].map((x) => x.words);

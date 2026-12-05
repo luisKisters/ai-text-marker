@@ -2,6 +2,7 @@ import { mark } from '@/lib/perf';
 import { OffscreenHost } from '@/lib/offscreen-host';
 import { setupToolbarPanel, type PanelApi } from '@/lib/panel';
 import type { ScoreRequest, ScoreResponse } from '@/lib/messages';
+import { needsThresholdReset } from '@/lib/settings';
 
 const OFFSCREEN_PATH = 'offscreen.html';
 const CACHE_PREFIX = 's:';
@@ -47,6 +48,12 @@ async function handleScore({ items }: ScoreRequest): Promise<ScoreResponse> {
 }
 
 export default defineBackground(() => {
+  // A threshold saved for the previous detector would hide every mark: reset it, and drop scores cached from that model.
+  chrome.runtime.onInstalled.addListener(({ reason, previousVersion }) => {
+    if (reason !== 'update' || !needsThresholdReset(previousVersion)) return;
+    void chrome.storage.sync.remove('threshold');
+    void chrome.storage.session.clear();
+  });
   // The toolbar icon opens the side panel, or a popup with the same page where there is no side panel (Arc).
   void setupToolbarPanel({ sidePanel: (chrome as { sidePanel?: PanelApi['sidePanel'] }).sidePanel, action: chrome.action });
   void chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_AND_UNTRUSTED_CONTEXTS' });

@@ -14,12 +14,12 @@
 <p id="static" data-kind="human">I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived. I did not wish to live what was not life, living is so dear; nor did</p>
 <div id="slot"></div>
 <script>
-  // Adds an AI paragraph (calibration sample claude_cybersecurity) two seconds after load.
+  // Adds an AI paragraph (calibration sample claude_healthy_lifestyle) two seconds after load.
   setTimeout(() => {
     const p = document.createElement('p');
     p.id = 'late';
     p.dataset.kind = 'ai';
-    p.textContent = "Cybersecurity is no longer just an IT concern; it is a critical business priority that affects every level of an organization. To effectively protect sensitive data, organizations should adopt a multi-layered approach that includes strong authentication, regular software updates, and comprehensive employee training. Additionally, developing a robust incident response plan can help minimize the impact of potential breaches. By taking proactive steps and staying informed about emerging threats, businesses can build resilience, maintain customer trust, and safeguard their reputation in an increasingly interconnected world.";
+    p.textContent = "Maintaining a healthy lifestyle involves more than just eating well and exercising regularly; it requires a holistic approach that encompasses physical, mental, and emotional well-being. Prioritizing quality sleep, managing stress through mindfulness practices, and nurturing meaningful relationships are all essential components of long-term health. It is also crucial to listen to your body and seek professional guidance when needed. By making small, sustainable changes and celebrating your progress along the way, you can cultivate habits that support a vibrant and fulfilling life.";
     document.getElementById('slot').appendChild(p);
   }, 2000);
 </script>

@@ -34,3 +34,12 @@ export function aiProbability(logits: ArrayLike<number>): number {
   const h = Math.exp(human - max);
   return a / (a + h);
 }
+
+/**
+ * Cuts token ids to `max`, keeping the final special token ([SEP]) as the Python tokenizer does. Transformers.js drops it
+ * when it truncates, and this model's mean-pooled score moves by up to 3 logits without it.
+ */
+export function truncateKeepingEnd<T>(ids: readonly T[], max: number): T[] {
+  if (ids.length <= max) return [...ids];
+  return [...ids.slice(0, max - 1), ids[ids.length - 1]!];
+}

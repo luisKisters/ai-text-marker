@@ -7,10 +7,10 @@ export interface Settings {
   disabledSites: string[];
 }
 
-/** Lowest threshold with at most 5% human false positives on the calibration set (see README and eval/RESULTS.md). */
+/** Lowest threshold with at most 1% human false positives on the calibration set (see README and eval/RESULTS.md). */
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
-  threshold: 0.99826,
+  threshold: 0.93086,
   style: DEFAULT_STYLE,
   disabledSites: [],
 };
@@ -25,8 +25,8 @@ export function clampThreshold(value: number): number {
 }
 
 /**
- * The detector's probabilities crowd near 1 (calibrated thresholds sit at 0.998 and above), so the slider works on the
- * logit axis: 0 is 0.5, 11.5 is 0.99999, in steps of 0.05. A linear 0.5 to 1 slider could not reach them.
+ * The slider works on the logit axis: 0 is 0.5, 11.5 is 0.99999, in steps of 0.05. Scores of marked text sit between
+ * 0.9 and 0.98, where a linear 0.5 to 1 slider would be too coarse.
  */
 export const SLIDER_MIN = 0;
 export const SLIDER_MAX = 11.5;
@@ -79,4 +79,16 @@ export function isSettingsChange(changes: Record<string, unknown>, area: string)
 
 export function isActiveOn(settings: Settings, host: string): boolean {
   return settings.enabled && !settings.disabledSites.includes(host);
+}
+
+/** Versions before this one shipped another detector, whose thresholds mean nothing for the current one. */
+export const DETECTOR_CHANGED_IN = '0.2.0';
+
+/** True when an update comes from a version with the previous detector: its stored threshold must be reset. */
+export function needsThresholdReset(previousVersion: string | undefined): boolean {
+  if (!previousVersion) return false;
+  const a = previousVersion.split('.').map(Number);
+  const b = DETECTOR_CHANGED_IN.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0);
+  return false;
 }

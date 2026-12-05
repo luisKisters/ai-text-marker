@@ -30,7 +30,7 @@ const modelDir = join(root, 'public', 'models', lock.localName);
 const ortDir = join(root, 'public', 'ort');
 
 /** A file hash is one string. An object keyed by platform is also accepted, for a build output that differs per platform. */
-const expectedHash = (file) => (typeof file.sha256 === 'string' ? file.sha256 : file.sha256?.[platform]);
+const expectedHash = (file) => (typeof file.sha256 === 'string' ? file.sha256 || undefined : file.sha256?.[platform]);
 
 async function download(url, to) {
   for (let attempt = 1; ; attempt++) {
@@ -77,7 +77,8 @@ for (const file of lock.files) {
   if (!update && expected && (await exists(dest)) && (await sha256(dest)) === expected) continue;
   await mkdir(dirname(dest), { recursive: true });
   if (file.from === 'source') {
-    const url = `https://huggingface.co/${lock.source.repo}/resolve/${lock.source.revision}/${file.path}`;
+    const prefix = lock.source.subfolder ? `${lock.source.subfolder}/` : '';
+    const url = `https://huggingface.co/${lock.source.repo}/resolve/${lock.source.revision}/${prefix}${file.path}`;
     console.log(`download ${url}`);
     await download(url, dest);
   } else {

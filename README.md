@@ -23,7 +23,7 @@ Works in Chrome and other Chromium browsers. Where there is no side panel (Arc, 
 
 ## How it works
 
-Visible paragraphs of 40 words or more are scored by a local RoBERTa model ([`fakespot-ai/roberta-base-ai-text-detection-v1`](https://huggingface.co/fakespot-ai/roberta-base-ai-text-detection-v1), int8 ONNX, run with [Transformers.js](https://github.com/huggingface/transformers.js)). Blocks at or above the threshold get a box and a `SLOP 93%` label, drawn in an overlay that never changes the page's own layout.
+Visible paragraphs of 40 words or more are scored by a local DeBERTa-v3 model ([`Lukkinen/ai-text-detector`](https://huggingface.co/Lukkinen/ai-text-detector), member `deberta-base-rev2`, 4-bit ONNX, run with [Transformers.js](https://github.com/huggingface/transformers.js)). Blocks at or above the threshold get a box and a `SLOP 93%` label, drawn in an overlay that never changes the page's own layout.
 
 The side panel lists the marked blocks on the current tab and lets you pick a marking style, set the threshold, and turn the extension off globally or per site.
 
@@ -33,11 +33,11 @@ Treat a mark as a hint, not proof, and an unmarked paragraph as unknown. At the 
 
 | Text | Marked |
 | --- | --- |
-| Human writing (held-out sets) | 0–4% |
-| Older models (GPT-3, GPT-4, LLaMA, …) | about 50% |
-| Current chat models (Claude, GPT) | about 11% |
+| Human writing (held-out sets) | 0–2% |
+| Current chat models (Claude, GPT) | about 38% |
+| Older models (GPT-3, GPT-4, LLaMA, …) | about 26% |
 
-Short, paraphrased or non-English text is unreliable. A lower threshold catches more AI text and flags more human text. Full results and method: [`eval/RESULTS.md`](eval/RESULTS.md), [`eval/README.md`](eval/README.md).
+Short, paraphrased or non-English text is unreliable. The model was trained mostly on academic writing. A lower threshold catches more AI text and flags more human text. Full results and method: [`eval/RESULTS.md`](eval/RESULTS.md), [`eval/README.md`](eval/README.md).
 
 ## Privacy
 
@@ -62,4 +62,4 @@ Pushing a `v*` tag builds, tests and publishes a release.
 
 ## License
 
-[MIT](LICENSE). The detector model is Apache-2.0. Instrument Sans is licensed under the [SIL OFL 1.1](public/fonts/InstrumentSans-OFL.txt).
+[MIT](LICENSE). The detector model is MIT. Instrument Sans is licensed under the [SIL OFL 1.1](public/fonts/InstrumentSans-OFL.txt).

@@ -33,10 +33,10 @@
         <div class="eyebrow">Threshold</div>
         <div class="threshold-row">
           <label for="threshold">AI-likeness score</label>
-          <output id="threshold-value" class="mono">0.99826</output>
+          <output id="threshold-value" class="mono">0.93086</output>
         </div>
-        <input id="threshold" type="range" min="0" max="11.5" step="0.05" value="6.35" aria-describedby="threshold-note" />
-        <p id="threshold-note" class="note">Marks blocks that score at or above this value. The scale is stretched near 1, where this detector's scores crowd together. Lower finds more AI text and more human text.</p>
+        <input id="threshold" type="range" min="0" max="11.5" step="0.05" value="2.6" aria-describedby="threshold-note" />
+        <p id="threshold-note" class="note">Marks blocks that score at or above this value. Lower finds more AI text and flags more human text.</p>
       </section>
 
       <footer class="foot">

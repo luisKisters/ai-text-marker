@@ -1,11 +1,11 @@
 // Scores the eval sets with the pinned detector (Node, onnxruntime-node, same int8 weights, same 256-token cut, one text
 // per forward pass) and writes eval/results.json (full-precision score for every sample) and eval/RESULTS.md.
-//   calibration : the only set used to choose the default threshold (lowest threshold with human FPR <= 5%)
+//   calibration : the only set used to choose the default threshold (lowest threshold with human FPR <= 1%)
 //   validation  : held out, reported at the frozen threshold
 //   modern      : 180 AI paragraphs from current chat models (Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.1 Sol) and 60 MAGE
 //                 humans; web: 60 raw web human paragraphs. Both are report-only, at the frozen threshold.
 // Run: pnpm eval   (needs `pnpm fetch-model`; the data comes from `pnpm eval:build` and the bench sets in eval/)
-import { AutoModelForSequenceClassification, AutoTokenizer, env } from '@huggingface/transformers';
+import { AutoModelForSequenceClassification, AutoTokenizer, Tensor, env } from '@huggingface/transformers';
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,18 +15,22 @@ const lock = JSON.parse(await readFile(join(root, 'scripts', 'model.lock.json'),
 const MODEL_ID = lock.localName;
 const AI = lock.source.aiIndex;
 const MAX_TOKENS = 256;
-const TARGET_FPR = 0.05;
+const TARGET_FPR = 0.01;
 
 env.allowRemoteModels = false;
 env.allowLocalModels = true;
 env.localModelPath = join(root, 'public', 'models') + '/';
 
 const tokenizer = await AutoTokenizer.from_pretrained(MODEL_ID);
-const model = await AutoModelForSequenceClassification.from_pretrained(MODEL_ID, { dtype: 'q8' });
+const model = await AutoModelForSequenceClassification.from_pretrained(MODEL_ID, { dtype: 'q4' });
 
 async function score(text) {
-  const inputs = tokenizer([text], { padding: true, truncation: true, max_length: MAX_TOKENS });
-  const { logits } = await model(inputs);
+  // Same cut as lib/text.ts truncateKeepingEnd: the first MAX_TOKENS - 1 ids, then the closing [SEP].
+  let ids = Array.from(tokenizer(text).input_ids.data);
+  if (ids.length > MAX_TOKENS) ids = [...ids.slice(0, MAX_TOKENS - 1), ids[ids.length - 1]];
+  const input_ids = new Tensor('int64', BigInt64Array.from(ids), [1, ids.length]);
+  const attention_mask = new Tensor('int64', new BigInt64Array(ids.length).fill(1n), [1, ids.length]);
+  const { logits } = await model({ input_ids, attention_mask });
   const ai = logits.data[AI];
   const human = logits.data[1 - AI];
   const max = Math.max(human, ai);
@@ -129,7 +133,7 @@ const modernSummary = {
 };
 
 const results = {
-  model: `${lock.source.repo}@${lock.source.revision}, int8 ONNX (${lock.files.find((f) => f.path.endsWith('.onnx')).path})`,
+  model: `${lock.source.repo}@${lock.source.revision}, 4-bit ONNX (${lock.files.find((f) => f.path.endsWith('.onnx')).path})`,
   maxTokens: MAX_TOKENS,
   targetHumanFpr: TARGET_FPR,
   rule: 'lowest threshold with calibration human FPR <= target; validation, modern and web are never used to choose it',

@@ -1114,7 +1114,7 @@ test('2b. cold scan of mixed.html in three fresh browser profiles: the median is
   for (const ms of scan) expect(ms).toBeLessThan(15_000);
 });
 
-test('24. perf workload in a fresh browser profile: six paragraphs of 150 to 200 words', async () => {
+test('24. perf workload in a fresh browser profile: six paragraphs of 150 to 250 words', async () => {
   const names = fixtureMap.perf as unknown as { ai: string[]; human: string[] };
   const { ctx, hp, statsOf } = await freshExtensionBrowser();
   try {
@@ -1124,9 +1124,9 @@ test('24. perf workload in a fresh browser profile: six paragraphs of 150 to 200
     await hp.evaluate(() => chrome.runtime.sendMessage({ type: 'clear-cache' }));
     const warmUncached = await run('warm (model loaded, scores not cached)');
     for (const r of [cold, warmCached, warmUncached]) expect(r.marks, r.label).toEqual([...names.ai].sort());
-    const report = { workload: 'perf.html: 3 human + 3 AI paragraphs of 150 to 200 words', cold, warmCached, warmUncached, budgetMs: 5000, note: 'cold = first page load in a fresh browser profile; the extension service worker had started, the model was not loaded' };
+    const report = { workload: 'perf.html: 3 human + 3 AI paragraphs of 150 to 250 words', cold, warmCached, warmUncached, budgetMs: 5000, note: 'cold = first page load in a fresh browser profile; the extension service worker had started, the model was not loaded' };
     writeFileSync(join(artifacts, 'perf.json'), `${JSON.stringify(report, null, 2)}\n`);
-    console.log(`PERF (real-size workload, 6 x 150-200 words, fresh profile): cold scan ${cold.scanMs} ms (first box ${cold.firstBoxMs} ms), warm cached ${warmCached.scanMs} ms, warm uncached ${warmUncached.scanMs} ms; budget ${report.budgetMs} ms ${cold.scanMs! <= report.budgetMs ? 'MET' : 'EXCEEDED'}`);
+    console.log(`PERF (real-size workload, 6 x 150-250 words, fresh profile): cold scan ${cold.scanMs} ms (first box ${cold.firstBoxMs} ms), warm cached ${warmCached.scanMs} ms, warm uncached ${warmUncached.scanMs} ms; budget ${report.budgetMs} ms ${cold.scanMs! <= report.budgetMs ? 'MET' : 'EXCEEDED'}`);
     // Reported, not asserted against 5 s: the 5 s budget is for mixed.html. Only a hang guard here.
     expect(cold.scanMs!).toBeLessThan(60_000);
   } finally {

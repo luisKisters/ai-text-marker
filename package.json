@@ -1,6 +1,6 @@
 {
   "name": "ai-text-marker",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Chrome extension that marks AI-generated text on web pages. Runs locally.",

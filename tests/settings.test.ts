@@ -9,6 +9,7 @@ import {
   isActiveOn,
   isSettingsChange,
   loadSettings,
+  needsThresholdReset,
   saveSettings,
   sliderToThreshold,
   thresholdToSlider,
@@ -39,22 +40,22 @@ beforeEach(() => {
 });
 
 describe('settings', () => {
-  it('defaults to threshold 0.99826 and enabled', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ enabled: true, threshold: 0.99826, style: 'slime', disabledSites: [] });
+  it('defaults to threshold 0.93086 and enabled', () => {
+    expect(DEFAULT_SETTINGS).toEqual({ enabled: true, threshold: 0.93086, style: 'slime', disabledSites: [] });
   });
 
   it('clamps and rounds the threshold to five decimals', () => {
     expect(clampThreshold(0.2)).toBe(0.5);
     expect(clampThreshold(1)).toBe(0.99999);
     expect(clampThreshold(0.854944)).toBe(0.85494);
-    expect(clampThreshold(0.998264)).toBe(0.99826);
-    expect(clampThreshold(Number.NaN)).toBe(0.99826);
+    expect(clampThreshold(0.930864)).toBe(0.93086);
+    expect(clampThreshold(Number.NaN)).toBe(0.93086);
   });
 
   it('maps the slider on the logit axis so thresholds near 1 can be set', () => {
     expect(sliderToThreshold(0)).toBe(0.5);
     expect(sliderToThreshold(SLIDER_MAX)).toBe(0.99999);
-    expect(sliderToThreshold(6.35)).toBe(DEFAULT_SETTINGS.threshold);
+    expect(sliderToThreshold(2.6)).toBe(DEFAULT_SETTINGS.threshold);
     // every step of the slider gives a distinct, increasing threshold
     let last = 0;
     for (let x = SLIDER_MIN; x <= SLIDER_MAX + 1e-9; x += SLIDER_STEP) {
@@ -71,7 +72,7 @@ describe('settings', () => {
     expect(formatThreshold(0.87)).toBe('0.87');
     expect(formatThreshold(0.998)).toBe('0.998');
     expect(formatThreshold(0.99999)).toBe('0.99999');
-    expect(formatThreshold(0.99826)).toBe('0.99826');
+    expect(formatThreshold(0.93086)).toBe('0.93086');
   });
 
   it('is inactive when globally off or disabled for the host', () => {
@@ -100,7 +101,7 @@ describe('settings', () => {
     syncStore.disabledSites = ['stale.example'];
     localStore.disabledSites = ['kept.example'];
     expect((await loadSettings()).disabledSites).toEqual(['kept.example']);
-    expect(sync.get).toHaveBeenCalledWith({ enabled: true, threshold: 0.99826, style: 'slime' });
+    expect(sync.get).toHaveBeenCalledWith({ enabled: true, threshold: 0.93086, style: 'slime' });
   });
 
   it('reacts to the right storage areas', () => {
@@ -119,5 +120,14 @@ describe('style setting', () => {
     expect((await loadSettings()).style).toBe('slime');
     syncStore.style = 'reticle';
     expect((await loadSettings()).style).toBe('reticle');
+  });
+
+  it('resets the stored threshold only on updates from the previous detector', () => {
+    expect(needsThresholdReset('0.1.0')).toBe(true);
+    expect(needsThresholdReset('0.1.1')).toBe(true);
+    expect(needsThresholdReset('0.2.0')).toBe(false);
+    expect(needsThresholdReset('0.2.1')).toBe(false);
+    expect(needsThresholdReset('1.0.0')).toBe(false);
+    expect(needsThresholdReset(undefined)).toBe(false);
   });
 });

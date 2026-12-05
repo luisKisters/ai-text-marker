@@ -12,7 +12,7 @@ interface Entry {
 const lock = JSON.parse(readFileSync(new URL('../scripts/model.lock.json', import.meta.url), 'utf8')) as {
   localName: string;
   license: string;
-  source: { repo: string; revision: string; weightsSha256: string; labels: Record<string, string>; aiIndex: number };
+  source: { repo: string; subfolder: string; revision: string; weightsSha256: string; labels: Record<string, string>; aiIndex: number };
   export: { script: string; requirements: string; python: string };
   files: Entry[];
   runtime: { files: Entry[] };
@@ -22,10 +22,11 @@ const hex64 = /^[0-9a-f]{64}$/;
 
 describe('model.lock.json', () => {
   it('pins the source to a full commit and to the SHA-256 of its weights', () => {
-    expect(lock.source.repo).toBe('fakespot-ai/roberta-base-ai-text-detection-v1');
+    expect(lock.source.repo).toBe('Lukkinen/ai-text-detector');
+    expect(lock.source.subfolder).toBe('deberta-base-rev2');
     expect(lock.source.revision).toMatch(/^[0-9a-f]{40}$/);
     expect(lock.source.weightsSha256).toMatch(hex64);
-    expect(lock.license).toBe('Apache-2.0');
+    expect(lock.license).toBe('MIT');
   });
 
   it('says which output label means AI, and the code agrees', () => {
@@ -47,18 +48,19 @@ describe('model.lock.json', () => {
     }
   });
 
-  it('records the exported int8 file by SHA-256 (the same bytes on macOS arm64 and Linux x64)', () => {
-    const onnx = lock.files.find((f) => f.path === 'onnx/model_quantized.onnx')!;
+  it('records the exported 4-bit file and its config by SHA-256 (the same bytes on macOS arm64 and Linux x64)', () => {
+    const onnx = lock.files.find((f) => f.path === 'onnx/model_q4.onnx')!;
     expect(onnx.from).toBe('export');
     expect(typeof onnx.sha256).toBe('string');
-    expect(onnx.size).toBeGreaterThan(100e6);
-    expect(onnx.size).toBeLessThan(140e6);
+    expect(onnx.size).toBeGreaterThan(200e6);
+    expect(onnx.size).toBeLessThan(220e6);
+    expect(lock.files.find((f) => f.path === 'config.json')!.from).toBe('export');
   });
 
   it('has an export script and pinned requirements', () => {
-    expect(text(`../${lock.export.script}`)).toContain('quantize_dynamic');
+    expect(text(`../${lock.export.script}`)).toContain('MatMulNBitsQuantizer');
     const requirements = text(`../${lock.export.requirements}`).split('\n').filter(Boolean);
-    for (const name of ['torch', 'transformers', 'optimum', 'onnx', 'onnxruntime']) {
+    for (const name of ['torch', 'transformers', 'onnx', 'onnxruntime', 'onnx-ir']) {
       expect(requirements.some((line) => line.startsWith(`${name}==`)), name).toBe(true);
     }
     expect(requirements.every((line) => /^[A-Za-z0-9_.-]+(\[.*\])?==\S+$/.test(line))).toBe(true);
@@ -66,5 +68,7 @@ describe('model.lock.json', () => {
 
   it('is the model the offscreen document and the eval load', () => {
     expect(text('../entrypoints/offscreen/main.ts')).toContain(`MODEL_ID = '${lock.localName}'`);
+    expect(text('../entrypoints/offscreen/main.ts')).toContain("dtype: 'q4'");
+    expect(text('../scripts/eval.mjs')).toContain("dtype: 'q4'");
   });
 });
