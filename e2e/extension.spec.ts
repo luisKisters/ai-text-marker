@@ -29,8 +29,8 @@ const scoreReport: Record<string, number | undefined> = {};
 
 test.describe.configure({ mode: 'serial' });
 
-/** Cold-scan budget for mixed.html: a 184M-parameter DeBERTa on one WASM thread, model load included (CI runners: ~9 s). */
-const COLD_BUDGET_MS = 10_000;
+/** Cold-scan budget for mixed.html: a 184M-parameter DeBERTa on one WASM thread, model load included (5 s on a fast laptop, 7 to 11.5 s on CI runners). */
+const COLD_BUDGET_MS = 15_000;
 
 test.beforeAll(async () => {
   expect(existsSync(join(dist, 'manifest.json')), `run "pnpm build" first: ${dist} is missing`).toBe(true);
