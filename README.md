@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="A paragraph written by a model is marked with a green box and a SLOP 99.9% label. The side panel lists the marked block and the marking styles.">
+  <img src="assets/screenshot.png" width="680" alt="Three paragraphs on a page. The one written by a model has a green box and a SLOP 97% label.">
 </p>
 
 ## Install

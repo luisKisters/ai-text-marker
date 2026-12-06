@@ -11,6 +11,7 @@
     "eval": "node scripts/eval.mjs",
     "eval:build": "node scripts/build-eval.mjs",
     "check-scores": "node scripts/check-scores.mjs",
+    "screenshot": "node scripts/screenshot.mjs",
     "dev": "wxt",
     "build": "pnpm fetch-model && wxt build",
     "typecheck": "wxt prepare && tsc --noEmit",
