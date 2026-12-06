@@ -9,6 +9,10 @@
   The detector runs on your machine. Page text never leaves the browser.
 </p>
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="A paragraph written by a model is marked with a green box and a SLOP 99.9% label. The side panel lists the marked block and the marking styles.">
+</p>
+
 ## Install
 
 1. Download `ai-text-marker-<version>.zip` from [Releases](../../releases/latest) and unzip it.
