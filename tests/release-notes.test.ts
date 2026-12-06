@@ -15,8 +15,8 @@ describe('release notes', () => {
   it('state the limits', () => {
     // the share of modern AI text found, from the eval
     expect(notes).toContain(`about ${Math.round(results.modern.tpr * 100)}%`);
-    // a real-size cold scan over 5 s
-    expect(notes).toMatch(/longer than 5 s/);
+    // the slow first scan
+    expect(notes).toMatch(/first scan of a page is slower/);
     // a label sometimes missing, with the percent in the side panel
     expect(notes).toMatch(/label is sometimes missing/i);
     expect(notes).toMatch(/side panel/);
