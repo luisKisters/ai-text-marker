@@ -6,7 +6,7 @@
 // extension (scoring, marking, side panel), not the detector: at the default threshold the detector marks only part of the
 // calibration AI samples (see eval/RESULTS.md), so a random AI sample would often stay unmarked. Detector accuracy is
 // measured by `pnpm eval`, not by these fixtures. mixed.html is smaller,
-// at most 85 words per paragraph and 3 human + 3 AI paragraphs (the 5 s budget workload): with 100-word paragraphs and a fourth human
+// at most 85 words per paragraph and 3 human + 3 AI paragraphs (the cold-budget workload): with 100-word paragraphs and a fourth human
 // paragraph the cold scan took 4.8 to 5.6 s on a GitHub runner.
 // Human paragraphs: two short literary passages (Gutenberg) and the highest-scoring calibration human sample of at most
 // 85 words that is at least 0.5 logit below the default threshold, as a hard negative.
