@@ -53,11 +53,22 @@ export interface MapInfo {
 
 const intersects = (a: Rect, b: Rect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
+/**
+ * True when a computed `content` value draws nothing: none, normal, or only quoted strings of whitespace. Clearfix rules
+ * (`content: " "`, Bootstrap, Beaver Builder) put this on nearly every layout container; counted as text, the whole container
+ * would block every label spot inside it.
+ */
+export function isBlankContent(content: string): boolean {
+  if (!content || content === 'none' || content === 'normal') return true;
+  return /^(?:\s*"\s*"|\s*'\s*')+\s*$/.test(content);
+}
+
 /** Generated text (::before, ::after) is not in the DOM. Treat any element that has some as unreadable. */
 function hasGeneratedContent(el: Element): boolean {
   for (const pseudo of ['::before', '::after']) {
-    const content = getComputedStyle(el, pseudo).content;
-    if (content && content !== 'none' && content !== 'normal' && content !== '""' && content !== "''") return true;
+    const cs = getComputedStyle(el, pseudo);
+    if (isBlankContent(cs.content) || cs.display === 'none' || cs.visibility === 'hidden') continue;
+    return true;
   }
   return false;
 }
